@@ -220,7 +220,6 @@ function Dashboard() {
               p: 4,
             }}
           >
-            {/* --- THIS IS THE MODIFIED BUTTON --- */}
             <IconButton
               onClick={() => setFullscreenCamera(null)}
               sx={{
@@ -229,7 +228,7 @@ function Dashboard() {
                 right: "2rem",
                 color: "white",
                 backgroundColor: "rgba(255, 255, 255, 0.2)",
-                backdropFilter: "saturate(200%) blur(30px)", // Frosted glass effect
+                backdropFilter: "saturate(200%) blur(30px)",
                 "&:hover": {
                   backgroundColor: "rgba(255, 255, 255, 0.3)",
                 },

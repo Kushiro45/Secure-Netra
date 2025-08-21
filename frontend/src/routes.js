@@ -5,31 +5,23 @@
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 */
 
-// --- MODIFICATIONS START ---
-// The structure of this file is changed to group routes that need protection.
-// We will create the "ProtectedRoute" component in a later step. It's imported here in preparation.
-// --- MODIFICATIONS END ---
-
 // Material Dashboard 2 React layouts
 import Dashboard from "layouts/dashboard";
 import Tables from "layouts/tables";
 import Billing from "layouts/billing";
-import RTL from "layouts/rtl";
 import Notifications from "layouts/notifications";
 import Profile from "layouts/profile";
 import SignIn from "layouts/authentication/sign-in";
 import SignUp from "layouts/authentication/sign-up";
+// --- 1. IMPORT the new Security component ---
+import Security from "layouts/security";
 
 // @mui icons
 import Icon from "@mui/material/Icon";
 
-// Import the ProtectedRoute component we will create next
 import ProtectedRoute from "components/ProtectedRoute";
 
 const routes = [
-  // This is the new parent wrapper for all protected routes.
-  // The 'element' will check for authentication.
-  // The 'children' are the pages that will only be rendered if authentication succeeds.
   {
     type: "protected",
     key: "protected-routes",
@@ -42,6 +34,15 @@ const routes = [
         icon: <Icon fontSize="small">dashboard</Icon>,
         route: "/dashboard",
         component: <Dashboard />,
+      },
+      // --- 2. ADD the new route for the Security Log page ---
+      {
+        type: "collapse",
+        name: "Security Log",
+        key: "security",
+        icon: <Icon fontSize="small">security</Icon>,
+        route: "/security",
+        component: <Security />,
       },
       {
         type: "collapse",
@@ -59,14 +60,7 @@ const routes = [
         route: "/billing",
         component: <Billing />,
       },
-      {
-        type: "collapse",
-        name: "RTL",
-        key: "rtl",
-        icon: <Icon fontSize="small">format_textdirection_r_to_l</Icon>,
-        route: "/rtl",
-        component: <RTL />,
-      },
+      // --- 3. KEPT the Notifications page ---
       {
         type: "collapse",
         name: "Notifications",
@@ -86,7 +80,6 @@ const routes = [
     ],
   },
 
-  // These routes for signing in and signing up remain outside the protected group.
   {
     type: "title",
     title: "Account Pages",

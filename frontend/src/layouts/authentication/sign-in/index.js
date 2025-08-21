@@ -1,5 +1,4 @@
 import { useState } from "react";
-// --- MODIFICATION: We no longer need the 'Link' component ---
 import { useNavigate } from "react-router-dom";
 
 // @mui material components
@@ -16,8 +15,7 @@ import MDAlert from "components/MDAlert";
 // Authentication layout components
 import BasicLayout from "layouts/authentication/components/BasicLayout";
 
-// --- MODIFICATION: Change this line to import your new background image ---
-import bgImage from "assets/images/3409297.jpg"; // <-- CHANGE "my-nvr-background.jpg" TO YOUR FILENAME
+import bgImage from "assets/images/3409297.jpg";
 
 function Basic() {
   const [rememberMe, setRememberMe] = useState(false);
@@ -34,6 +32,7 @@ function Basic() {
       return;
     }
     try {
+      // --- ROLLED BACK to hardcoded localhost ---
       const response = await fetch("http://localhost:5000/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -115,7 +114,6 @@ function Basic() {
                 sign in
               </MDButton>
             </MDBox>
-            {/* --- MODIFICATION: The "Don't have an account?" MDBox has been completely removed. --- */}
           </MDBox>
         </MDBox>
       </Card>

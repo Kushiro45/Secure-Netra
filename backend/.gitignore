@@ -6,3 +6,6 @@
 
 # FFMPEG Generated HLS Stream Files
 /hls/
+
+# Database file
+/alerts.json
