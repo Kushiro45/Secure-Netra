@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import PropTypes from "prop-types";
-import JsmpegPlayer from "@cycjimmy/jsmpeg-player";
+// frontend/src/layouts/dashboard/index.js
+
+import { useState, useEffect, useCallback } from "react";
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -13,150 +13,17 @@ import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import Icon from "@mui/material/Icon";
 import IconButton from "@mui/material/IconButton";
-import CircularProgress from "@mui/material/CircularProgress";
-
-// Material Dashboard 2 React components
-import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
+import MDBox from "components/MDBox";
 
 // Material Dashboard 2 React example components
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 import Footer from "examples/Footer";
 
-function CameraView({ camera, onRemove }) {
-  const [streamUrl, setStreamUrl] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const videoWrapperRef = useRef(null);
-
-  useEffect(() => {
-    const startStreamForCamera = async () => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const token = localStorage.getItem("authToken");
-        const response = await fetch("http://localhost:5000/api/start-stream", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ rtspUrl: camera.rtspUrl }),
-        });
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.message || "Failed to start stream");
-        }
-        const data = await response.json();
-        const wsUrl = `ws://localhost:${data.wsPort}`;
-        setStreamUrl(wsUrl);
-      } catch (err) {
-        console.error(`Error starting stream for ${camera.name}:`, err);
-        setError(err.message);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    startStreamForCamera();
-  }, [camera.rtspUrl, camera.name]);
-
-  useEffect(() => {
-    let player;
-    if (streamUrl && videoWrapperRef.current) {
-      player = new JsmpegPlayer.Player(streamUrl, {
-        canvas: videoWrapperRef.current,
-        autoplay: true,
-        heartbeat: 10000,
-      });
-    }
-    return () => {
-      if (player) {
-        player.destroy();
-      }
-    };
-  }, [streamUrl]);
-
-  return (
-    <MDBox
-      sx={{
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        backgroundColor: "#000",
-        borderRadius: "0.5rem",
-        overflow: "hidden",
-      }}
-    >
-      <MDBox sx={{ position: "absolute", top: 0, right: 0, p: 1, zIndex: 2 }}>
-        <IconButton onClick={() => onRemove(camera.id)} size="small" sx={{ color: "white" }}>
-          <Icon>delete</Icon>
-        </IconButton>
-      </MDBox>
-      <MDTypography
-        sx={{
-          position: "absolute",
-          bottom: "8px",
-          left: "8px",
-          color: "white",
-          backgroundColor: "rgba(0,0,0,0.5)",
-          padding: "2px 8px",
-          borderRadius: "4px",
-          fontSize: "0.875rem",
-          zIndex: 2,
-        }}
-      >
-        {camera.name}
-      </MDTypography>
-      <canvas
-        ref={videoWrapperRef}
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-        }}
-      />
-      {isLoading && (
-        <MDBox
-          sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-          }}
-        >
-          <CircularProgress color="info" />
-        </MDBox>
-      )}
-      {error && (
-        <MDTypography
-          color="error"
-          sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            textAlign: "center",
-            width: "90%",
-          }}
-        >
-          Stream Error: <br /> {error}
-        </MDTypography>
-      )}
-    </MDBox>
-  );
-}
-
-CameraView.propTypes = {
-  camera: PropTypes.shape({
-    id: PropTypes.number.isRequired,
-    name: PropTypes.string.isRequired,
-    rtspUrl: PropTypes.string.isRequired,
-  }).isRequired,
-  onRemove: PropTypes.func.isRequired,
-};
+// Your other components
+import CameraView from "layouts/dashboard/components/CameraView";
+import CameraHealth from "layouts/dashboard/components/CameraHealth";
 
 function Dashboard() {
   const [cameras, setCameras] = useState([]);
@@ -165,14 +32,24 @@ function Dashboard() {
   const [newCameraUrl, setNewCameraUrl] = useState("");
   const [fullscreenCamera, setFullscreenCamera] = useState(null);
 
-  useEffect(() => {
-    const savedCameras = localStorage.getItem("nvrCameras");
-    if (savedCameras) setCameras(JSON.parse(savedCameras));
+  const getToken = () => localStorage.getItem("authToken");
+
+  const fetchCameras = useCallback(async () => {
+    try {
+      const response = await fetch("http://localhost:5000/api/cameras", {
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+      if (!response.ok) throw new Error("Failed to fetch cameras.");
+      const data = await response.json();
+      setCameras(data);
+    } catch (error) {
+      console.error("Error fetching cameras:", error);
+    }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("nvrCameras", JSON.stringify(cameras));
-  }, [cameras]);
+    fetchCameras();
+  }, [fetchCameras]);
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => {
@@ -181,18 +58,47 @@ function Dashboard() {
     setNewCameraUrl("");
   };
 
-  const handleAddCamera = () => {
+  const handleAddCamera = async () => {
     if (newCameraName && newCameraUrl) {
-      setCameras((prevCameras) => [
-        ...prevCameras,
-        { id: Date.now(), name: newCameraName, rtspUrl: newCameraUrl },
-      ]);
-      handleClose();
+      const newCamera = {
+        id: Date.now(),
+        name: newCameraName,
+        rtspUrl: newCameraUrl,
+      };
+
+      try {
+        const response = await fetch("http://localhost:5000/api/cameras", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${getToken()}`,
+          },
+          body: JSON.stringify(newCamera),
+        });
+
+        if (!response.ok) throw new Error("Failed to add camera.");
+
+        setCameras((prevCameras) => [...prevCameras, newCamera]);
+        handleClose();
+      } catch (error) {
+        console.error("Error adding camera:", error);
+      }
     }
   };
 
-  const handleRemoveCamera = useCallback((id) => {
-    setCameras((prevCameras) => prevCameras.filter((camera) => camera.id !== id));
+  const handleRemoveCamera = useCallback(async (id) => {
+    try {
+      const response = await fetch(`http://localhost:5000/api/cameras/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+
+      if (!response.ok) throw new Error("Failed to remove camera.");
+
+      setCameras((prevCameras) => prevCameras.filter((camera) => camera.id !== id));
+    } catch (error) {
+      console.error("Error removing camera:", error);
+    }
   }, []);
 
   const handleRemoveFromFullscreen = (id) => {
@@ -213,7 +119,7 @@ function Dashboard() {
               width: "100vw",
               height: "100vh",
               backgroundColor: "rgba(0, 0, 0, 0.9)",
-              zIndex: 1201,
+              zIndex: 1301,
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
@@ -234,7 +140,7 @@ function Dashboard() {
                 },
               }}
             >
-              <Icon fontSize="large">arrow_back</Icon>
+              <Icon fontSize="large">close</Icon>
             </IconButton>
             <MDBox sx={{ width: "100%", height: "100%", maxWidth: "1600px" }}>
               <CameraView camera={fullscreenCamera} onRemove={handleRemoveFromFullscreen} />
@@ -256,37 +162,32 @@ function Dashboard() {
               {cameras.length > 0 ? (
                 cameras.map((camera) => (
                   <Grid item xs={12} md={6} lg={4} key={camera.id}>
-                    <MDBox
-                      onClick={() => setFullscreenCamera(camera)}
-                      sx={{
-                        cursor: "pointer",
-                        height: "100%",
-                        paddingTop: "56.25%",
-                        position: "relative",
-                      }}
-                    >
-                      <MDBox
-                        sx={{
-                          position: "absolute",
-                          top: 0,
-                          left: 0,
-                          width: "100%",
-                          height: "100%",
-                        }}
-                      >
-                        <CameraView camera={camera} onRemove={handleRemoveCamera} />
-                      </MDBox>
+                    <MDBox onClick={() => setFullscreenCamera(camera)} sx={{ cursor: "pointer" }}>
+                      <CameraView camera={camera} onRemove={handleRemoveCamera} />
                     </MDBox>
                   </Grid>
                 ))
               ) : (
                 <Grid item xs={12}>
-                  <MDTypography align="center" color="textSecondary">
+                  <MDTypography
+                    variant="button"
+                    color="text"
+                    fontWeight="light"
+                    textAlign="center"
+                    width="100%"
+                  >
                     No cameras added yet. Click &apos;Add Camera&apos; to get started.
                   </MDTypography>
                 </Grid>
               )}
             </Grid>
+            <MDBox mt={4.5}>
+              <Grid container spacing={3}>
+                <Grid item xs={12}>
+                  <CameraHealth />
+                </Grid>
+              </Grid>
+            </MDBox>
           </>
         )}
       </MDBox>
@@ -299,7 +200,6 @@ function Dashboard() {
           <TextField
             autoFocus
             margin="dense"
-            id="name"
             label="Camera Name"
             type="text"
             fullWidth
@@ -309,9 +209,8 @@ function Dashboard() {
           />
           <TextField
             margin="dense"
-            id="url"
             label="RTSP URL"
-            placeholder="rtsp://username:password@ip_address/stream"
+            placeholder="rtsp://localhost:8554/cam1"
             type="text"
             fullWidth
             variant="standard"

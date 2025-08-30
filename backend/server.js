@@ -1,3 +1,5 @@
+// backend/server.js
+
 const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
@@ -8,7 +10,9 @@ const http = require("http");
 require("dotenv").config();
 
 const authMiddleware = require("./authMiddleware");
-const alertsService = require("./alerts-service"); // Our new persistent service
+const alertsService = require("./alerts-service");
+const cameraService = require("./camera-service");
+const cameraHealthService = require("./camera-health-service");
 
 const app = express();
 const server = http.createServer(app);
@@ -32,58 +36,42 @@ const ffmpegExecutable = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
 const ffmpegPath = path.join(__dirname, ffmpegExecutable);
 
 function startStream(rtspUrl, wsPort, username) {
-  const WebSocket = require("ws"); // Moved inside to avoid circular dependency issues
+  const WebSocket = require("ws");
   const wss = new WebSocket.Server({ port: wsPort });
   console.log(`Stream WebSocket server started on port ${wsPort}`);
 
-  const ffmpegArgs = [
-    "-rtsp_transport", "udp", "-i", rtspUrl, "-f", "mpegts",
-    "-codec:v", "mpeg1video", "-b:v", "1000k", "-maxrate", "1000k",
-    "-bufsize", "1000k", "-r", "30", "-bf", "0", "pipe:1",
-  ];
-
+  const ffmpegArgs = [ "-rtsp_transport", "udp", "-i", rtspUrl, "-f", "mpegts", "-codec:v", "mpeg1video", "-s", "640x360", "-b:v", "500k", "-r", "20", "-preset", "ultrafast", "-tune", "zerolatency", "-bf", "0", "pipe:1" ];
   const ffmpegProcess = spawn(ffmpegPath, ffmpegArgs);
-  activeStreams[rtspUrl] = { process: ffmpegProcess, wss: wss };
-
-  // Generate an alert that a stream was accessed
+  activeStreams[rtspUrl] = { process: ffmpegProcess, wss };
   alertsService.generateStreamAccessedAlert(username, rtspUrl);
-
   ffmpegProcess.stdout.on("data", (data) => {
     wss.clients.forEach((client) => {
       if (client.readyState === WebSocket.OPEN) client.send(data);
     });
   });
   ffmpegProcess.stderr.on("data", (data) => { console.log(`FFMPEG (${wsPort}): ${data}`); });
-
   ffmpegProcess.on("close", (code) => {
     console.log(`FFMPEG process for port ${wsPort} exited with code ${code}`);
     if (code !== 0) {
-      // If ffmpeg crashed (non-zero exit code), generate an alert
       alertsService.generateStreamFailedAlert(rtspUrl, code);
     }
     wss.close();
     delete activeStreams[rtspUrl];
   });
-
   wss.on("close", () => {
     if (activeStreams[rtspUrl]) activeStreams[rtspUrl].process.kill("SIGKILL");
   });
 }
 
-// --- API ENDPOINTS ---
 app.post("/api/login", async (req, res) => {
   try {
     const { username, password } = req.body;
     const user = users.find((u) => u.username === username);
-
     if (!user || !(await bcrypt.compare(password, user.password))) {
       await alertsService.generateFailedLoginAlert(req);
       return res.status(400).json({ message: "Invalid credentials" });
     }
-    
-    // Generate successful login alert
     await alertsService.generateSuccessfulLoginAlert(req, user.username);
-
     const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: "8h" });
     res.json({ message: "Login successful", token });
   } catch (error) {
@@ -98,20 +86,64 @@ app.get("/api/alerts", authMiddleware, async (req, res) => {
 
 app.post("/api/start-stream", authMiddleware, (req, res) => {
   const { rtspUrl } = req.body;
-  const { username } = req.user; // Get username from the token
+  const { username } = req.user;
   if (!rtspUrl) return res.status(400).json({ message: "RTSP URL is required" });
-
   if (activeStreams[rtspUrl]) {
     const wsPort = activeStreams[rtspUrl].wss.options.port;
     return res.json({ wsPort });
   }
-
   const wsPort = nextWsPort++;
   startStream(rtspUrl, wsPort, username);
   res.json({ wsPort });
 });
 
+app.get("/api/cameras", authMiddleware, async (req, res) => {
+  try {
+    const cameras = await cameraService.getCameras();
+    res.json(cameras);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching cameras", error: error.message });
+  }
+});
+
+app.post("/api/cameras", authMiddleware, async (req, res) => {
+  try {
+    const newCamera = req.body;
+    if (!newCamera.name || !newCamera.rtspUrl) {
+      return res.status(400).json({ message: "Camera name and RTSP URL are required." });
+    }
+    const addedCamera = await cameraService.addCamera(newCamera);
+    res.status(201).json(addedCamera);
+  } catch (error) {
+    res.status(500).json({ message: "Error adding camera", error: error.message });
+  }
+});
+
+app.delete("/api/cameras/:id", authMiddleware, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const wasRemoved = await cameraService.removeCamera(id);
+    if (wasRemoved) {
+      res.status(204).send();
+    } else {
+      res.status(404).json({ message: "Camera not found" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Error deleting camera", error: error.message });
+  }
+});
+
+app.get("/api/cameras/status", authMiddleware, async (req, res) => {
+  try {
+    const statuses = await cameraHealthService.getAllCameraStatuses();
+    res.json(statuses);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to get camera statuses", error: error.message });
+  }
+});
+
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
+  // Priming logic has been removed as it's no longer necessary.
 });

@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1756572349072,
+    "name": "cam1",
+    "rtspUrl": "rtsp://localhost:8554/cam1"
+  },
+  {
+    "id": 1756572561865,
+    "name": "test",
+    "rtspUrl": "rtsp://localhost:8554/test"
+  },
+  {
+    "id": 1756572598368,
+    "name": "cam2",
+    "rtspUrl": "rtsp://localhost:8554/cam2"
+  }
+]
