@@ -1,3 +1,5 @@
+// frontend/src/layouts/authentication/sign-in/index.js
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -10,10 +12,13 @@ import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDInput from "components/MDInput";
 import MDButton from "components/MDButton";
-import MDAlert from "components/MDAlert";
+// MDAlert is no longer needed for login errors
 
 // Authentication layout components
 import BasicLayout from "layouts/authentication/components/BasicLayout";
+
+// --- IMPORT THE NOTIFICATION HOOK ---
+import { useNotification } from "context/NotificationContext";
 
 import bgImage from "assets/images/3409297.jpg";
 
@@ -21,18 +26,25 @@ function Basic() {
   const [rememberMe, setRememberMe] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""); // We can keep this for other non-login errors if needed
   const navigate = useNavigate();
+  // --- GET THE showNotification FUNCTION FROM OUR CONTEXT ---
+  const { showNotification } = useNotification();
   const handleSetRememberMe = () => setRememberMe(!rememberMe);
 
   const handleSignIn = async () => {
     setError("");
     if (!username || !password) {
-      setError("Username and password are required.");
+      // For simple validation, we can use the popup as well
+      showNotification({
+        color: "warning",
+        icon: "warning",
+        title: "Input Required",
+        content: "Please enter both username and password.",
+      });
       return;
     }
     try {
-      // --- ROLLED BACK to hardcoded localhost ---
       const response = await fetch("http://localhost:5000/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -43,10 +55,28 @@ function Basic() {
         throw new Error(data.message || "An unknown error occurred.");
       }
       localStorage.setItem("authToken", data.token);
+
+      // --- TRIGGER SUCCESS NOTIFICATION ---
+      showNotification({
+        color: "success",
+        icon: "check",
+        title: "Login Successful",
+        content: `Welcome back, ${username}! Redirecting to dashboard...`,
+      });
+
       navigate("/dashboard");
     } catch (err) {
       console.error("Login failed:", err);
-      setError(err.message);
+      // We no longer set the inline error, we use the popup
+      // setError(err.message);
+
+      // --- TRIGGER ERROR NOTIFICATION ---
+      showNotification({
+        color: "error",
+        icon: "error",
+        title: "Login Failed",
+        content: err.message || "Please check your credentials.",
+      });
     }
   };
 
@@ -70,15 +100,7 @@ function Basic() {
         </MDBox>
         <MDBox pt={4} pb={3} px={3}>
           <MDBox component="form" role="form">
-            {error && (
-              <MDBox mb={2}>
-                <MDAlert color="error" dismissible onClose={() => setError("")}>
-                  <MDTypography variant="body2" color="white">
-                    {error}
-                  </MDTypography>
-                </MDAlert>
-              </MDBox>
-            )}
+            {/* The old MDAlert for showing login errors is removed */}
             <MDBox mb={2}>
               <MDInput
                 type="text"

@@ -50,6 +50,7 @@ function SecurityAlertsPanel({ alerts }) {
           <TableRow>
             <TableCell>Timestamp</TableCell>
             <TableCell>Type</TableCell>
+            <TableCell sx={{ width: "40%" }}>Details</TableCell>
             <TableCell>Source IP</TableCell>
             <TableCell>Threat Level</TableCell>
           </TableRow>
@@ -60,7 +61,12 @@ function SecurityAlertsPanel({ alerts }) {
               <TableRow key={alert.id}>
                 <TableCell>{new Date(alert.timestamp).toLocaleString()}</TableCell>
                 <TableCell>{alert.type}</TableCell>
-                <TableCell>{alert.sourceIp}</TableCell>
+                <TableCell>
+                  {alert.details?.attemptedUsername
+                    ? `Attempted Login for User: ${alert.details.attemptedUsername}`
+                    : alert.details}
+                </TableCell>
+                <TableCell>{alert.sourceIp || "N/A"}</TableCell>
                 <TableCell>
                   <MDBadge
                     badgeContent={alert.threatLevel}
@@ -73,7 +79,7 @@ function SecurityAlertsPanel({ alerts }) {
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={4} align="center">
+              <TableCell colSpan={5} align="center">
                 <MDTypography color="textSecondary" variant="body2">
                   No security alerts yet. System is clear.
                 </MDTypography>
@@ -117,7 +123,10 @@ function SecurityLog() {
     ws.onmessage = (event) => {
       const newAlert = JSON.parse(event.data);
       console.log("New alert received:", newAlert);
-      setAlerts((prevAlerts) => [newAlert, ...prevAlerts]);
+      // --- THIS IS THE NON-ABSTRACTED FIX ---
+      // We use the concat method to explicitly create a new array
+      // with the new alert at the beginning.
+      setAlerts((prevAlerts) => [newAlert].concat(prevAlerts));
     };
 
     return () => {

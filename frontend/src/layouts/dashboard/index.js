@@ -1,8 +1,6 @@
 // frontend/src/layouts/dashboard/index.js
 
 import { useState, useEffect, useCallback } from "react";
-
-// @mui material components
 import Grid from "@mui/material/Grid";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
@@ -15,15 +13,12 @@ import Icon from "@mui/material/Icon";
 import IconButton from "@mui/material/IconButton";
 import MDTypography from "components/MDTypography";
 import MDBox from "components/MDBox";
-
-// Material Dashboard 2 React example components
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 import Footer from "examples/Footer";
-
-// Your other components
 import CameraView from "layouts/dashboard/components/CameraView";
 import CameraHealth from "layouts/dashboard/components/CameraHealth";
+import { useNotification } from "context/NotificationContext";
 
 function Dashboard() {
   const [cameras, setCameras] = useState([]);
@@ -31,6 +26,8 @@ function Dashboard() {
   const [newCameraName, setNewCameraName] = useState("");
   const [newCameraUrl, setNewCameraUrl] = useState("");
   const [fullscreenCamera, setFullscreenCamera] = useState(null);
+
+  const { showNotification, fetchSecurityAlerts } = useNotification();
 
   const getToken = () => localStorage.getItem("authToken");
 
@@ -49,7 +46,8 @@ function Dashboard() {
 
   useEffect(() => {
     fetchCameras();
-  }, [fetchCameras]);
+    fetchSecurityAlerts();
+  }, [fetchCameras, fetchSecurityAlerts]);
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => {
@@ -60,46 +58,62 @@ function Dashboard() {
 
   const handleAddCamera = async () => {
     if (newCameraName && newCameraUrl) {
-      const newCamera = {
-        id: Date.now(),
-        name: newCameraName,
-        rtspUrl: newCameraUrl,
-      };
-
+      const newCamera = { id: Date.now(), name: newCameraName, rtspUrl: newCameraUrl };
       try {
         const response = await fetch("http://localhost:5000/api/cameras", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${getToken()}`,
-          },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
           body: JSON.stringify(newCamera),
         });
-
         if (!response.ok) throw new Error("Failed to add camera.");
-
         setCameras((prevCameras) => [...prevCameras, newCamera]);
+        showNotification({
+          color: "success",
+          icon: "add_to_queue",
+          title: "Camera Added",
+          content: `Successfully added camera '${newCameraName}'.`,
+        });
         handleClose();
       } catch (error) {
+        showNotification({
+          color: "error",
+          icon: "error",
+          title: "Error",
+          content: "Failed to add camera.",
+        });
         console.error("Error adding camera:", error);
       }
     }
   };
 
-  const handleRemoveCamera = useCallback(async (id) => {
-    try {
-      const response = await fetch(`http://localhost:5000/api/cameras/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
-
-      if (!response.ok) throw new Error("Failed to remove camera.");
-
-      setCameras((prevCameras) => prevCameras.filter((camera) => camera.id !== id));
-    } catch (error) {
-      console.error("Error removing camera:", error);
-    }
-  }, []);
+  const handleRemoveCamera = useCallback(
+    async (id) => {
+      const cameraToRemove = cameras.find((c) => c.id === id);
+      try {
+        const response = await fetch(`http://localhost:5000/api/cameras/${id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${getToken()}` },
+        });
+        if (!response.ok) throw new Error("Failed to remove camera.");
+        setCameras((prevCameras) => prevCameras.filter((camera) => camera.id !== id));
+        showNotification({
+          color: "info",
+          icon: "delete",
+          title: "Camera Removed",
+          content: `Camera '${cameraToRemove.name}' has been removed.`,
+        });
+      } catch (error) {
+        showNotification({
+          color: "error",
+          icon: "error",
+          title: "Error",
+          content: "Failed to remove camera.",
+        });
+        console.error("Error removing camera:", error);
+      }
+    },
+    [cameras, showNotification]
+  );
 
   const handleRemoveFromFullscreen = (id) => {
     handleRemoveCamera(id);
@@ -138,6 +152,7 @@ function Dashboard() {
                 "&:hover": {
                   backgroundColor: "rgba(255, 255, 255, 0.3)",
                 },
+                zIndex: 10,
               }}
             >
               <Icon fontSize="large">close</Icon>

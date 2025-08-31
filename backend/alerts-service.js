@@ -1,17 +1,14 @@
 // backend/alerts-service.js
 
 const WebSocket = require("ws");
-// --- THIS IS THE CORRECT IMPORT SYNTAX for lowdb v5+ ---
 const { Low } = require("lowdb");
 const { JSONFile } = require("lowdb/node");
 const path = require("path");
 
-// --- PERSISTENT DATABASE SETUP ---
 const file = path.join(__dirname, "alerts.json");
 const adapter = new JSONFile(file);
 const db = new Low(adapter, { alerts: [], failedAttempts: {} });
 
-// --- WEBSOCKET SETUP ---
 const wssAlerts = new WebSocket.Server({ port: 9998 });
 wssAlerts.on("listening", () => {
   console.log("Alerts WebSocket server started on port 9998");
@@ -26,22 +23,23 @@ function broadcastAlert(alert) {
   });
 }
 
-// --- ASYNCHRONOUS ALERT FUNCTIONS ---
-async function generateFailedLoginAlert(req) {
+async function generateFailedLoginAlert(sourceIp, username) {
   await db.read();
-  const sourceIp = req.ip;
   const newAlert = {
     id: Date.now(),
     timestamp: new Date().toISOString(),
     type: "Failed Login",
     sourceIp: sourceIp,
     threatLevel: "Medium",
+    isRead: false,
+    details: {
+      attemptedUsername: username || "Not provided",
+    },
   };
   db.data.alerts.unshift(newAlert);
   if (db.data.alerts.length > 200) db.data.alerts.pop();
   await db.write();
-  broadcastAlert(newAlert);
-  console.log("ALERT: Failed login attempt from IP:", sourceIp);
+  console.log(`ALERT: Failed login attempt for user '${username}' from IP:`, sourceIp);
   await checkForBruteForce(sourceIp);
 }
 
@@ -98,17 +96,14 @@ async function checkForBruteForce(sourceIp) {
   db.data.failedAttempts = db.data.failedAttempts || {};
   const now = Date.now();
   const attempts = db.data.failedAttempts[sourceIp] || { count: 0, firstAttempt: now };
-
   if (now - attempts.firstAttempt > 5 * 60 * 1000) {
     attempts.count = 1;
     attempts.firstAttempt = now;
   } else {
     attempts.count++;
   }
-
   db.data.failedAttempts[sourceIp] = attempts;
   await db.write();
-
   if (attempts.count >= 5) {
     const newAlert = {
       id: Date.now() + 1,
@@ -117,6 +112,7 @@ async function checkForBruteForce(sourceIp) {
       sourceIp: sourceIp,
       threatLevel: "High",
       details: `${attempts.count} failed login attempts in under 5 minutes.`,
+      isRead: false,
     };
     db.data.alerts.unshift(newAlert);
     broadcastAlert(newAlert);
@@ -126,12 +122,96 @@ async function checkForBruteForce(sourceIp) {
   }
 }
 
+async function generateCameraAddedAlert(cameraName, username) {
+  await db.read();
+  const newAlert = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    type: "Configuration Change",
+    threatLevel: "Low",
+    details: `Camera '${cameraName}' was ADDED by user '${username}'.`,
+  };
+  db.data.alerts.unshift(newAlert);
+  await db.write();
+  broadcastAlert(newAlert);
+}
+
+async function generateCameraRemovedAlert(cameraName, username) {
+  await db.read();
+  const newAlert = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    type: "Configuration Change",
+    threatLevel: "Medium",
+    details: `Camera '${cameraName}' was REMOVED by user '${username}'.`,
+  };
+  db.data.alerts.unshift(newAlert);
+  await db.write();
+  broadcastAlert(newAlert);
+}
+
+// These functions were missing from the previous exports
+async function generateCameraOfflineAlert(cameraName) {
+  await db.read();
+  const newAlert = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    type: "Camera Status",
+    threatLevel: "High",
+    details: `Camera '${cameraName}' has gone OFFLINE.`,
+  };
+  db.data.alerts.unshift(newAlert);
+  await db.write();
+  broadcastAlert(newAlert);
+}
+
+async function generateCameraOnlineAlert(cameraName) {
+  await db.read();
+  const newAlert = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    type: "Camera Status",
+    threatLevel: "Low",
+    details: `Camera '${cameraName}' is now ONLINE.`,
+  };
+  db.data.alerts.unshift(newAlert);
+  await db.write();
+  broadcastAlert(newAlert);
+}
+
 async function getAlerts() {
   await db.read();
   return db.data.alerts;
 }
 
-// Initialize the database on startup
+async function getSecurityAlerts() {
+  await db.read();
+  return db.data.alerts.filter(
+    (alert) => (alert.type === "Failed Login" || alert.type === "Brute-Force Attempt") && !alert.isRead
+  );
+}
+
+async function clearSecurityAlerts() {
+  await db.read();
+  db.data.alerts.forEach((alert) => {
+    if ((alert.type === "Failed Login" || alert.type === "Brute-Force Attempt") && !alert.isRead) {
+      alert.isRead = true;
+    }
+  });
+  await db.write();
+}
+
+async function dismissSecurityAlert(alertId) {
+  await db.read();
+  const alert = db.data.alerts.find((a) => a.id === Number(alertId));
+  if (alert) {
+    alert.isRead = true;
+    await db.write();
+    return true;
+  }
+  return false;
+}
+
 (async () => {
   await db.read();
   db.data = db.data || { alerts: [], failedAttempts: {} };
@@ -144,4 +224,13 @@ module.exports = {
   generateStreamAccessedAlert,
   generateStreamFailedAlert,
   getAlerts,
+  getSecurityAlerts,
+  clearSecurityAlerts,
+  dismissSecurityAlert,
+  generateCameraAddedAlert,
+  generateCameraRemovedAlert,
+  // --- THIS IS THE FIX ---
+  // Adding the missing functions to the export list.
+  generateCameraOfflineAlert,
+  generateCameraOnlineAlert,
 };

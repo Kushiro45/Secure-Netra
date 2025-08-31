@@ -39,17 +39,22 @@ function startStream(rtspUrl, wsPort, username) {
   const WebSocket = require("ws");
   const wss = new WebSocket.Server({ port: wsPort });
   console.log(`Stream WebSocket server started on port ${wsPort}`);
-
-  const ffmpegArgs = [ "-rtsp_transport", "udp", "-i", rtspUrl, "-f", "mpegts", "-codec:v", "mpeg1video", "-s", "640x360", "-b:v", "500k", "-r", "20", "-preset", "ultrafast", "-tune", "zerolatency", "-bf", "0", "pipe:1" ];
+  const ffmpegArgs = [
+    "-rtsp_transport", "udp", "-i", rtspUrl, "-f", "mpegts",
+    "-codec:v", "mpeg1video", "-s", "640x360", "-b:v", "500k", "-r", "20",
+    "-preset", "ultrafast", "-tune", "zerolatency", "-bf", "0", "pipe:1",
+  ];
   const ffmpegProcess = spawn(ffmpegPath, ffmpegArgs);
-  activeStreams[rtspUrl] = { process: ffmpegProcess, wss };
+  activeStreams[rtspUrl] = { process: ffmpegProcess, wss: wss };
   alertsService.generateStreamAccessedAlert(username, rtspUrl);
   ffmpegProcess.stdout.on("data", (data) => {
     wss.clients.forEach((client) => {
       if (client.readyState === WebSocket.OPEN) client.send(data);
     });
   });
-  ffmpegProcess.stderr.on("data", (data) => { console.log(`FFMPEG (${wsPort}): ${data}`); });
+  ffmpegProcess.stderr.on("data", (data) => {
+    console.log(`FFMPEG (${wsPort}): ${data}`);
+  });
   ffmpegProcess.on("close", (code) => {
     console.log(`FFMPEG process for port ${wsPort} exited with code ${code}`);
     if (code !== 0) {
@@ -68,11 +73,13 @@ app.post("/api/login", async (req, res) => {
     const { username, password } = req.body;
     const user = users.find((u) => u.username === username);
     if (!user || !(await bcrypt.compare(password, user.password))) {
-      await alertsService.generateFailedLoginAlert(req);
+      await alertsService.generateFailedLoginAlert(req.ip, username);
       return res.status(400).json({ message: "Invalid credentials" });
     }
     await alertsService.generateSuccessfulLoginAlert(req, user.username);
-    const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: "8h" });
+    const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, {
+      expiresIn: "8h",
+    });
     res.json({ message: "Login successful", token });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
@@ -84,7 +91,39 @@ app.get("/api/alerts", authMiddleware, async (req, res) => {
   res.json(allAlerts);
 });
 
-app.post("/api/start-stream", authMiddleware, (req, res) => {
+app.get("/api/security-alerts", authMiddleware, async (req, res) => {
+  try {
+    const securityAlerts = await alertsService.getSecurityAlerts();
+    res.json(securityAlerts);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching security alerts", error: error.message });
+  }
+});
+
+app.delete("/api/security-alerts", authMiddleware, async (req, res) => {
+  try {
+    await alertsService.clearSecurityAlerts();
+    res.status(204).send();
+  } catch (error) {
+    res.status(500).json({ message: "Error clearing security alerts", error: error.message });
+  }
+});
+
+app.delete("/api/security-alerts/:id", authMiddleware, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const wasDismissed = await alertsService.dismissSecurityAlert(id);
+    if (wasDismissed) {
+      res.status(204).send();
+    } else {
+      res.status(404).json({ message: "Alert not found" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Error dismissing security alert", error: error.message });
+  }
+});
+
+app.post("/api/start-stream", authMiddleware, async (req, res) => {
   const { rtspUrl } = req.body;
   const { username } = req.user;
   if (!rtspUrl) return res.status(400).json({ message: "RTSP URL is required" });
@@ -109,10 +148,15 @@ app.get("/api/cameras", authMiddleware, async (req, res) => {
 app.post("/api/cameras", authMiddleware, async (req, res) => {
   try {
     const newCamera = req.body;
+    const { username } = req.user; // Get the user from the JWT
     if (!newCamera.name || !newCamera.rtspUrl) {
       return res.status(400).json({ message: "Camera name and RTSP URL are required." });
     }
     const addedCamera = await cameraService.addCamera(newCamera);
+    
+    // --- THIS IS THE MODIFIED LOGIC ---
+    alertsService.generateCameraAddedAlert(addedCamera.name, username);
+    
     res.status(201).json(addedCamera);
   } catch (error) {
     res.status(500).json({ message: "Error adding camera", error: error.message });
@@ -122,9 +166,20 @@ app.post("/api/cameras", authMiddleware, async (req, res) => {
 app.delete("/api/cameras/:id", authMiddleware, async (req, res) => {
   try {
     const { id } = req.params;
-    const wasRemoved = await cameraService.removeCamera(id);
-    if (wasRemoved) {
-      res.status(204).send();
+    const { username } = req.user; // Get the user from the JWT
+
+    const cameras = await cameraService.getCameras();
+    const cameraToRemove = cameras.find((cam) => cam.id === Number(id));
+
+    if (cameraToRemove) {
+      const wasRemoved = await cameraService.removeCamera(id);
+      if (wasRemoved) {
+        // --- THIS IS THE MODIFIED LOGIC ---
+        alertsService.generateCameraRemovedAlert(cameraToRemove.name, username);
+        res.status(204).send();
+      } else {
+        res.status(404).json({ message: "Camera not found for deletion" });
+      }
     } else {
       res.status(404).json({ message: "Camera not found" });
     }
@@ -145,5 +200,4 @@ app.get("/api/cameras/status", authMiddleware, async (req, res) => {
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
-  // Priming logic has been removed as it's no longer necessary.
 });

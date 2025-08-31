@@ -79,7 +79,6 @@ function CameraHealth() {
                 <TableCell>Name</TableCell>
                 <TableCell>Status</TableCell>
                 <TableCell>Resolution & FPS</TableCell>
-                {/* --- THIS IS THE CHANGE --- */}
                 <TableCell>Uptime</TableCell>
                 <TableCell align="right">Ping</TableCell>
               </TableRow>
@@ -105,10 +104,9 @@ function CameraHealth() {
                       {cam.status === "online" ? `${cam.resolution} @ ${cam.fps}fps` : "N/A"}
                     </MDTypography>
                   </TableCell>
-                  {/* --- THIS IS THE CHANGE --- */}
                   <TableCell>
                     <MDTypography variant="caption" color="text">
-                      {cam.status === "online" ? cam.uptime : "N/A"}
+                      {cam.uptime || "N/A"}
                     </MDTypography>
                   </TableCell>
                   <TableCell align="right">

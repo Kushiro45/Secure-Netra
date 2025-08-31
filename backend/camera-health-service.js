@@ -3,13 +3,12 @@
 const { spawn } = require("child_process");
 const path = require("path");
 const cameraService = require("./camera-service");
+const alertsService = require("./alerts-service");
 
 const ffprobeExecutable = process.platform === "win32" ? "ffprobe.exe" : "ffprobe";
 const ffprobePath = path.join(__dirname, ffprobeExecutable);
 
-// --- NEW UPTIME TRACKING ---
-// This simple object will store the timestamp of when a camera was first detected as online.
-// It will be reset if the server restarts.
+// --- RE-ADDING UPTIME TRACKING ---
 const streamUptimes = {};
 
 /**
@@ -42,57 +41,72 @@ async function getCameraStatus(camera) {
 
     ffprobeProcess.on("close", (code) => {
       const responseTime = Date.now() - startTime;
-      
-      if (code !== 0 || errorData.includes("Server returned 404 Not Found") || errorData.includes("Connection refused")) {
-        // --- UPTIME LOGIC: If offline, clear its uptime record ---
-        delete streamUptimes[camera.id];
-        resolve({ id: camera.id, name: camera.name, status: "offline", responseTime: code !== 0 ? 5000 : responseTime });
-        return;
-      }
-      
-      try {
-        const parsedData = JSON.parse(jsonData);
-        const videoStream = parsedData.streams.find((s) => s.codec_type === "video");
+      let currentStatus = "offline";
+      let statusDetails = {};
 
-        if (videoStream) {
-          // --- UPTIME LOGIC: If online, check or set its start time ---
-          if (!streamUptimes[camera.id]) {
-            streamUptimes[camera.id] = Date.now(); // First time seeing it online, record start time
+      if (code === 0 && jsonData) {
+        try {
+          const parsedData = JSON.parse(jsonData);
+          const videoStream = parsedData.streams.find((s) => s.codec_type === "video");
+          if (videoStream) {
+            currentStatus = "online";
+            statusDetails = {
+              resolution: `${videoStream.width}x${videoStream.height}`,
+              fps: Math.round(eval(videoStream.r_frame_rate) || 0),
+            };
           }
-          const uptimeMillis = Date.now() - streamUptimes[camera.id];
-          const uptimeFormatted = formatUptime(uptimeMillis);
-
-          resolve({
-            id: camera.id, name: camera.name, status: "online", responseTime,
-            resolution: `${videoStream.width}x${videoStream.height}`,
-            fps: Math.round(eval(videoStream.r_frame_rate) || 0),
-            uptime: uptimeFormatted, // Add the new uptime field
-          });
-        } else {
-          delete streamUptimes[camera.id];
-          resolve({ id: camera.id, name: camera.name, status: "offline", responseTime });
-        }
-      } catch (e) {
-        delete streamUptimes[camera.id];
-        resolve({ id: camera.id, name: camera.name, status: "offline", responseTime });
+        } catch (e) { /* Remains offline */ }
       }
+
+      const previousStatus = streamUptimes[camera.id] ? "online" : "offline";
+      if (currentStatus === "online" && previousStatus !== "online") {
+        alertsService.generateCameraOnlineAlert(camera.name);
+        streamUptimes[camera.id] = Date.now(); // Start the uptime timer
+      } else if (currentStatus === "offline" && previousStatus === "online") {
+        alertsService.generateCameraOfflineAlert(camera.name);
+        delete streamUptimes[camera.id]; // Clear the uptime timer
+      }
+      
+      if (currentStatus === "online") {
+        const uptimeMillis = Date.now() - (streamUptimes[camera.id] || Date.now());
+        statusDetails.uptime = formatUptime(uptimeMillis);
+      }
+
+      resolve({
+        id: camera.id,
+        name: camera.name,
+        status: currentStatus,
+        responseTime,
+        ...statusDetails,
+      });
     });
 
     ffprobeProcess.on('error', (err) => {
-        delete streamUptimes[camera.id];
-        const responseTime = Date.now() - startTime;
-        resolve({ id: camera.id, name: camera.name, status: "offline", reason: `ffprobe not found: ${err.message}`, responseTime });
+      const responseTime = Date.now() - startTime;
+      const previousStatus = streamUptimes[camera.id] ? "online" : "offline";
+      if (previousStatus === "online") {
+        alertsService.generateCameraOfflineAlert(camera.name);
+      }
+      delete streamUptimes[camera.id];
+      resolve({ id: camera.id, name: camera.name, status: "offline", responseTime });
     });
   });
 }
 
+async function monitorAllCameras() {
+  const configuredCameras = await cameraService.getCameras();
+  if (!configuredCameras || configuredCameras.length === 0) return;
+  const statusPromises = configuredCameras.map((camera) => getCameraStatus(camera));
+  await Promise.all(statusPromises);
+}
+
+setInterval(monitorAllCameras, 15000);
+
 async function getAllCameraStatuses() {
   const configuredCameras = await cameraService.getCameras();
   if (!configuredCameras || configuredCameras.length === 0) return [];
-  const statusPromises = configuredCameras.map((camera) => getCameraStatus(camera));
-  return Promise.all(statusPromises);
+  const statuses = await Promise.all(configuredCameras.map(cam => getCameraStatus(cam)));
+  return statuses;
 }
 
-// NOTE: We no longer need the 'primeCameraStream' function as this stateful approach is more robust.
-// You can remove it from server.js as well.
 module.exports = { getAllCameraStatuses };

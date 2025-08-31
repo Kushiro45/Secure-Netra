@@ -17,6 +17,7 @@ function CameraView({ camera, onRemove }) {
   const [streamUrl, setStreamUrl] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isOnline, setIsOnline] = useState(false);
   const videoCanvasRef = useRef(null);
 
   useEffect(() => {
@@ -24,8 +25,6 @@ function CameraView({ camera, onRemove }) {
       setIsLoading(true);
       setError(null);
       try {
-        // --- THIS IS THE FIX ---
-        // Use "authToken" to match the key used in your sign-in component.
         const token = localStorage.getItem("authToken");
         const response = await fetch("http://localhost:5000/api/start-stream", {
           method: "POST",
@@ -36,6 +35,7 @@ function CameraView({ camera, onRemove }) {
           body: JSON.stringify({ rtspUrl: camera.rtspUrl }),
         });
         if (!response.ok) {
+          setIsOnline(false);
           const errorData = await response.json();
           throw new Error(errorData.message || "Failed to start stream");
         }
@@ -43,6 +43,7 @@ function CameraView({ camera, onRemove }) {
         const wsUrl = `ws://localhost:${data.wsPort}`;
         setStreamUrl(wsUrl);
       } catch (err) {
+        setIsOnline(false);
         console.error(`Error starting stream for ${camera.name}:`, err);
         setError(err.message);
         setIsLoading(false);
@@ -54,17 +55,21 @@ function CameraView({ camera, onRemove }) {
   useEffect(() => {
     let player;
     if (streamUrl && videoCanvasRef.current) {
-      setIsLoading(false);
       player = new JsmpegPlayer.Player(streamUrl, {
         canvas: videoCanvasRef.current,
         autoplay: true,
-        onStalled: () => {
-          setError("Stream stalled. Reconnecting...");
-          setIsLoading(true);
-        },
         onPlay: () => {
-          setError(null);
           setIsLoading(false);
+          setIsOnline(true);
+          setError(null);
+        },
+        onStalled: () => {
+          setIsOnline(false);
+          setError("Stream connection is unstable.");
+        },
+        onEnded: () => {
+          setIsOnline(false);
+          setError("Stream has ended.");
         },
       });
     }
@@ -80,57 +85,92 @@ function CameraView({ camera, onRemove }) {
       sx={{
         width: "100%",
         paddingTop: "56.25%",
-        backgroundColor: "#000",
+        backgroundColor: "#222",
         borderRadius: "0.75rem",
         position: "relative",
         overflow: "hidden",
+        "&:hover .delete-button": {
+          opacity: 1,
+        },
       }}
     >
-      <MDBox sx={{ position: "absolute", top: 0, right: 0, p: 0.5, zIndex: 3 }}>
+      {/* --- SMALLER, TRANSLUCENT STATUS BOX --- */}
+      <MDBox
+        sx={{
+          position: "absolute",
+          top: "8px",
+          left: "8px",
+          py: "1px", // Reduced vertical padding
+          px: "7px", // Reduced horizontal padding
+          borderRadius: "6px",
+          // Translucent colors
+          backgroundColor: isOnline ? "rgba(46, 204, 113, 0.7)" : "rgba(231, 76, 60, 0.7)",
+          backdropFilter: "blur(4px)",
+          zIndex: 2,
+        }}
+      >
+        <MDTypography
+          variant="caption"
+          color="white"
+          fontWeight="bold"
+          sx={{ textTransform: "uppercase", fontSize: "0.65rem" }}
+        >
+          {isOnline ? "ONLINE" : "OFFLINE"}
+        </MDTypography>
+      </MDBox>
+
+      <MDBox
+        className="delete-button"
+        sx={{
+          position: "absolute",
+          top: 0,
+          right: 0,
+          p: 0.5,
+          zIndex: 3,
+          opacity: 0,
+          transition: "opacity 0.2s ease-in-out",
+        }}
+      >
         <IconButton
-          onClick={() => onRemove(camera.id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove(camera.id);
+          }}
           size="small"
           sx={{
             color: "white",
-            backgroundColor: "rgba(0,0,0,0.3)",
-            "&:hover": { backgroundColor: "rgba(0,0,0,0.5)" },
+            backgroundColor: "rgba(0,0,0,0.4)",
+            "&:hover": { backgroundColor: "rgba(0,0,0,0.6)" },
           }}
         >
           <Icon>delete</Icon>
         </IconButton>
       </MDBox>
-      <MDTypography
+
+      {/* --- ENHANCED NAMEPLATE --- */}
+      <MDBox
         sx={{
           position: "absolute",
           bottom: "8px",
           left: "8px",
-          color: "white",
-          backgroundColor: "rgba(0,0,0,0.5)",
-          padding: "2px 8px",
-          borderRadius: "4px",
-          fontSize: "0.875rem",
+          py: "2px",
+          px: "8px",
+          borderRadius: "6px",
+          backgroundColor: "rgba(0, 0, 0, 0.5)",
           zIndex: 2,
         }}
       >
-        {camera.name}
-      </MDTypography>
+        <MDTypography variant="button" color="white" fontWeight="medium">
+          {camera.name}
+        </MDTypography>
+      </MDBox>
 
       <canvas
         ref={videoCanvasRef}
         style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }}
       />
 
-      {isLoading && (
-        <MDBox
-          display="flex"
-          justifyContent="center"
-          alignItems="center"
-          sx={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 1 }}
-        >
-          <CircularProgress color="info" />
-        </MDBox>
-      )}
-      {error && !isLoading && (
+      {(isLoading || error) && (
         <MDBox
           display="flex"
           justifyContent="center"
@@ -141,16 +181,19 @@ function CameraView({ camera, onRemove }) {
             left: 0,
             width: "100%",
             height: "100%",
-            p: 2,
             zIndex: 1,
-            backgroundColor: "rgba(0,0,0,0.6)",
+            backgroundColor: "rgba(0,0,0,0.5)",
           }}
         >
-          <MDTypography color="error" sx={{ textAlign: "center", color: "white" }}>
-            <Icon>error_outline</Icon>
-            <br />
-            {error}
-          </MDTypography>
+          {isLoading ? (
+            <CircularProgress color="info" />
+          ) : (
+            <MDTypography sx={{ textAlign: "center", color: "white", p: 2 }}>
+              <Icon color="error">error_outline</Icon>
+              <br />
+              {error}
+            </MDTypography>
+          )}
         </MDBox>
       )}
     </MDBox>

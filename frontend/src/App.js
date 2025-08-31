@@ -1,8 +1,4 @@
-/**
-=========================================================
-* Material Dashboard 2 React - v2.2.0
-=========================================================
-*/
+// frontend/src/App.js
 
 import { useState, useEffect, useMemo } from "react";
 
@@ -12,14 +8,13 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 // @mui material components
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
-import Icon from "@mui/material/Icon";
+import Icon from "@mui/material/Icon"; // This was in the original template, ensuring it's here if needed.
 
 // Material Dashboard 2 React components
-import MDBox from "components/MDBox";
+import MDBox from "components/MDBox"; // This was in the original template, ensuring it's here if needed.
 
 // Material Dashboard 2 React example components
 import Sidenav from "examples/Sidenav";
-// --- MODIFICATION: The Configurator component is no longer imported ---
 
 // Material Dashboard 2 React themes
 import theme from "assets/theme";
@@ -38,8 +33,10 @@ import createCache from "@emotion/cache";
 import routes from "routes";
 
 // Material Dashboard 2 React contexts
-// --- MODIFICATION: setOpenConfigurator is removed ---
 import { useMaterialUIController, setMiniSidenav } from "context";
+
+// --- IMPORT THE NOTIFICATION PROVIDER ---
+import { NotificationProvider } from "context/NotificationContext";
 
 // Images
 import brandWhite from "assets/images/logo-ct.png";
@@ -51,7 +48,6 @@ export default function App() {
     miniSidenav,
     direction,
     layout,
-    // --- MODIFICATION: openConfigurator is removed ---
     sidenavColor,
     transparentSidenav,
     whiteSidenav,
@@ -61,6 +57,7 @@ export default function App() {
   const [rtlCache, setRtlCache] = useState(null);
   const { pathname } = useLocation();
 
+  // Your custom logic for sidenav routes
   const sidenavRoutes = routes.find((route) => route.type === "protected")?.children || [];
 
   // Cache for the rtl
@@ -87,8 +84,6 @@ export default function App() {
       setOnMouseEnter(false);
     }
   };
-
-  // --- MODIFICATION: The handleConfiguratorOpen function has been removed ---
 
   // Setting the dir attribute for the body element
   useEffect(() => {
@@ -119,11 +114,35 @@ export default function App() {
       return null;
     });
 
-  // --- MODIFICATION: The configsButton JSX variable has been removed ---
-
   return direction === "rtl" ? (
     <CacheProvider value={rtlCache}>
       <ThemeProvider theme={darkMode ? themeDarkRTL : themeRTL}>
+        {/* --- WRAP EVERYTHING WITH THE PROVIDER --- */}
+        <NotificationProvider>
+          <CssBaseline />
+          {layout === "dashboard" && (
+            <>
+              <Sidenav
+                color={sidenavColor}
+                brand={(transparentSidenav && !darkMode) || whiteSidenav ? brandDark : brandWhite}
+                brandName="Material Dashboard 2"
+                routes={sidenavRoutes}
+                onMouseEnter={handleOnMouseEnter}
+                onMouseLeave={handleOnMouseLeave}
+              />
+            </>
+          )}
+          <Routes>
+            {getRoutes(routes)}
+            <Route path="*" element={<Navigate to="/dashboard" />} />
+          </Routes>
+        </NotificationProvider>
+      </ThemeProvider>
+    </CacheProvider>
+  ) : (
+    <ThemeProvider theme={darkMode ? themeDark : theme}>
+      {/* --- WRAP EVERYTHING WITH THE PROVIDER --- */}
+      <NotificationProvider>
         <CssBaseline />
         {layout === "dashboard" && (
           <>
@@ -135,37 +154,13 @@ export default function App() {
               onMouseEnter={handleOnMouseEnter}
               onMouseLeave={handleOnMouseLeave}
             />
-            {/* --- MODIFICATION: Configurator and configsButton removed --- */}
           </>
         )}
-        {/* --- MODIFICATION: Configurator removed from "vr" layout as well --- */}
         <Routes>
           {getRoutes(routes)}
           <Route path="*" element={<Navigate to="/dashboard" />} />
         </Routes>
-      </ThemeProvider>
-    </CacheProvider>
-  ) : (
-    <ThemeProvider theme={darkMode ? themeDark : theme}>
-      <CssBaseline />
-      {layout === "dashboard" && (
-        <>
-          <Sidenav
-            color={sidenavColor}
-            brand={(transparentSidenav && !darkMode) || whiteSidenav ? brandDark : brandWhite}
-            brandName="Material Dashboard 2"
-            routes={sidenavRoutes}
-            onMouseEnter={handleOnMouseEnter}
-            onMouseLeave={handleOnMouseLeave}
-          />
-          {/* --- MODIFICATION: Configurator and configsButton removed --- */}
-        </>
-      )}
-      {/* --- MODIFICATION: Configurator removed from "vr" layout as well --- */}
-      <Routes>
-        {getRoutes(routes)}
-        <Route path="*" element={<Navigate to="/dashboard" />} />
-      </Routes>
+      </NotificationProvider>
     </ThemeProvider>
   );
 }
