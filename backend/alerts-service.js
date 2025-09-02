@@ -1,39 +1,13 @@
 // backend/alerts-service.js
 
 const WebSocket = require("ws");
+const { Low } = require("lowdb");
+const { JSONFile } = require("lowdb/node");
 const path = require("path");
 
-// --- MODIFIED SECTION START ---
-// We declare `db` here but initialize it inside an async function
-// to handle the modern ES Module import of lowdb.
-let db;
-
-// This is an async Immediately Invoked Function Expression (IIFE)
-// It allows us to use `await` at the top level of the file.
-(async () => {
-  try {
-    // Dynamically import the ES Modules
-    const { Low } = await import('lowdb');
-    const { JSONFile } = await import('lowdb/node');
-
-    const file = path.join(__dirname, "alerts.json");
-    const adapter = new JSONFile(file);
-    
-    // Initialize the database
-    db = new Low(adapter, { alerts: [], failedAttempts: {} });
-
-    // Read the database and set defaults if it's empty
-    await db.read();
-    db.data = db.data || { alerts: [], failedAttempts: {} };
-    await db.write();
-    console.log("Alerts database initialized successfully.");
-
-  } catch (error) {
-    console.error("Failed to initialize the alerts database:", error);
-  }
-})();
-// --- MODIFIED SECTION END ---
-
+const file = path.join(__dirname, "alerts.json");
+const adapter = new JSONFile(file);
+const db = new Low(adapter, { alerts: [], failedAttempts: {} });
 
 const wssAlerts = new WebSocket.Server({ port: 9998 });
 wssAlerts.on("listening", () => {
@@ -58,15 +32,16 @@ async function generateFailedLoginAlert(sourceIp, username) {
     sourceIp: sourceIp,
     threatLevel: "Medium",
     isRead: false,
-    details: {
-      attemptedUsername: username || "Not provided",
-    },
+    // --- THIS IS THE FIX ---
+    // The 'details' field is now a simple string, not an object.
+    details: `Attempted username: ${username || "Not provided"}`,
   };
   db.data.alerts.unshift(newAlert);
   if (db.data.alerts.length > 200) db.data.alerts.pop();
   await db.write();
   console.log(`ALERT: Failed login attempt for user '${username}' from IP:`, sourceIp);
-  broadcastAlert(newAlert); // Broadcast this alert
+  // We still broadcast the alert, but now it's in a safe format.
+  broadcastAlert(newAlert);
   await checkForBruteForce(sourceIp);
 }
 
@@ -237,6 +212,12 @@ async function dismissSecurityAlert(alertId) {
   }
   return false;
 }
+
+(async () => {
+  await db.read();
+  db.data = db.data || { alerts: [], failedAttempts: {} };
+  await db.write();
+})();
 
 module.exports = {
   generateFailedLoginAlert,

@@ -9,14 +9,11 @@ const path = require("path");
 const http = require("http");
 require("dotenv").config();
 
-// NEW: Import the adminOnly middleware, which we will create next.
-const { authMiddleware, adminOnly } = require("./authMiddleware"); 
-
-// MODIFIED: Import services for users and logs, which we will also create.
+const { authMiddleware, adminOnly } = require("./authMiddleware");
 const alertsService = require("./alerts-service");
 const cameraService = require("./camera-service");
 const cameraHealthService = require("./camera-health-service");
-const userService = require("./user-service"); 
+const userService = require("./user-service");
 const logService = require("./log-service");
 
 const app = express();
@@ -24,8 +21,6 @@ const server = http.createServer(app);
 
 app.use(cors());
 app.use(express.json());
-
-// MODIFIED: The users array is now managed by the userService.
 
 const JWT_SECRET = process.env.JWT_SECRET || "a_default_secret_for_dev";
 const activeStreams = {};
@@ -70,112 +65,121 @@ function startStream(rtspUrl, wsPort, username) {
 app.post("/api/login", async (req, res) => {
   try {
     const { username, password } = req.body;
-    // MODIFIED: Use the userService to find the user.
-    const user = await userService.findUserByUsername(username); 
+    const user = await userService.findUserByUsername(username);
     if (!user || !(await bcrypt.compare(password, user.password))) {
       await alertsService.generateFailedLoginAlert(req.ip, username);
-      // NEW: Log the failed login attempt.
       await logService.addLog(null, "LOGIN_FAIL", { ip: req.ip, attemptedUser: username });
       return res.status(400).json({ message: "Invalid credentials" });
     }
     await alertsService.generateSuccessfulLoginAlert(req, user.username);
-    // NEW: Log the successful login.
     await logService.addLog(user.id, "LOGIN_SUCCESS", { ip: req.ip });
-    
-    // MODIFIED: Add user's role to the JWT payload for RBAC.
+
     const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, {
       expiresIn: "8h",
     });
-    // MODIFIED: Send role back to the frontend for UI changes.
     res.json({ message: "Login successful", token, user: { id: user.id, username: user.username, role: user.role } });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 });
 
-// --- USER MANAGEMENT ENDPOINTS (NEW) ---
 app.get("/api/users", authMiddleware, adminOnly, async (req, res) => {
-    try {
-        const users = await userService.getUsers();
-        // Never send password hashes to the client.
-        const safeUsers = users.map(({ password, ...user }) => user);
-        res.json(safeUsers);
-    } catch (error) {
-        res.status(500).json({ message: "Error fetching users", error: error.message });
-    }
+  try {
+    const users = await userService.getUsers();
+    const safeUsers = users.map(({ password, ...user }) => user);
+    res.json(safeUsers);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching users", error: error.message });
+  }
 });
 
 app.post("/api/users", authMiddleware, adminOnly, async (req, res) => {
-    try {
-        const { username, password, role } = req.body;
-        if (!username || !password || !role) {
-            return res.status(400).json({ message: "Username, password, and role are required." });
-        }
-        const newUser = await userService.addUser({ username, password, role });
-        // Log this administrative action.
-        await logService.addLog(req.user.id, "ADD_USER", { createdUser: newUser.username, assignedRole: newUser.role });
-        
-        const { password: _, ...safeNewUser } = newUser; // Exclude password from response
-        res.status(201).json(safeNewUser);
-    } catch (error) {
-        if (error.message.includes("already exists")) {
-            return res.status(409).json({ message: error.message });
-        }
-        res.status(500).json({ message: "Error adding user", error: error.message });
+  try {
+    const { username, password, role } = req.body;
+    if (!username || !password || !role) {
+      return res.status(400).json({ message: "Username, password, and role are required." });
     }
+    const newUser = await userService.addUser({ username, password, role });
+    await logService.addLog(req.user.id, "ADD_USER", { createdUser: newUser.username, assignedRole: newUser.role });
+    const { password: _, ...safeNewUser } = newUser;
+    res.status(201).json(safeNewUser);
+  } catch (error) {
+    if (error.message.includes("already exists")) {
+      return res.status(409).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Error adding user", error: error.message });
+  }
 });
 
 app.delete("/api/users/:id", authMiddleware, adminOnly, async (req, res) => {
-    try {
-        const userIdToDelete = parseInt(req.params.id, 10);
-        
-        // Prevent admin from deleting themselves
-        if (req.user.id === userIdToDelete) {
-            return res.status(400).json({ message: "Admin cannot delete themselves." });
-        }
-
-        const removedUser = await userService.removeUser(userIdToDelete);
-        
-        // Log this action
-        await logService.addLog(req.user.id, "DELETE_USER", { removedUserId: userIdToDelete, removedUsername: removedUser.username });
-        
-        res.status(204).send();
-    } catch (error) {
-        if (error.message.includes("not found")) {
-            return res.status(404).json({ message: error.message });
-        }
-        res.status(500).json({ message: "Error deleting user", error: error.message });
+  try {
+    const userIdToDelete = parseInt(req.params.id, 10);
+    if (req.user.id === userIdToDelete) {
+      return res.status(400).json({ message: "Admin cannot delete themselves." });
     }
+    const removedUser = await userService.removeUser(userIdToDelete);
+    await logService.addLog(req.user.id, "DELETE_USER", { removedUserId: userIdToDelete, removedUsername: removedUser.username });
+    res.status(204).send();
+  } catch (error) {
+    if (error.message.includes("not found")) {
+      return res.status(404).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Error deleting user", error: error.message });
+  }
 });
 
-// --- LOGGING ENDPOINTS (NEW) ---
+app.put("/api/users/:id/reset-password", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const userIdToReset = parseInt(req.params.id, 10);
+    const { newPassword } = req.body;
+    if (!newPassword) {
+      return res.status(400).json({ message: "New password is required." });
+    }
+    await userService.resetPassword(userIdToReset, newPassword);
+    const user = await userService.findUserById(userIdToReset);
+    await logService.addLog(req.user.id, "RESET_PASSWORD", { resetUser: user.username });
+    res.json({ message: `Password for user ${user.username} has been reset.` });
+  } catch (error) {
+    if (error.message.includes("not found")) {
+      return res.status(404).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Error resetting password", error: error.message });
+  }
+});
 
-// Endpoint for admins to get all system logs
 app.get("/api/logs", authMiddleware, adminOnly, async (req, res) => {
-    try {
-        const logs = await logService.getLogs();
-        res.json(logs);
-    } catch (error) {
-        res.status(500).json({ message: "Error fetching logs", error: error.message });
-    }
+  try {
+    const logs = await logService.getLogs();
+    res.json(logs);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching logs", error: error.message });
+  }
 });
 
-// Endpoint for a regular user to get only their own activity logs
+app.get("/api/users/:id/logs", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const userId = parseInt(req.params.id, 10);
+    const userLogs = await logService.getLogsByUserId(userId);
+    res.json(userLogs);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching user logs", error: error.message });
+  }
+});
+
 app.get("/api/my-logs", authMiddleware, async (req, res) => {
-    try {
-        const userLogs = await logService.getLogsByUserId(req.user.id);
-        res.json(userLogs);
-    } catch (error) {
-        res.status(500).json({ message: "Error fetching your logs", error: error.message });
-    }
+  try {
+    const userLogs = await logService.getLogsByUserId(req.user.id);
+    res.json(userLogs);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching your logs", error: error.message });
+  }
 });
-
-// --- EXISTING ENDPOINTS ---
 
 app.get("/api/alerts", authMiddleware, async (req, res) => {
   const allAlerts = await alertsService.getAlerts();
   res.json(allAlerts);
 });
+
 app.get("/api/security-alerts", authMiddleware, async (req, res) => {
   try {
     const securityAlerts = await alertsService.getSecurityAlerts();
@@ -185,16 +189,16 @@ app.get("/api/security-alerts", authMiddleware, async (req, res) => {
   }
 });
 
-app.delete("/api/security-alerts", authMiddleware, adminOnly, async (req, res) => { // MODIFIED: Only admin can clear all alerts
+app.delete("/api/security-alerts", authMiddleware, adminOnly, async (req, res) => {
   try {
     await alertsService.clearSecurityAlerts();
-    await logService.addLog(req.user.id, "CLEAR_ALERTS", { alertType: "security" });
     await logService.addLog(req.user.id, "CLEAR_ALERTS", { alertType: "security" });
     res.status(204).send();
   } catch (error) {
     res.status(500).json({ message: "Error clearing security alerts", error: error.message });
   }
 });
+
 app.delete("/api/security-alerts/:id", authMiddleware, async (req, res) => {
   try {
     const { id } = req.params;
@@ -208,14 +212,12 @@ app.delete("/api/security-alerts/:id", authMiddleware, async (req, res) => {
     res.status(500).json({ message: "Error dismissing security alert", error: error.message });
   }
 });
+
 app.post("/api/start-stream", authMiddleware, async (req, res) => {
   const { rtspUrl } = req.body;
-  const { username, id } = req.user; // MODIFIED: get user ID
+  const { username, id } = req.user;
   if (!rtspUrl) return res.status(400).json({ message: "RTSP URL is required" });
-  
-  // NEW: Log the stream view action
   await logService.addLog(id, "VIEW_STREAM", { rtspUrl: rtspUrl });
-  
   if (activeStreams[rtspUrl]) {
     const wsPort = activeStreams[rtspUrl].wss.options.port;
     return res.json({ wsPort });
@@ -224,6 +226,7 @@ app.post("/api/start-stream", authMiddleware, async (req, res) => {
   startStream(rtspUrl, wsPort, username);
   res.json({ wsPort });
 });
+
 app.get("/api/cameras", authMiddleware, async (req, res) => {
   try {
     const cameras = await cameraService.getCameras();
@@ -233,39 +236,33 @@ app.get("/api/cameras", authMiddleware, async (req, res) => {
   }
 });
 
-// MODIFIED: Camera management should be admin-only
 app.post("/api/cameras", authMiddleware, adminOnly, async (req, res) => {
   try {
     const newCamera = req.body;
-    const { username, id } = req.user;
     const { username, id } = req.user;
     if (!newCamera.name || !newCamera.rtspUrl) {
       return res.status(400).json({ message: "Camera name and RTSP URL are required." });
     }
     const addedCamera = await cameraService.addCamera(newCamera);
-    
     alertsService.generateCameraAddedAlert(addedCamera.name, username);
     await logService.addLog(id, "ADD_CAMERA", { cameraName: addedCamera.name });
-    
     res.status(201).json(addedCamera);
   } catch (error) {
     res.status(500).json({ message: "Error adding camera", error: error.message });
   }
 });
 
-// MODIFIED: Camera management should be admin-only
 app.delete("/api/cameras/:id", authMiddleware, adminOnly, async (req, res) => {
   try {
     const { id } = req.params;
-    const { username, id: userId } = req.user; 
-
+    const { username, id: userId } = req.user;
     const cameras = await cameraService.getCameras();
     const cameraToRemove = cameras.find((cam) => cam.id === Number(id));
+
     if (cameraToRemove) {
       const wasRemoved = await cameraService.removeCamera(id);
       if (wasRemoved) {
         alertsService.generateCameraRemovedAlert(cameraToRemove.name, username);
-        await logService.addLog(userId, "DELETE_CAMERA", { cameraName: cameraToRemove.name });
         await logService.addLog(userId, "DELETE_CAMERA", { cameraName: cameraToRemove.name });
         res.status(204).send();
       } else {
@@ -278,6 +275,7 @@ app.delete("/api/cameras/:id", authMiddleware, adminOnly, async (req, res) => {
     res.status(500).json({ message: "Error deleting camera", error: error.message });
   }
 });
+
 app.get("/api/cameras/status", authMiddleware, async (req, res) => {
   try {
     const statuses = await cameraHealthService.getAllCameraStatuses();

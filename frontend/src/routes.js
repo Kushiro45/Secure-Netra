@@ -5,7 +5,6 @@
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 */
 
-// Material Dashboard 2 React layouts
 import Dashboard from "layouts/dashboard";
 import Tables from "layouts/tables";
 import Billing from "layouts/billing";
@@ -15,9 +14,7 @@ import SignIn from "layouts/authentication/sign-in";
 import SignUp from "layouts/authentication/sign-up";
 import Security from "layouts/security";
 import UserManagement from "layouts/usermanagement";
-// @mui icons
 import Icon from "@mui/material/Icon";
-
 import ProtectedRoute from "components/ProtectedRoute";
 
 const routes = [

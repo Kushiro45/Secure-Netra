@@ -63,11 +63,9 @@ function UserManagement() {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(newUser),
       });
-
       if (!response.ok) {
         throw new Error("Failed to add user.");
       }
-
       const addedUser = await response.json();
       setUsers((prevUsers) => [...prevUsers, addedUser]);
       setSnackbar({

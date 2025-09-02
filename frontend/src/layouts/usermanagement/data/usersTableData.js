@@ -6,7 +6,6 @@ import MDTypography from "components/MDTypography";
 import MDBadge from "components/MDBadge";
 import Icon from "@mui/material/Icon";
 
-// We now pass a fourth function, handleOpenLogsModal
 export default function data(users, handleDeleteUser, handleOpenResetModal, handleOpenLogsModal) {
   const User = ({ name, role }) => (
     <MDBox lineHeight={1}>
@@ -34,7 +33,6 @@ export default function data(users, handleDeleteUser, handleOpenResetModal, hand
         {new Date(user.createdAt).toLocaleDateString()}
       </MDTypography>
     ),
-    // MODIFIED: Action column now has three icons
     action: (
       <MDBox display="flex" alignItems="center" justifyContent="center">
         <MDBox
