@@ -94,6 +94,18 @@ const userService = {
     await writeUsers(users);
     return { message: "Password reset successfully." };
   },
+
+  async changeUserRole(userId, newRole) {
+    const users = await readUsers();
+    const userIndex = users.findIndex((u) => u.id === userId);
+    if (userIndex === -1) {
+      throw new Error("User not found.");
+    }
+    const oldRole = users[userIndex].role;
+    users[userIndex].role = newRole;
+    await writeUsers(users);
+    return { updatedUser: users[userIndex], oldRole };
+  },
 };
 
 module.exports = userService;

@@ -6,7 +6,13 @@ import MDTypography from "components/MDTypography";
 import MDBadge from "components/MDBadge";
 import Icon from "@mui/material/Icon";
 
-export default function data(users, handleDeleteUser, handleOpenResetModal, handleOpenLogsModal) {
+export default function data(
+  users,
+  handleDeleteUser,
+  handleOpenResetModal,
+  handleOpenLogsModal,
+  handleOpenRoleModal
+) {
   const User = ({ name, role }) => (
     <MDBox lineHeight={1}>
       <MDTypography display="block" variant="button" fontWeight="medium">
@@ -42,6 +48,15 @@ export default function data(users, handleDeleteUser, handleOpenResetModal, hand
         >
           <Icon fontSize="small" color="secondary">
             receipt_long
+          </Icon>
+        </MDBox>
+        <MDBox
+          onClick={() => handleOpenRoleModal(user)}
+          sx={{ cursor: "pointer", mx: 1 }}
+          title="Change Role"
+        >
+          <Icon fontSize="small" color="dark">
+            manage_accounts
           </Icon>
         </MDBox>
         <MDBox

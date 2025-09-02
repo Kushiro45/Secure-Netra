@@ -45,6 +45,8 @@ function UserManagement() {
   const [logsModalOpen, setLogsModalOpen] = useState(false);
   const [userLogs, setUserLogs] = useState([]);
   const [isLoadingLogs, setIsLoadingLogs] = useState(false);
+  const [roleModalOpen, setRoleModalOpen] = useState(false);
+  const [newRole, setNewRole] = useState("");
 
   const closeSnackbar = () => setSnackbar({ ...snackbar, open: false });
   const handleOpenAddUserModal = () => setAddUserModalOpen(true);
@@ -63,9 +65,7 @@ function UserManagement() {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(newUser),
       });
-      if (!response.ok) {
-        throw new Error("Failed to add user.");
-      }
+      if (!response.ok) throw new Error("Failed to add user.");
       const addedUser = await response.json();
       setUsers((prevUsers) => [...prevUsers, addedUser]);
       setSnackbar({
@@ -165,11 +165,53 @@ function UserManagement() {
     setUserLogs([]);
   };
 
+  const handleOpenRoleModal = (user) => {
+    setSelectedUser(user);
+    setNewRole(user.role);
+    setRoleModalOpen(true);
+  };
+
+  const handleCloseRoleModal = () => {
+    setRoleModalOpen(false);
+    setSelectedUser(null);
+    setNewRole("");
+  };
+
+  const handleRoleChangeSubmit = async () => {
+    if (!selectedUser || !newRole) return;
+    try {
+      const token = localStorage.getItem("authToken");
+      const response = await fetch(`http://localhost:5000/api/users/${selectedUser.id}/role`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ newRole }),
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to change role.");
+      }
+      const updatedUser = await response.json();
+      setUsers((prevUsers) =>
+        prevUsers.map((user) => (user.id === updatedUser.id ? updatedUser : user))
+      );
+      setSnackbar({
+        open: true,
+        color: "success",
+        message: `Role for ${updatedUser.username} changed to ${updatedUser.role}.`,
+      });
+      handleCloseRoleModal();
+    } catch (error) {
+      console.error("Error changing role:", error);
+      setSnackbar({ open: true, color: "error", message: error.message });
+    }
+  };
+
   const { columns, rows } = usersTableData(
     users,
     handleDeleteUser,
     handleOpenResetModal,
-    handleOpenLogsModal
+    handleOpenLogsModal,
+    handleOpenRoleModal
   );
 
   useEffect(() => {
@@ -357,6 +399,36 @@ function UserManagement() {
         <DialogActions>
           <MDButton onClick={handleCloseLogsModal} color="secondary">
             Close
+          </MDButton>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={roleModalOpen} onClose={handleCloseRoleModal}>
+        <DialogTitle>Change Role for {selectedUser?.username}</DialogTitle>
+        <DialogContent>
+          <MDBox component="form" role="form" mt={2} sx={{ width: "300px" }}>
+            <FormControl fullWidth>
+              <InputLabel id="role-select-label">New Role</InputLabel>
+              <Select
+                labelId="role-select-label"
+                name="newRole"
+                value={newRole}
+                onChange={(e) => setNewRole(e.target.value)}
+                sx={{ height: "45px" }}
+              >
+                <MenuItem value="Admin">Admin</MenuItem>
+                <MenuItem value="Operator">Operator</MenuItem>
+                <MenuItem value="Viewer">Viewer</MenuItem>
+              </Select>
+            </FormControl>
+          </MDBox>
+        </DialogContent>
+        <DialogActions>
+          <MDButton onClick={handleCloseRoleModal} color="secondary">
+            Cancel
+          </MDButton>
+          <MDButton onClick={handleRoleChangeSubmit} color="info">
+            Save Changes
           </MDButton>
         </DialogActions>
       </Dialog>

@@ -14,6 +14,7 @@ import SignIn from "layouts/authentication/sign-in";
 import SignUp from "layouts/authentication/sign-up";
 import Security from "layouts/security";
 import UserManagement from "layouts/usermanagement";
+import Blocklist from "layouts/blocklist"; // NEW: Import the new Blocklist component
 import Icon from "@mui/material/Icon";
 import ProtectedRoute from "components/ProtectedRoute";
 
@@ -54,6 +55,15 @@ const routes = [
         icon: <Icon fontSize="small">people</Icon>,
         route: "/user-management",
         component: <UserManagement />,
+      },
+      // NEW: Add the Blocklist route for admins
+      {
+        type: "collapse",
+        name: "Blocklist Panel",
+        key: "blocklist-panel",
+        icon: <Icon fontSize="small">gpp_bad</Icon>, // A fitting security icon
+        route: "/blocklist",
+        component: <Blocklist />,
       },
       {
         type: "collapse",

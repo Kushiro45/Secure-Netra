@@ -54,6 +54,8 @@ function Sidenav({ color, brand, brandName, routes, ...rest }) {
       }
     }
     const isAdmin = user && user.role === "Admin";
+    // NEW: Define the keys for admin-only routes in an array for easy management.
+    const adminOnlyRoutes = ["user-management", "blocklist-panel"];
 
     const processRoutes = (routeList) =>
       routeList.map(({ type, name, icon, title, noCollapse, key, href, route, children }) => {
@@ -61,8 +63,9 @@ function Sidenav({ color, brand, brandName, routes, ...rest }) {
           return processRoutes(children);
         }
 
-        if (key === "user-management" && !isAdmin) {
-          return null;
+        // MODIFIED: Check if the route key is in our admin-only list.
+        if (adminOnlyRoutes.includes(key) && !isAdmin) {
+          return null; // Hide the route if it's admin-only and user is not an admin.
         }
 
         if (type === "collapse") {

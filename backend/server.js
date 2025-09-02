@@ -15,6 +15,8 @@ const cameraService = require("./camera-service");
 const cameraHealthService = require("./camera-health-service");
 const userService = require("./user-service");
 const logService = require("./log-service");
+const blocklistService = require("./blocklist-service");
+const ipInfoService = require("./ip-info-service");
 
 const app = express();
 const server = http.createServer(app);
@@ -144,6 +146,87 @@ app.put("/api/users/:id/reset-password", authMiddleware, adminOnly, async (req, 
       return res.status(404).json({ message: error.message });
     }
     res.status(500).json({ message: "Error resetting password", error: error.message });
+  }
+});
+
+app.put("/api/users/:id/role", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const userIdToChange = parseInt(req.params.id, 10);
+    const { newRole } = req.body;
+
+    if (!newRole) {
+      return res.status(400).json({ message: "A new role is required." });
+    }
+
+    if (req.user.id === userIdToChange && newRole !== "Admin") {
+      return res.status(400).json({ message: "Admin cannot demote themselves." });
+    }
+
+    const { updatedUser, oldRole } = await userService.changeUserRole(userIdToChange, newRole);
+
+    await logService.addLog(req.user.id, "CHANGE_ROLE", {
+      changedUser: updatedUser.username,
+      fromRole: oldRole,
+      toRole: newRole,
+    });
+
+    res.json(updatedUser);
+  } catch (error) {
+    if (error.message.includes("not found")) {
+      return res.status(404).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Error changing user role", error: error.message });
+  }
+});
+
+app.get("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const ips = await blocklistService.getBlockedIPs();
+    res.json(ips);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching blocklist", error: error.message });
+  }
+});
+
+app.post("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const { ip, reason } = req.body;
+    if (!ip || !reason) {
+      return res.status(400).json({ message: "IP and reason are required." });
+    }
+    const newEntry = await blocklistService.blockIP({ ip, reason });
+    if (!newEntry) {
+      return res.status(409).json({ message: "IP is already on the blocklist." });
+    }
+    await logService.addLog(req.user.id, "IP_BLOCKED", { blockedIp: ip, reason });
+    res.status(201).json(newEntry);
+  } catch (error) {
+    res.status(500).json({ message: "Error blocking IP", error: error.message });
+  }
+});
+
+app.delete("/api/blocklist/:ip", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const ipToUnblock = decodeURIComponent(req.params.ip);
+    const success = await blocklistService.unblockIP(ipToUnblock);
+    if (!success) {
+      return res.status(404).json({ message: "IP not found on the blocklist." });
+    }
+    await logService.addLog(req.user.id, "IP_UNBLOCKED", { unblockedIp: ipToUnblock });
+    res.status(204).send();
+  } catch (error) {
+    res.status(500).json({ message: "Error unblocking IP", error: error.message });
+  }
+});
+
+// --- IP INFO ENDPOINT (NEW) ---
+app.get("/api/ip-info/:ip", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const ipAddress = decodeURIComponent(req.params.ip);
+    const ipInfo = await ipInfoService.getIpInfo(ipAddress);
+    res.json(ipInfo);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching IP information", error: error.message });
   }
 });
 

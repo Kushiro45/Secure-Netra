@@ -5,6 +5,9 @@ const { Low } = require("lowdb");
 const { JSONFile } = require("lowdb/node");
 const path = require("path");
 
+// NEW: Import the blocklist service to enable automatic blocking
+const blocklistService = require("./blocklist-service");
+
 const file = path.join(__dirname, "alerts.json");
 const adapter = new JSONFile(file);
 const db = new Low(adapter, { alerts: [], failedAttempts: {} });
@@ -32,20 +35,18 @@ async function generateFailedLoginAlert(sourceIp, username) {
     sourceIp: sourceIp,
     threatLevel: "Medium",
     isRead: false,
-    // --- THIS IS THE FIX ---
-    // The 'details' field is now a simple string, not an object.
     details: `Attempted username: ${username || "Not provided"}`,
   };
   db.data.alerts.unshift(newAlert);
   if (db.data.alerts.length > 200) db.data.alerts.pop();
   await db.write();
   console.log(`ALERT: Failed login attempt for user '${username}' from IP:`, sourceIp);
-  // We still broadcast the alert, but now it's in a safe format.
   broadcastAlert(newAlert);
   await checkForBruteForce(sourceIp);
 }
 
 async function generateSuccessfulLoginAlert(req, username) {
+  // This function is unchanged
   await db.read();
   const newAlert = {
     id: Date.now(),
@@ -62,6 +63,7 @@ async function generateSuccessfulLoginAlert(req, username) {
 }
 
 async function generateStreamAccessedAlert(username, rtspUrl) {
+  // This function is unchanged
   await db.read();
   const newAlert = {
     id: Date.now(),
@@ -78,6 +80,7 @@ async function generateStreamAccessedAlert(username, rtspUrl) {
 }
 
 async function generateStreamFailedAlert(rtspUrl, exitCode) {
+  // This function is unchanged
   await db.read();
   const newAlert = {
     id: Date.now(),
@@ -106,6 +109,7 @@ async function checkForBruteForce(sourceIp) {
   }
   db.data.failedAttempts[sourceIp] = attempts;
   await db.write();
+
   if (attempts.count >= 5) {
     const newAlert = {
       id: Date.now() + 1,
@@ -113,18 +117,28 @@ async function checkForBruteForce(sourceIp) {
       type: "Brute-Force Attempt",
       sourceIp: sourceIp,
       threatLevel: "High",
-      details: `${attempts.count} failed login attempts in under 5 minutes.`,
+      details: `${attempts.count} failed login attempts in under 5 minutes. IP has been blocked.`, // MODIFIED: Updated details
       isRead: false,
     };
     db.data.alerts.unshift(newAlert);
     broadcastAlert(newAlert);
     console.log(`CRITICAL: Brute-force attempt detected from IP: ${sourceIp}`);
+
+    // --- THIS IS THE NEW "THREAT INTELLIGENCE" LOGIC ---
+    // Automatically block the offending IP address.
+    await blocklistService.blockIP({
+      ip: sourceIp,
+      reason: "Automatic block: Brute-force attempt detected.",
+    });
+
+    // Reset the counter after taking action.
     delete db.data.failedAttempts[sourceIp];
     await db.write();
   }
 }
 
 async function generateCameraAddedAlert(cameraName, username) {
+  // This function is unchanged
   await db.read();
   const newAlert = {
     id: Date.now(),
@@ -139,6 +153,7 @@ async function generateCameraAddedAlert(cameraName, username) {
 }
 
 async function generateCameraRemovedAlert(cameraName, username) {
+  // This function is unchanged
   await db.read();
   const newAlert = {
     id: Date.now(),
@@ -153,6 +168,7 @@ async function generateCameraRemovedAlert(cameraName, username) {
 }
 
 async function generateCameraOfflineAlert(cameraName) {
+  // This function is unchanged
   await db.read();
   const newAlert = {
     id: Date.now(),
@@ -167,6 +183,7 @@ async function generateCameraOfflineAlert(cameraName) {
 }
 
 async function generateCameraOnlineAlert(cameraName) {
+  // This function is unchanged
   await db.read();
   const newAlert = {
     id: Date.now(),

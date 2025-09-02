@@ -10,7 +10,7 @@
     "id": 2,
     "username": "check",
     "password": "$2b$10$5U8/7MIoedtHeUlD2AuTiuUVJcl6beUCVIGGca.xYDwMqPg015vka",
-    "role": "Viewer",
+    "role": "Admin",
     "createdAt": "2025-09-02T01:02:32.125Z"
   }
 ]
