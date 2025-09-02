@@ -176,7 +176,6 @@ app.get("/api/alerts", authMiddleware, async (req, res) => {
   const allAlerts = await alertsService.getAlerts();
   res.json(allAlerts);
 });
-
 app.get("/api/security-alerts", authMiddleware, async (req, res) => {
   try {
     const securityAlerts = await alertsService.getSecurityAlerts();
@@ -190,12 +189,12 @@ app.delete("/api/security-alerts", authMiddleware, adminOnly, async (req, res) =
   try {
     await alertsService.clearSecurityAlerts();
     await logService.addLog(req.user.id, "CLEAR_ALERTS", { alertType: "security" });
+    await logService.addLog(req.user.id, "CLEAR_ALERTS", { alertType: "security" });
     res.status(204).send();
   } catch (error) {
     res.status(500).json({ message: "Error clearing security alerts", error: error.message });
   }
 });
-
 app.delete("/api/security-alerts/:id", authMiddleware, async (req, res) => {
   try {
     const { id } = req.params;
@@ -209,7 +208,6 @@ app.delete("/api/security-alerts/:id", authMiddleware, async (req, res) => {
     res.status(500).json({ message: "Error dismissing security alert", error: error.message });
   }
 });
-
 app.post("/api/start-stream", authMiddleware, async (req, res) => {
   const { rtspUrl } = req.body;
   const { username, id } = req.user; // MODIFIED: get user ID
@@ -226,7 +224,6 @@ app.post("/api/start-stream", authMiddleware, async (req, res) => {
   startStream(rtspUrl, wsPort, username);
   res.json({ wsPort });
 });
-
 app.get("/api/cameras", authMiddleware, async (req, res) => {
   try {
     const cameras = await cameraService.getCameras();
@@ -240,6 +237,7 @@ app.get("/api/cameras", authMiddleware, async (req, res) => {
 app.post("/api/cameras", authMiddleware, adminOnly, async (req, res) => {
   try {
     const newCamera = req.body;
+    const { username, id } = req.user;
     const { username, id } = req.user;
     if (!newCamera.name || !newCamera.rtspUrl) {
       return res.status(400).json({ message: "Camera name and RTSP URL are required." });
@@ -263,11 +261,11 @@ app.delete("/api/cameras/:id", authMiddleware, adminOnly, async (req, res) => {
 
     const cameras = await cameraService.getCameras();
     const cameraToRemove = cameras.find((cam) => cam.id === Number(id));
-
     if (cameraToRemove) {
       const wasRemoved = await cameraService.removeCamera(id);
       if (wasRemoved) {
         alertsService.generateCameraRemovedAlert(cameraToRemove.name, username);
+        await logService.addLog(userId, "DELETE_CAMERA", { cameraName: cameraToRemove.name });
         await logService.addLog(userId, "DELETE_CAMERA", { cameraName: cameraToRemove.name });
         res.status(204).send();
       } else {
@@ -280,7 +278,6 @@ app.delete("/api/cameras/:id", authMiddleware, adminOnly, async (req, res) => {
     res.status(500).json({ message: "Error deleting camera", error: error.message });
   }
 });
-
 app.get("/api/cameras/status", authMiddleware, async (req, res) => {
   try {
     const statuses = await cameraHealthService.getAllCameraStatuses();

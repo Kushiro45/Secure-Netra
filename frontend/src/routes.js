@@ -13,9 +13,8 @@ import Notifications from "layouts/notifications";
 import Profile from "layouts/profile";
 import SignIn from "layouts/authentication/sign-in";
 import SignUp from "layouts/authentication/sign-up";
-// --- 1. IMPORT the new Security component ---
 import Security from "layouts/security";
-
+import UserManagement from "layouts/usermanagement";
 // @mui icons
 import Icon from "@mui/material/Icon";
 
@@ -35,7 +34,6 @@ const routes = [
         route: "/dashboard",
         component: <Dashboard />,
       },
-      // --- 2. ADD the new route for the Security Log page ---
       {
         type: "collapse",
         name: "Security Log",
@@ -54,13 +52,20 @@ const routes = [
       },
       {
         type: "collapse",
+        name: "User Management",
+        key: "user-management",
+        icon: <Icon fontSize="small">people</Icon>,
+        route: "/user-management",
+        component: <UserManagement />,
+      },
+      {
+        type: "collapse",
         name: "Billing",
         key: "billing",
         icon: <Icon fontSize="small">receipt_long</Icon>,
         route: "/billing",
         component: <Billing />,
       },
-      // --- 3. KEPT the Notifications page ---
       {
         type: "collapse",
         name: "Notifications",
@@ -79,7 +84,6 @@ const routes = [
       },
     ],
   },
-
   {
     type: "title",
     title: "Account Pages",

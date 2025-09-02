@@ -1,5 +1,7 @@
 // backend/authMiddleware.js
 
+// backend/authMiddleware.js
+
 const jwt = require('jsonwebtoken');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'a_default_secret_for_dev';
