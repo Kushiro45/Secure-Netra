@@ -86,6 +86,65 @@ app.post("/api/login", async (req, res) => {
   }
 });
 
+app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
+  // The frontend will provide the camera's unique path (like "cam1" or "cam2") in the URL.
+  const { cameraPath } = req.params;
+
+  try {
+    // MediaMTX has a built-in API server, which runs on port 9997 by default.
+    // We will query its "/v3/paths/get/" endpoint to get live data.
+    const apiResponse = await fetch(`http://localhost:9997/v3/paths/get/${cameraPath}`);
+
+    // If a stream is not currently active (i.e., no one is viewing it and it was
+    // set to run on demand), the MediaMTX API will correctly return a 404 Not Found.
+    // We'll treat this as an "inactive" state.
+    if (apiResponse.status === 404) {
+      return res.json({
+        status: "inactive",
+        connectedClients: 0,
+        encryptionType: "N/A",
+        isSecure: false,
+      });
+    }
+    
+    // If we get any other error, we should report it.
+    if (!apiResponse.ok) {
+      throw new Error(`MediaMTX API responded with status: ${apiResponse.status}`);
+    }
+
+    // If the request was successful, we parse the JSON response from MediaMTX.
+    const streamData = await apiResponse.json();
+    
+    // Now we'll process the technical data from MediaMTX into a simple format.
+    let encryptionType = "Unsecure (RTSP/WS)";
+    let isSecure = false;
+
+    // We check how the source (the FFmpeg command) is connected to MediaMTX.
+    if (streamData.source && streamData.source.type === "rtspSession") {
+      // The MediaMTX API helpfully tells us if the transport is "tls" (secure).
+      if (streamData.source.transport === "tls") {
+        encryptionType = "Secure (RTSPS)";
+        isSecure = true;
+      }
+    }
+    
+    // The "readerCount" property tells us how many clients are currently watching the stream.
+    const connectedClients = streamData.readerCount || 0;
+
+    // Finally, we send our clean, simple object back to the frontend.
+    res.json({
+      status: "active",
+      connectedClients,
+      encryptionType,
+      isSecure,
+    });
+
+  } catch (error) {
+    console.error(`Failed to get stream details for path '${cameraPath}':`, error);
+    res.status(500).json({ message: "Failed to fetch stream details from server" });
+  }
+});
+
 app.get("/api/alerts", authMiddleware, async (req, res) => {
   const allAlerts = await alertsService.getAlerts();
   res.json(allAlerts);
