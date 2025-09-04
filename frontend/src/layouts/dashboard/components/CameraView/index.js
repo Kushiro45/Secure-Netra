@@ -192,35 +192,56 @@ function CameraView({ camera, onRemove }) {
       </MDBox>
 
       {streamDetails && streamDetails.status === "active" && (
-        <MDBox
-          sx={{
-            position: "absolute",
-            // This 'bottom' value makes it appear just above your nameplate
-            bottom: "36px", 
-            left: "8px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "4px",
-            zIndex: 2,
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
-            padding: "4px 8px",
-            borderRadius: "6px",
-          }}
-        >
-          <MDBadge
-            badgeContent={streamDetails.isSecure ? "Secure" : "Unsecure"}
-            color={streamDetails.isSecure ? "success" : "error"}
-            variant="gradient"
-            size="sm"
-            container
-          />
-          <MDTypography variant="caption" color="white" fontWeight="light">
-            Encryption: {streamDetails.encryptionType}
-          </MDTypography>
-          <MDTypography variant="caption" color="white" fontWeight="light">
-            Viewers: {streamDetails.connectedClients}
-          </MDTypography>
-        </MDBox>
+        // --- This is a ternary operator. It checks if the stream is secure. ---
+        streamDetails.isSecure ? (
+          // If TRUE (stream is secure), display the full information box.
+          <MDBox
+            sx={{
+              position: "absolute",
+              bottom: "36px",
+              left: "8px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "4px",
+              zIndex: 2,
+              backgroundColor: "rgba(0, 0, 0, 0.5)",
+              padding: "4px 8px",
+              borderRadius: "6px",
+            }}
+          >
+            <MDBadge
+              badgeContent="Secure"
+              color="success"
+              variant="gradient"
+              size="sm"
+              container
+            />
+            <MDTypography variant="caption" color="white" fontWeight="light">
+              Encryption: {streamDetails.encryptionType}
+            </MDTypography>
+            <MDTypography variant="caption" color="white" fontWeight="light">
+              Viewers: {streamDetails.connectedClients}
+            </MDTypography>
+          </MDBox>
+        ) : (
+          // If FALSE (stream is unsecure), display only a single, small badge.
+          <MDBox
+            sx={{
+              position: "absolute",
+              bottom: "8px", // Positioned in the corner
+              right: "8px",  // Positioned in the corner
+              zIndex: 2,
+            }}
+          >
+            <MDBadge
+              badgeContent="Unsecure"
+              color="error"
+              variant="gradient"
+              size="xs" // Using the smallest size
+              container
+            />
+          </MDBox>
+        )
       )}
 
       <canvas
