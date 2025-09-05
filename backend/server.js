@@ -17,6 +17,7 @@ const userService = require("./user-service");
 const logService = require("./log-service");
 const blocklistService = require("./blocklist-service");
 const ipInfoService = require("./ip-info-service");
+const threatIntelService = require("./threat-intel-service");
 
 const app = express();
 const server = http.createServer(app);
@@ -36,9 +37,27 @@ function startStream(rtspUrl, wsPort, username) {
   const wss = new WebSocket.Server({ port: wsPort });
   console.log(`Stream WebSocket server started on port ${wsPort}`);
   const ffmpegArgs = [
-    "-rtsp_transport", "udp", "-i", rtspUrl, "-f", "mpegts",
-    "-codec:v", "mpeg1video", "-s", "640x360", "-b:v", "500k", "-r", "20",
-    "-preset", "ultrafast", "-tune", "zerolatency", "-bf", "0", "pipe:1",
+    "-rtsp_transport",
+    "udp",
+    "-i",
+    rtspUrl,
+    "-f",
+    "mpegts",
+    "-codec:v",
+    "mpeg1video",
+    "-s",
+    "640x360",
+    "-b:v",
+    "500k",
+    "-r",
+    "20",
+    "-preset",
+    "ultrafast",
+    "-tune",
+    "zerolatency",
+    "-bf",
+    "0",
+    "pipe:1",
   ];
   const ffmpegProcess = spawn(ffmpegPath, ffmpegArgs);
   activeStreams[rtspUrl] = { process: ffmpegProcess, wss: wss };
@@ -75,11 +94,14 @@ app.post("/api/login", async (req, res) => {
     }
     await alertsService.generateSuccessfulLoginAlert(req, user.username);
     await logService.addLog(user.id, "LOGIN_SUCCESS", { ip: req.ip });
-
     const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, {
       expiresIn: "8h",
     });
-    res.json({ message: "Login successful", token, user: { id: user.id, username: user.username, role: user.role } });
+    res.json({
+      message: "Login successful",
+      token,
+      user: { id: user.id, username: user.username, role: user.role },
+    });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
@@ -102,7 +124,10 @@ app.post("/api/users", authMiddleware, adminOnly, async (req, res) => {
       return res.status(400).json({ message: "Username, password, and role are required." });
     }
     const newUser = await userService.addUser({ username, password, role });
-    await logService.addLog(req.user.id, "ADD_USER", { createdUser: newUser.username, assignedRole: newUser.role });
+    await logService.addLog(req.user.id, "ADD_USER", {
+      createdUser: newUser.username,
+      assignedRole: newUser.role,
+    });
     const { password: _, ...safeNewUser } = newUser;
     res.status(201).json(safeNewUser);
   } catch (error) {
@@ -120,7 +145,10 @@ app.delete("/api/users/:id", authMiddleware, adminOnly, async (req, res) => {
       return res.status(400).json({ message: "Admin cannot delete themselves." });
     }
     const removedUser = await userService.removeUser(userIdToDelete);
-    await logService.addLog(req.user.id, "DELETE_USER", { removedUserId: userIdToDelete, removedUsername: removedUser.username });
+    await logService.addLog(req.user.id, "DELETE_USER", {
+      removedUserId: userIdToDelete,
+      removedUsername: removedUser.username,
+    });
     res.status(204).send();
   } catch (error) {
     if (error.message.includes("not found")) {
@@ -153,23 +181,18 @@ app.put("/api/users/:id/role", authMiddleware, adminOnly, async (req, res) => {
   try {
     const userIdToChange = parseInt(req.params.id, 10);
     const { newRole } = req.body;
-
     if (!newRole) {
       return res.status(400).json({ message: "A new role is required." });
     }
-
     if (req.user.id === userIdToChange && newRole !== "Admin") {
       return res.status(400).json({ message: "Admin cannot demote themselves." });
     }
-
     const { updatedUser, oldRole } = await userService.changeUserRole(userIdToChange, newRole);
-
     await logService.addLog(req.user.id, "CHANGE_ROLE", {
       changedUser: updatedUser.username,
       fromRole: oldRole,
       toRole: newRole,
     });
-
     res.json(updatedUser);
   } catch (error) {
     if (error.message.includes("not found")) {
@@ -219,7 +242,6 @@ app.delete("/api/blocklist/:ip", authMiddleware, adminOnly, async (req, res) => 
   }
 });
 
-// --- IP INFO ENDPOINT (NEW) ---
 app.get("/api/ip-info/:ip", authMiddleware, adminOnly, async (req, res) => {
   try {
     const ipAddress = decodeURIComponent(req.params.ip);
@@ -227,6 +249,21 @@ app.get("/api/ip-info/:ip", authMiddleware, adminOnly, async (req, res) => {
     res.json(ipInfo);
   } catch (error) {
     res.status(500).json({ message: "Error fetching IP information", error: error.message });
+  }
+});
+
+app.post("/api/simulate/brute-force", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const fakeIp = "103.77.19.112";
+    const fakeUsername = "root";
+    console.log(`--- SIMULATION: Starting brute-force attack from IP ${fakeIp} ---`);
+    for (let i = 0; i < 5; i++) {
+      await alertsService.generateFailedLoginAlert(fakeIp, fakeUsername);
+    }
+    console.log(`--- SIMULATION: Attack finished. IP should now be blocked. ---`);
+    res.json({ message: `Brute-force simulation from IP ${fakeIp} completed successfully.` });
+  } catch (error) {
+    res.status(500).json({ message: "Error running simulation", error: error.message });
   }
 });
 
@@ -255,6 +292,25 @@ app.get("/api/my-logs", authMiddleware, async (req, res) => {
     res.json(userLogs);
   } catch (error) {
     res.status(500).json({ message: "Error fetching your logs", error: error.message });
+  }
+});
+
+app.get("/api/threat-intel/tactics", authMiddleware, adminOnly, (req, res) => {
+  try {
+    const tactics = threatIntelService.getAllTactics();
+    res.json(tactics);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching MITRE ATT&CK tactics." });
+  }
+});
+
+app.get("/api/threat-intel/techniques/:tactic", authMiddleware, adminOnly, (req, res) => {
+  try {
+    const tacticShortname = req.params.tactic;
+    const techniques = threatIntelService.getTechniquesByTactic(tacticShortname);
+    res.json(techniques);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching techniques for tactic." });
   }
 });
 
@@ -341,7 +397,6 @@ app.delete("/api/cameras/:id", authMiddleware, adminOnly, async (req, res) => {
     const { username, id: userId } = req.user;
     const cameras = await cameraService.getCameras();
     const cameraToRemove = cameras.find((cam) => cam.id === Number(id));
-
     if (cameraToRemove) {
       const wasRemoved = await cameraService.removeCamera(id);
       if (wasRemoved) {

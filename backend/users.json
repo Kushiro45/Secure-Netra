@@ -12,5 +12,12 @@
     "password": "$2b$10$5U8/7MIoedtHeUlD2AuTiuUVJcl6beUCVIGGca.xYDwMqPg015vka",
     "role": "Admin",
     "createdAt": "2025-09-02T01:02:32.125Z"
+  },
+  {
+    "id": 3,
+    "username": "test",
+    "password": "$2b$10$OY5unabe08lkeGVry6Je2OACS40X5qYUsj4PDAKKTH8OzWJj3tfnG",
+    "role": "Viewer",
+    "createdAt": "2025-09-05T14:12:15.510Z"
   }
 ]

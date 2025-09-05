@@ -1423,5 +1423,278 @@
       "unblockedIp": "14.63.160.31"
     },
     "timestamp": "2025-09-02T22:51:51.453Z"
+  },
+  {
+    "id": 155,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-03T18:55:36.766Z"
+  },
+  {
+    "id": 156,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-03T19:07:24.561Z"
+  },
+  {
+    "id": 157,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam2"
+    },
+    "timestamp": "2025-09-03T19:07:25.045Z"
+  },
+  {
+    "id": 158,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-03T19:07:35.124Z"
+  },
+  {
+    "id": 159,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam2"
+    },
+    "timestamp": "2025-09-03T19:08:40.562Z"
+  },
+  {
+    "id": 160,
+    "userId": null,
+    "action": "LOGIN_FAIL",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "attemptedUser": "check"
+    },
+    "timestamp": "2025-09-05T14:11:15.792Z"
+  },
+  {
+    "id": 161,
+    "userId": 2,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-05T14:11:20.774Z"
+  },
+  {
+    "id": 162,
+    "userId": 2,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T14:11:21.103Z"
+  },
+  {
+    "id": 163,
+    "userId": 2,
+    "action": "CLEAR_ALERTS",
+    "details": {
+      "alertType": "security"
+    },
+    "timestamp": "2025-09-05T14:11:33.608Z"
+  },
+  {
+    "id": 164,
+    "userId": 2,
+    "action": "ADD_USER",
+    "details": {
+      "createdUser": "test",
+      "assignedRole": "Viewer"
+    },
+    "timestamp": "2025-09-05T14:12:15.514Z"
+  },
+  {
+    "id": 165,
+    "userId": 3,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-05T14:12:21.947Z"
+  },
+  {
+    "id": 166,
+    "userId": 3,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T14:12:22.242Z"
+  },
+  {
+    "id": 167,
+    "userId": 3,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-05T14:21:34.333Z"
+  },
+  {
+    "id": 168,
+    "userId": 3,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T14:21:34.722Z"
+  },
+  {
+    "id": 169,
+    "userId": null,
+    "action": "LOGIN_FAIL",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "attemptedUser": "admin"
+    },
+    "timestamp": "2025-09-05T14:21:44.848Z"
+  },
+  {
+    "id": 170,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-05T14:21:48.135Z"
+  },
+  {
+    "id": 171,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam2"
+    },
+    "timestamp": "2025-09-05T14:21:48.438Z"
+  },
+  {
+    "id": 172,
+    "userId": 3,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam2"
+    },
+    "timestamp": "2025-09-05T14:46:12.094Z"
+  },
+  {
+    "id": 173,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T14:48:59.754Z"
+  },
+  {
+    "id": 174,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-05T14:49:10.458Z"
+  },
+  {
+    "id": 175,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T14:49:10.877Z"
+  },
+  {
+    "id": 176,
+    "userId": 1,
+    "action": "CLEAR_ALERTS",
+    "details": {
+      "alertType": "security"
+    },
+    "timestamp": "2025-09-05T14:49:21.112Z"
+  },
+  {
+    "id": 177,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T14:52:05.368Z"
+  },
+  {
+    "id": 178,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T14:53:46.037Z"
+  },
+  {
+    "id": 179,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-05T14:53:54.522Z"
+  },
+  {
+    "id": 180,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T14:53:54.880Z"
+  },
+  {
+    "id": 181,
+    "userId": 3,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T15:43:25.449Z"
+  },
+  {
+    "id": 182,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-05T15:43:33.588Z"
+  },
+  {
+    "id": 183,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam2"
+    },
+    "timestamp": "2025-09-05T15:43:34.034Z"
+  },
+  {
+    "id": 184,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T18:59:18.944Z"
   }
 ]

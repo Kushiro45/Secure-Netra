@@ -14,7 +14,8 @@ import SignIn from "layouts/authentication/sign-in";
 import SignUp from "layouts/authentication/sign-up";
 import Security from "layouts/security";
 import UserManagement from "layouts/usermanagement";
-import Blocklist from "layouts/blocklist"; // NEW: Import the new Blocklist component
+import Blocklist from "layouts/blocklist";
+import ThreatLibrary from "layouts/threatlibrary"; // NEW: Import the new Threat Library component
 import Icon from "@mui/material/Icon";
 import ProtectedRoute from "components/ProtectedRoute";
 
@@ -56,14 +57,22 @@ const routes = [
         route: "/user-management",
         component: <UserManagement />,
       },
-      // NEW: Add the Blocklist route for admins
       {
         type: "collapse",
         name: "Blocklist Panel",
         key: "blocklist-panel",
-        icon: <Icon fontSize="small">gpp_bad</Icon>, // A fitting security icon
+        icon: <Icon fontSize="small">gpp_bad</Icon>,
         route: "/blocklist",
         component: <Blocklist />,
+      },
+      // NEW: Add the Threat Library route for admins
+      {
+        type: "collapse",
+        name: "Threat Library",
+        key: "threat-library",
+        icon: <Icon fontSize="small">school</Icon>, // An icon representing knowledge/learning
+        route: "/threat-library",
+        component: <ThreatLibrary />,
       },
       {
         type: "collapse",
