@@ -256,6 +256,33 @@ app.get("/api/cameras/status", authMiddleware, async (req, res) => {
   }
 });
 
+// =================================================================
+// START: HONEYPOT ENDPOINTS
+// =================================================================
+const honeypotEndpoints = [
+  "/api/system/export-config-full",
+  "/api/cameras/all/root-access",
+  "/api/users/all/credentials"
+];
+
+honeypotEndpoints.forEach(path => {
+  app.all(path, async (req, res) => {
+    // 1. Log the intrusion attempt using our new alert service function.
+    await alertsService.generateHoneypotAlert(req);
+
+    // 2. Respond with a fake but plausible error message to the attacker.
+    //    We don't want to give them a 404, as that just says the page
+    //    doesn't exist. A 403 Forbidden is much more enticing.
+    res.status(403).json({
+      error: "Forbidden",
+      message: "You do not have the required administrative privileges to access this resource."
+    });
+  });
+});
+// =================================================================
+// END: HONEYPOT ENDPOINTS
+// =================================================================
+
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
