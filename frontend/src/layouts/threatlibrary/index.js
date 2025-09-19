@@ -11,7 +11,8 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
-import Chip from "@mui/material/Chip";
+import Icon from "@mui/material/Icon";
+import IconButton from "@mui/material/IconButton";
 
 // Material Dashboard 2 React components
 import MDBox from "components/MDBox";
@@ -26,10 +27,9 @@ import Footer from "examples/Footer";
 
 // Custom components
 import TacticColumn from "./components/TacticColumn";
-// NEW: Import our custom parser component
 import DescriptionParser from "./components/DescriptionParser";
 
-// This is our curated list of TACTICS. The page will only display columns for these.
+// This is our curated list of TACTICS to display as columns.
 const RELEVANT_TACTICS = [
   "initial-access",
   "execution",
@@ -42,12 +42,30 @@ const RELEVANT_TACTICS = [
   "impact",
 ];
 
+// NEW: Helper function to get starred techniques from localStorage.
+const getStarredTechniques = () => {
+  const saved = localStorage.getItem("starredTechniques");
+  return saved ? JSON.parse(saved) : [];
+};
+
 function ThreatLibrary() {
   const [tactics, setTactics] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedTechnique, setSelectedTechnique] = useState(null);
+
+  // NEW: State for the list of starred technique IDs. Initialize from localStorage.
+  const [starredTechniques, setStarredTechniques] = useState(getStarredTechniques);
+
+  // NEW: Function to toggle a technique's star status.
+  const toggleStar = (techniqueId) => {
+    const newStarred = starredTechniques.includes(techniqueId)
+      ? starredTechniques.filter((id) => id !== techniqueId) // Unstar it
+      : [...starredTechniques, techniqueId]; // Star it
+    setStarredTechniques(newStarred);
+    localStorage.setItem("starredTechniques", JSON.stringify(newStarred));
+  };
 
   useEffect(() => {
     const fetchTactics = async () => {
@@ -131,6 +149,7 @@ function ThreatLibrary() {
                     tactic={tactic}
                     searchQuery={searchQuery}
                     onTechniqueClick={handleOpenModal}
+                    starredTechniques={starredTechniques}
                   />
                 ))}
               </Grid>
@@ -142,9 +161,15 @@ function ThreatLibrary() {
 
       {selectedTechnique && (
         <Dialog open={modalOpen} onClose={handleCloseModal} fullWidth maxWidth="md">
-          <DialogTitle>{selectedTechnique.name}</DialogTitle>
+          <MDBox display="flex" justifyContent="space-between" alignItems="center">
+            <DialogTitle>{selectedTechnique.name}</DialogTitle>
+            <IconButton onClick={() => toggleStar(selectedTechnique.id)} sx={{ mr: 2 }}>
+              <Icon color={starredTechniques.includes(selectedTechnique.id) ? "info" : "disabled"}>
+                star
+              </Icon>
+            </IconButton>
+          </MDBox>
           <DialogContent dividers>
-            {/* MODIFIED: Use the new DescriptionParser component */}
             <DescriptionParser text={selectedTechnique.description} />
             <Link
               href={selectedTechnique.url}
@@ -157,19 +182,16 @@ function ThreatLibrary() {
               </MDButton>
             </Link>
             <Divider sx={{ my: 2 }} />
-
             <MDTypography variant="h6" fontSize="1rem" mb={1}>
               Mitigations
             </MDTypography>
             {selectedTechnique.mitigations.map((m) => (
               <MDBox key={m.name} mb={2}>
                 <MDTypography variant="subtitle2">{m.name}</MDTypography>
-                {/* MODIFIED: Also use the parser for the mitigation descriptions */}
                 <DescriptionParser text={m.description} />
               </MDBox>
             ))}
             <Divider sx={{ my: 2 }} />
-
             <MDTypography variant="h6" fontSize="1rem" mb={1}>
               Known Threat Groups
             </MDTypography>
@@ -186,7 +208,6 @@ function ThreatLibrary() {
               ))}
             </MDBox>
             <Divider sx={{ my: 2 }} />
-
             <MDTypography variant="h6" fontSize="1rem" mb={1}>
               Associated Software & Malware
             </MDTypography>

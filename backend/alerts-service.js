@@ -4,8 +4,6 @@ const WebSocket = require("ws");
 const { Low } = require("lowdb");
 const { JSONFile } = require("lowdb/node");
 const path = require("path");
-
-// NEW: Import the blocklist service to enable automatic blocking
 const blocklistService = require("./blocklist-service");
 
 const file = path.join(__dirname, "alerts.json");
@@ -45,57 +43,6 @@ async function generateFailedLoginAlert(sourceIp, username) {
   await checkForBruteForce(sourceIp);
 }
 
-async function generateSuccessfulLoginAlert(req, username) {
-  // This function is unchanged
-  await db.read();
-  const newAlert = {
-    id: Date.now(),
-    timestamp: new Date().toISOString(),
-    type: "Successful Login",
-    sourceIp: req.ip,
-    threatLevel: "Low",
-    details: `User '${username}' logged in.`,
-  };
-  db.data.alerts.unshift(newAlert);
-  await db.write();
-  broadcastAlert(newAlert);
-  console.log(`INFO: Successful login for user '${username}' from IP: ${req.ip}`);
-}
-
-async function generateStreamAccessedAlert(username, rtspUrl) {
-  // This function is unchanged
-  await db.read();
-  const newAlert = {
-    id: Date.now(),
-    timestamp: new Date().toISOString(),
-    type: "Stream Accessed",
-    sourceIp: "N/A",
-    threatLevel: "Low",
-    details: `User '${username}' started viewing stream.`,
-  };
-  db.data.alerts.unshift(newAlert);
-  await db.write();
-  broadcastAlert(newAlert);
-  console.log(`INFO: Stream accessed by user '${username}'`);
-}
-
-async function generateStreamFailedAlert(rtspUrl, exitCode) {
-  // This function is unchanged
-  await db.read();
-  const newAlert = {
-    id: Date.now(),
-    timestamp: new Date().toISOString(),
-    type: "Stream Connection Failed",
-    sourceIp: "N/A",
-    threatLevel: "High",
-    details: `FFMPEG for ${rtspUrl} failed (code ${exitCode}). Camera may be offline.`,
-  };
-  db.data.alerts.unshift(newAlert);
-  await db.write();
-  broadcastAlert(newAlert);
-  console.log(`CRITICAL: Stream failed for ${rtspUrl} with code ${exitCode}`);
-}
-
 async function checkForBruteForce(sourceIp) {
   await db.read();
   db.data.failedAttempts = db.data.failedAttempts || {};
@@ -117,28 +64,92 @@ async function checkForBruteForce(sourceIp) {
       type: "Brute-Force Attempt",
       sourceIp: sourceIp,
       threatLevel: "High",
-      details: `${attempts.count} failed login attempts in under 5 minutes. IP has been blocked.`, // MODIFIED: Updated details
+      details: `${attempts.count} failed login attempts in under 5 minutes. IP has been blocked.`,
       isRead: false,
+      // NEW: Add the MITRE ATT&CK mapping for this specific alert type.
+      mitreTechniqueId: "attack-pattern--09c4c11e-4365-45c9-9f20-a1c1d6ef259e", // T1110.003 - Brute Force: Password Spraying
     };
     db.data.alerts.unshift(newAlert);
     broadcastAlert(newAlert);
     console.log(`CRITICAL: Brute-force attempt detected from IP: ${sourceIp}`);
-
-    // --- THIS IS THE NEW "THREAT INTELLIGENCE" LOGIC ---
-    // Automatically block the offending IP address.
     await blocklistService.blockIP({
       ip: sourceIp,
       reason: "Automatic block: Brute-force attempt detected.",
     });
-
-    // Reset the counter after taking action.
     delete db.data.failedAttempts[sourceIp];
     await db.write();
   }
 }
 
+// NEW: Function to generate a Geofence Violation alert.
+async function generateGeofenceAlert(ip, username, country) {
+  await db.read();
+  const newAlert = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    type: "Geofence Violation",
+    sourceIp: ip,
+    threatLevel: "High",
+    isRead: false,
+    details: `Blocked login for user '${username}' from unauthorized country: ${country}.`,
+    // NEW: Add the MITRE ATT&CK mapping for this specific alert type.
+    mitreTechniqueId: "attack-pattern--42e8de7b-37b2-4258-905a-6897815e58e0", // T1071.001 - Exploit Public-Facing Application
+  };
+  db.data.alerts.unshift(newAlert);
+  await db.write();
+  broadcastAlert(newAlert);
+  console.log(`CRITICAL: Geofence violation for user '${username}' from ${country} (IP: ${ip})`);
+}
+
+async function generateSuccessfulLoginAlert(req, username) {
+  await db.read();
+  const newAlert = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    type: "Successful Login",
+    sourceIp: req.ip,
+    threatLevel: "Low",
+    details: `User '${username}' logged in.`,
+  };
+  db.data.alerts.unshift(newAlert);
+  await db.write();
+  broadcastAlert(newAlert);
+  console.log(`INFO: Successful login for user '${username}' from IP: ${req.ip}`);
+}
+
+async function generateStreamAccessedAlert(username, rtspUrl) {
+  await db.read();
+  const newAlert = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    type: "Stream Accessed",
+    sourceIp: "N/A",
+    threatLevel: "Low",
+    details: `User '${username}' started viewing stream.`,
+  };
+  db.data.alerts.unshift(newAlert);
+  await db.write();
+  broadcastAlert(newAlert);
+  console.log(`INFO: Stream accessed by user '${username}'`);
+}
+
+async function generateStreamFailedAlert(rtspUrl, exitCode) {
+  await db.read();
+  const newAlert = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    type: "Stream Connection Failed",
+    sourceIp: "N/A",
+    threatLevel: "High",
+    details: `FFMPEG for ${rtspUrl} failed (code ${exitCode}). Camera may be offline.`,
+  };
+  db.data.alerts.unshift(newAlert);
+  await db.write();
+  broadcastAlert(newAlert);
+  console.log(`CRITICAL: Stream failed for ${rtspUrl} with code ${exitCode}`);
+}
+
 async function generateCameraAddedAlert(cameraName, username) {
-  // This function is unchanged
   await db.read();
   const newAlert = {
     id: Date.now(),
@@ -153,7 +164,6 @@ async function generateCameraAddedAlert(cameraName, username) {
 }
 
 async function generateCameraRemovedAlert(cameraName, username) {
-  // This function is unchanged
   await db.read();
   const newAlert = {
     id: Date.now(),
@@ -168,7 +178,6 @@ async function generateCameraRemovedAlert(cameraName, username) {
 }
 
 async function generateCameraOfflineAlert(cameraName) {
-  // This function is unchanged
   await db.read();
   const newAlert = {
     id: Date.now(),
@@ -183,7 +192,6 @@ async function generateCameraOfflineAlert(cameraName) {
 }
 
 async function generateCameraOnlineAlert(cameraName) {
-  // This function is unchanged
   await db.read();
   const newAlert = {
     id: Date.now(),
@@ -249,4 +257,5 @@ module.exports = {
   generateCameraRemovedAlert,
   generateCameraOfflineAlert,
   generateCameraOnlineAlert,
+  generateGeofenceAlert, // Export the new function
 };

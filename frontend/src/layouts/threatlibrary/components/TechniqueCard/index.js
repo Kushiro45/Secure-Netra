@@ -9,7 +9,8 @@ import Icon from "@mui/material/Icon";
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 
-function TechniqueCard({ technique, isHighlighted, onClick }) {
+// MODIFIED: The prop is now 'isStarred' for clarity
+function TechniqueCard({ technique, isStarred, onClick }) {
   return (
     <Card
       onClick={onClick}
@@ -18,15 +19,17 @@ function TechniqueCard({ technique, isHighlighted, onClick }) {
         "&:hover": {
           transform: "translateY(-2px)",
           boxShadow: (theme) => theme.shadows[4],
+          backgroundColor: (theme) => theme.palette.action.hover,
         },
         cursor: "pointer",
-        border: (theme) => (isHighlighted ? `1px solid ${theme.palette.info.main}` : "none"),
+        // The background color is now slightly different for starred items
         backgroundColor: (theme) =>
-          isHighlighted ? theme.palette.info.light : theme.palette.transparent.main,
+          isStarred ? theme.palette.info.light : theme.palette.transparent.main,
       }}
     >
       <MDBox p={1.5} display="flex" alignItems="center">
-        {isHighlighted && (
+        {/* The star is now shown based on the isStarred prop */}
+        {isStarred && (
           <Icon sx={{ mr: 1 }} color="info" fontSize="small">
             star
           </Icon>
@@ -44,7 +47,8 @@ TechniqueCard.propTypes = {
     id: PropTypes.string,
     name: PropTypes.string,
   }).isRequired,
-  isHighlighted: PropTypes.bool.isRequired,
+  // MODIFIED: Prop name changed
+  isStarred: PropTypes.bool.isRequired,
   onClick: PropTypes.func.isRequired,
 };
 

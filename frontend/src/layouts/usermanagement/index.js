@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -46,6 +46,8 @@ function UserManagement() {
   const [userLogs, setUserLogs] = useState([]);
   const [isLoadingLogs, setIsLoadingLogs] = useState(false);
   const [roleModalOpen, setRoleModalOpen] = useState(false);
+  const [retypeNewPassword, setRetypeNewPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const [newRole, setNewRole] = useState("");
 
   const closeSnackbar = () => setSnackbar({ ...snackbar, open: false });
@@ -112,10 +114,19 @@ function UserManagement() {
     setResetModalOpen(false);
     setSelectedUser(null);
     setNewPassword("");
+    setRetypeNewPassword("");
+    setPasswordError("");
   };
 
   const handlePasswordResetSubmit = async () => {
-    if (!selectedUser || !newPassword) return;
+    // 1. Validation Check: Stop if passwords are empty or don't match.
+    if (newPassword !== retypeNewPassword || !newPassword) {
+      setPasswordError("Passwords do not match or are empty.");
+      return;
+    }
+
+    // 2. Clear any previous errors and proceed with the API call.
+    setPasswordError("");
     try {
       const token = localStorage.getItem("authToken");
       const response = await fetch(
@@ -123,7 +134,7 @@ function UserManagement() {
         {
           method: "PUT",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ newPassword }),
+          body: JSON.stringify({ newPassword }), // Only the new password needs to be sent
         }
       );
       if (!response.ok) throw new Error("Failed to reset password.");
@@ -206,12 +217,16 @@ function UserManagement() {
     }
   };
 
-  const { columns, rows } = usersTableData(
-    users,
-    handleDeleteUser,
-    handleOpenResetModal,
-    handleOpenLogsModal,
-    handleOpenRoleModal
+  const { columns, rows } = useMemo(
+    () =>
+      usersTableData(
+        users,
+        handleDeleteUser,
+        handleOpenResetModal,
+        handleOpenLogsModal,
+        handleOpenRoleModal
+      ),
+    [users]
   );
 
   useEffect(() => {
@@ -231,6 +246,15 @@ function UserManagement() {
     };
     fetchUsers();
   }, []);
+
+  useEffect(() => {
+    // This effect runs ONLY when the user types in either of the password fields.
+    if (newPassword && retypeNewPassword && newPassword !== retypeNewPassword) {
+      setPasswordError("Passwords do not match.");
+    } else {
+      setPasswordError(""); // Clear the error if they match or are empty
+    }
+  }, [newPassword, retypeNewPassword]); // The dependency array ensures it only runs when these values change.
 
   return (
     <DashboardLayout>
@@ -338,8 +362,22 @@ function UserManagement() {
                 type="password"
                 variant="outlined"
                 fullWidth
+                value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 autoFocus
+              />
+            </MDBox>
+            <MDBox mb={2}>
+              <TextField
+                name="retypeNewPassword"
+                label="Retype New Password"
+                type="password"
+                variant="outlined"
+                fullWidth
+                value={retypeNewPassword}
+                onChange={(e) => setRetypeNewPassword(e.target.value)}
+                error={Boolean(passwordError)}
+                helperText={passwordError}
               />
             </MDBox>
           </MDBox>
@@ -348,7 +386,11 @@ function UserManagement() {
           <MDButton onClick={handleCloseResetModal} color="secondary">
             Cancel
           </MDButton>
-          <MDButton onClick={handlePasswordResetSubmit} color="info">
+          <MDButton
+            onClick={handlePasswordResetSubmit}
+            color="info"
+            disabled={!newPassword || !retypeNewPassword || newPassword !== retypeNewPassword}
+          >
             Reset Password
           </MDButton>
         </DialogActions>

@@ -13,25 +13,10 @@ import MDTypography from "components/MDTypography";
 // Custom components
 import TechniqueCard from "../TechniqueCard";
 
-// NEW: A much more comprehensive list of techniques relevant to NVR/CCTV security.
-const CCTV_RELEVANT_TECHNIQUES = [
-  // Initial Access
-  "attack-pattern--42e8de7b-37b2-4258-905a-6897815e58e0", // Exploit Public-Facing Application
-  "attack-pattern--f488102a-4342-4352-8dea-3f1323bf439c", // Default Credentials
-  // Credential Access
-  "attack-pattern--09c4c11e-4365-45c9-9f20-a1c1d6ef259e", // Brute Force
-  "attack-pattern--a9d4b653-6915-42af-980e-53c459f202b0", // Steal or Forge Kerberos Tickets (often relevant in corporate networks)
-  // Defense Evasion
-  "attack-pattern--1218e2c3-4242-4823-832c-63a12330528e", // Masquerading
-  "attack-pattern--7385dfaf-6886-410b-a603-51651afba22a", // Defacement
-  // Discovery
-  "attack-pattern--e3a12395-188d-4051-9a16-ea8e14d07b88", // Network Service Scanning
-  // Impact
-  "attack-pattern--fb8d0267-347e-4158-a621-4b213c32103f", // Data Destruction
-  "attack-pattern--9a4f45c6-59a4-469d-ad58-392ca436852e", // Inhibit System Function
-];
+// NOTE: The hardcoded list of relevant techniques has been REMOVED from this file.
+// The starring logic is now fully dynamic.
 
-function TacticColumn({ tactic, searchQuery, onTechniqueClick }) {
+function TacticColumn({ tactic, searchQuery, onTechniqueClick, starredTechniques }) {
   const [techniques, setTechniques] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -46,10 +31,12 @@ function TacticColumn({ tactic, searchQuery, onTechniqueClick }) {
         if (!response.ok) throw new Error("Failed to fetch techniques.");
         const data = await response.json();
 
+        // MODIFIED: The sorting logic now uses the dynamic 'starredTechniques' list
+        // that is passed down from the main page.
         data.sort((a, b) => {
-          const aIsHighlighted = CCTV_RELEVANT_TECHNIQUES.includes(a.id);
-          const bIsHighlighted = CCTV_RELEVANT_TECHNIQUES.includes(b.id);
-          return bIsHighlighted - aIsHighlighted;
+          const aIsStarred = starredTechniques.includes(a.id);
+          const bIsStarred = starredTechniques.includes(b.id);
+          return bIsStarred - aIsStarred; // Sorts starred (true) before unstarred (false)
         });
 
         setTechniques(data);
@@ -61,7 +48,8 @@ function TacticColumn({ tactic, searchQuery, onTechniqueClick }) {
     };
 
     fetchTechniques();
-  }, [tactic]);
+    // Re-run this effect if the list of starred techniques changes
+  }, [tactic, starredTechniques]);
 
   const filteredTechniques = () => {
     if (!searchQuery) {
@@ -99,7 +87,8 @@ function TacticColumn({ tactic, searchQuery, onTechniqueClick }) {
             <TechniqueCard
               key={tech.id}
               technique={tech}
-              isHighlighted={CCTV_RELEVANT_TECHNIQUES.includes(tech.id)}
+              // MODIFIED: 'isStarred' is now determined by checking the dynamic list
+              isStarred={starredTechniques.includes(tech.id)}
               onClick={() => onTechniqueClick(tech)}
             />
           ))
@@ -116,6 +105,8 @@ TacticColumn.propTypes = {
   }).isRequired,
   searchQuery: PropTypes.string.isRequired,
   onTechniqueClick: PropTypes.func.isRequired,
+  // NEW: Expects an array of starred technique IDs from the parent page
+  starredTechniques: PropTypes.arrayOf(PropTypes.string).isRequired,
 };
 
 export default TacticColumn;

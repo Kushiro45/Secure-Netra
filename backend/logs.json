@@ -1696,5 +1696,846 @@
       "rtspUrl": "rtsp://localhost:8554/test"
     },
     "timestamp": "2025-09-05T18:59:18.944Z"
+  },
+  {
+    "id": 185,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T19:28:59.866Z"
+  },
+  {
+    "id": 186,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam1"
+    },
+    "timestamp": "2025-09-05T20:14:29.272Z"
+  },
+  {
+    "id": 187,
+    "userId": 1,
+    "action": "GEOFENCE_UPDATED",
+    "details": {
+      "enabled": true,
+      "countries": [
+        "Afghanistan"
+      ]
+    },
+    "timestamp": "2025-09-05T20:52:46.680Z"
+  },
+  {
+    "id": 188,
+    "userId": 1,
+    "action": "GEOFENCE_UPDATED",
+    "details": {
+      "enabled": false,
+      "countries": [
+        "Algeria"
+      ]
+    },
+    "timestamp": "2025-09-05T20:57:16.729Z"
+  },
+  {
+    "id": 189,
+    "userId": null,
+    "action": "SIM_GEOFENCE_VIOLATION",
+    "details": {
+      "ip": "45.140.17.124",
+      "country": "Russia",
+      "attemptedUser": "testuser"
+    },
+    "timestamp": "2025-09-05T21:21:08.090Z"
+  },
+  {
+    "id": 190,
+    "userId": 1,
+    "action": "GEOFENCE_UPDATED",
+    "details": {
+      "enabled": false,
+      "countries": [
+        "Algeria",
+        "Russia"
+      ]
+    },
+    "timestamp": "2025-09-05T21:21:21.322Z"
+  },
+  {
+    "id": 191,
+    "userId": null,
+    "action": "SIM_GEOFENCE_VIOLATION",
+    "details": {
+      "ip": "180.76.139.209",
+      "country": "China",
+      "attemptedUser": "testuser"
+    },
+    "timestamp": "2025-09-05T21:21:26.322Z"
+  },
+  {
+    "id": 192,
+    "userId": 1,
+    "action": "GEOFENCE_UPDATED",
+    "details": {
+      "enabled": false,
+      "countries": [
+        "Algeria",
+        "Russia",
+        "China"
+      ]
+    },
+    "timestamp": "2025-09-05T21:21:42.509Z"
+  },
+  {
+    "id": 193,
+    "userId": null,
+    "action": "SIM_GEOFENCE_VIOLATION",
+    "details": {
+      "ip": "193.70.87.152",
+      "country": "France",
+      "attemptedUser": "testuser"
+    },
+    "timestamp": "2025-09-05T21:26:34.298Z"
+  },
+  {
+    "id": 194,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T21:55:03.266Z"
+  },
+  {
+    "id": 195,
+    "userId": 1,
+    "action": "CLEAR_ALERTS",
+    "details": {
+      "alertType": "security"
+    },
+    "timestamp": "2025-09-05T21:55:07.425Z"
+  },
+  {
+    "id": 196,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-05T21:55:10.225Z"
+  },
+  {
+    "id": 197,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam2"
+    },
+    "timestamp": "2025-09-05T21:55:29.972Z"
+  },
+  {
+    "id": 198,
+    "userId": 1,
+    "action": "GEOFENCE_UPDATED",
+    "details": {
+      "enabled": true,
+      "countries": [
+        "Russia"
+      ]
+    },
+    "timestamp": "2025-09-05T21:56:30.420Z"
+  },
+  {
+    "id": 199,
+    "userId": null,
+    "action": "SIM_GEOFENCE_VIOLATION",
+    "details": {
+      "ip": "193.46.255.20",
+      "country": "United Kingdom",
+      "attemptedUser": "testuser"
+    },
+    "timestamp": "2025-09-05T21:56:37.235Z"
+  },
+  {
+    "id": 200,
+    "userId": 1,
+    "action": "GEOFENCE_UPDATED",
+    "details": {
+      "enabled": true,
+      "countries": [
+        "Russia"
+      ]
+    },
+    "timestamp": "2025-09-05T22:05:50.228Z"
+  },
+  {
+    "id": 201,
+    "userId": 1,
+    "action": "GEOFENCE_UPDATED",
+    "details": {
+      "enabled": true,
+      "countries": [
+        "Andorra"
+      ]
+    },
+    "timestamp": "2025-09-05T22:05:54.515Z"
+  },
+  {
+    "id": 202,
+    "userId": null,
+    "action": "SIM_GEOFENCE_VIOLATION",
+    "details": {
+      "ip": "198.55.98.125",
+      "country": "United States",
+      "attemptedUser": "testuser"
+    },
+    "timestamp": "2025-09-05T22:06:00.059Z"
+  },
+  {
+    "id": 203,
+    "userId": null,
+    "action": "SIM_GEOFENCE_VIOLATION",
+    "details": {
+      "ip": "125.21.59.218",
+      "country": "India",
+      "attemptedUser": "testuser"
+    },
+    "timestamp": "2025-09-05T22:06:08.885Z"
+  },
+  {
+    "id": 204,
+    "userId": null,
+    "action": "SIM_GEOFENCE_VIOLATION",
+    "details": {
+      "ip": "13.76.139.207",
+      "country": "Singapore",
+      "attemptedUser": "testuser"
+    },
+    "timestamp": "2025-09-05T22:06:20.570Z"
+  },
+  {
+    "id": 205,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "139.59.46.176"
+    },
+    "timestamp": "2025-09-05T22:35:02.659Z"
+  },
+  {
+    "id": 206,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "103.246.42.72"
+    },
+    "timestamp": "2025-09-05T22:35:04.163Z"
+  },
+  {
+    "id": 207,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "193.70.87.152"
+    },
+    "timestamp": "2025-09-05T22:35:06.080Z"
+  },
+  {
+    "id": 208,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "103.176.79.139"
+    },
+    "timestamp": "2025-09-05T22:35:09.137Z"
+  },
+  {
+    "id": 209,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "13.76.139.207"
+    },
+    "timestamp": "2025-09-05T22:35:10.701Z"
+  },
+  {
+    "id": 210,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "125.21.59.218"
+    },
+    "timestamp": "2025-09-05T22:35:12.068Z"
+  },
+  {
+    "id": 211,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "198.55.98.125"
+    },
+    "timestamp": "2025-09-05T22:35:13.846Z"
+  },
+  {
+    "id": 212,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "103.187.147.214"
+    },
+    "timestamp": "2025-09-05T22:35:14.984Z"
+  },
+  {
+    "id": 213,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "193.46.255.20"
+    },
+    "timestamp": "2025-09-05T22:35:16.287Z"
+  },
+  {
+    "id": 214,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "103.77.19.112"
+    },
+    "timestamp": "2025-09-05T22:35:19.234Z"
+  },
+  {
+    "id": 215,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "158.51.124.56"
+    },
+    "timestamp": "2025-09-05T22:35:20.781Z"
+  },
+  {
+    "id": 216,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "193.46.255.99"
+    },
+    "timestamp": "2025-09-05T22:35:23.554Z"
+  },
+  {
+    "id": 217,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "45.140.17.124"
+    },
+    "timestamp": "2025-09-05T22:35:25.501Z"
+  },
+  {
+    "id": 218,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam2"
+    },
+    "timestamp": "2025-09-05T22:35:42.079Z"
+  },
+  {
+    "id": 219,
+    "userId": null,
+    "action": "SIM_GEOFENCE_VIOLATION",
+    "details": {
+      "ip": "103.246.42.72",
+      "country": "India",
+      "attemptedUser": "testuser"
+    },
+    "timestamp": "2025-09-05T22:37:40.216Z"
+  },
+  {
+    "id": 220,
+    "userId": 1,
+    "action": "CLEAR_ALERTS",
+    "details": {
+      "alertType": "security"
+    },
+    "timestamp": "2025-09-05T22:38:10.587Z"
+  },
+  {
+    "id": 221,
+    "userId": 1,
+    "action": "DELETE_USER",
+    "details": {
+      "removedUserId": 2,
+      "removedUsername": "check"
+    },
+    "timestamp": "2025-09-05T22:38:56.917Z"
+  },
+  {
+    "id": 222,
+    "userId": 1,
+    "action": "RESET_PASSWORD",
+    "details": {
+      "resetUser": "admin"
+    },
+    "timestamp": "2025-09-05T22:39:13.440Z"
+  },
+  {
+    "id": 223,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "179.152.181.155"
+    },
+    "timestamp": "2025-09-05T22:54:49.106Z"
+  },
+  {
+    "id": 224,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "180.76.139.209"
+    },
+    "timestamp": "2025-09-05T22:54:51.461Z"
+  },
+  {
+    "id": 225,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "193.70.87.152"
+    },
+    "timestamp": "2025-09-05T22:54:53.395Z"
+  },
+  {
+    "id": 226,
+    "userId": 1,
+    "action": "RESET_PASSWORD",
+    "details": {
+      "resetUser": "test"
+    },
+    "timestamp": "2025-09-05T23:17:35.179Z"
+  },
+  {
+    "id": 227,
+    "userId": null,
+    "action": "LOGIN_FAIL_GEOFENCE",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "country": "Undefined",
+      "attemptedUser": "test"
+    },
+    "timestamp": "2025-09-05T23:17:45.221Z"
+  },
+  {
+    "id": 228,
+    "userId": null,
+    "action": "LOGIN_FAIL_GEOFENCE",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "country": "Undefined",
+      "attemptedUser": "test"
+    },
+    "timestamp": "2025-09-05T23:17:50.184Z"
+  },
+  {
+    "id": 229,
+    "userId": null,
+    "action": "LOGIN_FAIL_GEOFENCE",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "country": "Undefined",
+      "attemptedUser": "admin"
+    },
+    "timestamp": "2025-09-05T23:18:01.270Z"
+  },
+  {
+    "id": 230,
+    "userId": null,
+    "action": "LOGIN_FAIL_GEOFENCE",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "country": "Undefined",
+      "attemptedUser": "admin"
+    },
+    "timestamp": "2025-09-05T23:18:08.258Z"
+  },
+  {
+    "id": 231,
+    "userId": null,
+    "action": "LOGIN_FAIL_GEOFENCE",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "country": "Undefined",
+      "attemptedUser": "test"
+    },
+    "timestamp": "2025-09-05T23:22:06.199Z"
+  },
+  {
+    "id": 232,
+    "userId": null,
+    "action": "LOGIN_FAIL_GEOFENCE",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "country": "Undefined",
+      "attemptedUser": "test"
+    },
+    "timestamp": "2025-09-05T23:22:27.468Z"
+  },
+  {
+    "id": 233,
+    "userId": null,
+    "action": "LOGIN_FAIL_GEOFENCE",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "country": "Undefined",
+      "attemptedUser": "admin"
+    },
+    "timestamp": "2025-09-05T23:27:51.314Z"
+  },
+  {
+    "id": 234,
+    "userId": null,
+    "action": "LOGIN_FAIL_GEOFENCE",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "country": "Undefined",
+      "attemptedUser": "admin"
+    },
+    "timestamp": "2025-09-05T23:31:46.030Z"
+  },
+  {
+    "id": 235,
+    "userId": null,
+    "action": "LOGIN_FAIL_GEOFENCE",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "country": "Undefined",
+      "attemptedUser": "admin"
+    },
+    "timestamp": "2025-09-05T23:32:26.994Z"
+  },
+  {
+    "id": 236,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-05T23:32:42.343Z"
+  },
+  {
+    "id": 237,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam2"
+    },
+    "timestamp": "2025-09-05T23:32:42.688Z"
+  },
+  {
+    "id": 238,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-06T00:00:42.908Z"
+  },
+  {
+    "id": 239,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-06T00:00:43.233Z"
+  },
+  {
+    "id": 240,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-06T19:55:35.482Z"
+  },
+  {
+    "id": 241,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-06T19:55:35.895Z"
+  },
+  {
+    "id": 242,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-06T20:16:10.250Z"
+  },
+  {
+    "id": 243,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-06T20:16:10.567Z"
+  },
+  {
+    "id": 244,
+    "userId": null,
+    "action": "SIM_GEOFENCE_VIOLATION",
+    "details": {
+      "ip": "192.3.98.122",
+      "country": "United States",
+      "attemptedUser": "testuser"
+    },
+    "timestamp": "2025-09-06T20:39:26.809Z"
+  },
+  {
+    "id": 245,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-19T16:19:44.757Z"
+  },
+  {
+    "id": 246,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-19T16:19:45.013Z"
+  },
+  {
+    "id": 247,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-19T16:19:45.350Z"
+  },
+  {
+    "id": 248,
+    "userId": null,
+    "action": "LOGIN_FAIL",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "attemptedUser": "admin"
+    },
+    "timestamp": "2025-09-19T16:19:46.719Z"
+  },
+  {
+    "id": 249,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-19T16:19:46.819Z"
+  },
+  {
+    "id": 250,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam2"
+    },
+    "timestamp": "2025-09-19T16:19:48.113Z"
+  },
+  {
+    "id": 251,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-19T16:19:48.289Z"
+  },
+  {
+    "id": 252,
+    "userId": null,
+    "action": "LOGIN_FAIL",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "attemptedUser": "admin"
+    },
+    "timestamp": "2025-09-19T16:19:48.296Z"
+  },
+  {
+    "id": 253,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-19T16:19:49.406Z"
+  },
+  {
+    "id": 254,
+    "userId": null,
+    "action": "LOGIN_FAIL",
+    "details": {
+      "ip": "::ffff:127.0.0.1",
+      "attemptedUser": "admin"
+    },
+    "timestamp": "2025-09-19T16:19:55.218Z"
+  },
+  {
+    "id": 255,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "192.3.98.122"
+    },
+    "timestamp": "2025-09-19T16:20:31.022Z"
+  },
+  {
+    "id": 256,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "198.55.98.125"
+    },
+    "timestamp": "2025-09-19T16:20:32.996Z"
+  },
+  {
+    "id": 257,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "103.187.147.214"
+    },
+    "timestamp": "2025-09-19T16:20:35.526Z"
+  },
+  {
+    "id": 258,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "158.51.124.56"
+    },
+    "timestamp": "2025-09-19T16:20:38.422Z"
+  },
+  {
+    "id": 259,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "103.246.42.72"
+    },
+    "timestamp": "2025-09-19T16:20:41.432Z"
+  },
+  {
+    "id": 260,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "35.203.211.134"
+    },
+    "timestamp": "2025-09-19T16:20:42.734Z"
+  },
+  {
+    "id": 261,
+    "userId": 1,
+    "action": "CLEAR_ALERTS",
+    "details": {
+      "alertType": "security"
+    },
+    "timestamp": "2025-09-19T16:20:46.166Z"
+  },
+  {
+    "id": 262,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam2"
+    },
+    "timestamp": "2025-09-19T16:27:57.672Z"
+  },
+  {
+    "id": 263,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-19T16:55:15.003Z"
+  },
+  {
+    "id": 264,
+    "userId": 1,
+    "action": "GEOFENCE_UPDATED",
+    "details": {
+      "enabled": false,
+      "countries": [
+        "Andorra",
+        "Private Network"
+      ],
+      "mode": "deny"
+    },
+    "timestamp": "2025-09-19T16:55:25.352Z"
+  },
+  {
+    "id": 265,
+    "userId": 1,
+    "action": "GEOFENCE_UPDATED",
+    "details": {
+      "enabled": true,
+      "countries": [
+        "Andorra",
+        "Private Network"
+      ],
+      "mode": "deny"
+    },
+    "timestamp": "2025-09-19T16:55:31.539Z"
+  },
+  {
+    "id": 266,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-19T16:57:53.578Z"
+  },
+  {
+    "id": 267,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam1"
+    },
+    "timestamp": "2025-09-19T16:57:53.878Z"
+  },
+  {
+    "id": 268,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-19T16:57:53.888Z"
+  },
+  {
+    "id": 269,
+    "userId": null,
+    "action": "SIM_GEOFENCE_VIOLATION",
+    "details": {
+      "ip": "103.246.42.72",
+      "country": "India",
+      "attemptedUser": "testuser"
+    },
+    "timestamp": "2025-09-19T16:57:59.301Z"
   }
 ]

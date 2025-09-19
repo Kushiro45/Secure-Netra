@@ -6,11 +6,9 @@ import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import Icon from "@mui/material/Icon";
 
-// We now pass a third function, handleOpenInfoModal
 export default function data(blockedIPs, handleUnblockIP, handleOpenInfoModal) {
   const rows = blockedIPs.map((entry) => ({
     ip_address: (
-      // MODIFIED: This is now a clickable box that calls the new function
       <MDBox
         onClick={() => handleOpenInfoModal(entry.ip)}
         sx={{ "&:hover": { textDecoration: "underline" }, cursor: "pointer" }}
