@@ -12,6 +12,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 // Material Dashboard 2 React components
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
+import MDBadge from "components/MDBadge";
 
 function CameraView({ camera, onRemove }) {
   const [streamUrl, setStreamUrl] = useState(null);
@@ -19,6 +20,30 @@ function CameraView({ camera, onRemove }) {
   const [error, setError] = useState(null);
   const [isOnline, setIsOnline] = useState(false);
   const videoCanvasRef = useRef(null);
+  const [streamDetails, setStreamDetails] = useState(null);
+
+  const fetchStreamDetails = async () => {
+    // For your static YAML config, the camera 'path' is its name (e.g., 'cam1', 'cam2').
+    // The `camera.name` from props will be used as the path.
+    const cameraPath = camera.name;
+    if (!cameraPath) return; // Don't run if there's no path
+
+    try {
+      const token = localStorage.getItem("authToken");
+      const response = await fetch(`http://localhost:5000/api/stream-details/${cameraPath}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        throw new Error("Failed to fetch stream details from the server.");
+      }
+      const data = await response.json();
+      setStreamDetails(data);
+    } catch (err) {
+      console.error("Error fetching stream details:", err);
+      // Set a default error state so the UI can show something is wrong
+      setStreamDetails({ connectedClients: '?', encryptionType: 'Unknown', isSecure: false });
+    }
+  };
 
   useEffect(() => {
     const startStreamForCamera = async () => {
@@ -62,6 +87,7 @@ function CameraView({ camera, onRemove }) {
           setIsLoading(false);
           setIsOnline(true);
           setError(null);
+          fetchStreamDetails();
         },
         onStalled: () => {
           setIsOnline(false);
@@ -164,6 +190,59 @@ function CameraView({ camera, onRemove }) {
           {camera.name}
         </MDTypography>
       </MDBox>
+
+      {streamDetails && streamDetails.status === "active" && (
+        // --- This is a ternary operator. It checks if the stream is secure. ---
+        streamDetails.isSecure ? (
+          // If TRUE (stream is secure), display the full information box.
+          <MDBox
+            sx={{
+              position: "absolute",
+              bottom: "36px",
+              left: "8px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "4px",
+              zIndex: 2,
+              backgroundColor: "rgba(0, 0, 0, 0.5)",
+              padding: "4px 8px",
+              borderRadius: "6px",
+            }}
+          >
+            <MDBadge
+              badgeContent="Secure"
+              color="success"
+              variant="gradient"
+              size="sm"
+              container
+            />
+            <MDTypography variant="caption" color="white" fontWeight="light">
+              Encryption: {streamDetails.encryptionType}
+            </MDTypography>
+            <MDTypography variant="caption" color="white" fontWeight="light">
+              Viewers: {streamDetails.connectedClients}
+            </MDTypography>
+          </MDBox>
+        ) : (
+          // If FALSE (stream is unsecure), display only a single, small badge.
+          <MDBox
+            sx={{
+              position: "absolute",
+              bottom: "8px", // Positioned in the corner
+              right: "8px",  // Positioned in the corner
+              zIndex: 2,
+            }}
+          >
+            <MDBadge
+              badgeContent="Unsecure"
+              color="error"
+              variant="gradient"
+              size="xs" // Using the smallest size
+              container
+            />
+          </MDBox>
+        )
+      )}
 
       <canvas
         ref={videoCanvasRef}
