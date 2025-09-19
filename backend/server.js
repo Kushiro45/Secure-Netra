@@ -9,10 +9,16 @@ const path = require("path");
 const http = require("http");
 require("dotenv").config();
 
-const authMiddleware = require("./authMiddleware");
+const { authMiddleware, adminOnly } = require("./authMiddleware");
 const alertsService = require("./alerts-service");
 const cameraService = require("./camera-service");
 const cameraHealthService = require("./camera-health-service");
+const userService = require("./user-service");
+const logService = require("./log-service");
+const blocklistService = require("./blocklist-service");
+const ipInfoService = require("./ip-info-service");
+const threatIntelService = require("./threat-intel-service");
+const geofenceService = require("./geofence-service");
 
 const app = express();
 const server = http.createServer(app);
@@ -20,18 +26,16 @@ const server = http.createServer(app);
 app.use(cors());
 app.use(express.json());
 
-const users = [
-  {
-    id: 1,
-    username: "admin",
-    password: "$2b$10$8DTjqZxZZdBwL43kE4xTruHHwUt2tu9nO9oN/UPwpqpzZzImzr1SS",
-  },
+const simulationIPs = [
+  "179.152.181.155", "139.59.46.176", "103.246.42.72", "103.187.147.214", "180.76.139.209",
+  "45.135.232.177", "193.70.87.152", "162.216.150.76", "152.32.247.71", "35.203.211.134",
+  "193.46.255.99", "125.21.59.218", "13.76.139.207", "198.55.98.125", "193.46.255.20",
+  "192.3.98.122", "45.140.17.124", "147.185.132.192", "158.51.124.56", "103.176.79.139",
 ];
-
+const getRandomIp = () => simulationIPs[Math.floor(Math.random() * simulationIPs.length)];
 const JWT_SECRET = process.env.JWT_SECRET || "a_default_secret_for_dev";
 const activeStreams = {};
 let nextWsPort = 9999;
-
 const ffmpegExecutable = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
 const ffmpegPath = path.join(__dirname, ffmpegExecutable);
 
@@ -40,9 +44,9 @@ function startStream(rtspUrl, wsPort, username) {
   const wss = new WebSocket.Server({ port: wsPort });
   console.log(`Stream WebSocket server started on port ${wsPort}`);
   const ffmpegArgs = [
-    "-rtsp_transport", "udp", "-i", rtspUrl, "-f", "mpegts",
-    "-codec:v", "mpeg1video", "-s", "640x360", "-b:v", "500k", "-r", "20",
-    "-preset", "ultrafast", "-tune", "zerolatency", "-bf", "0", "pipe:1",
+    "-rtsp_transport", "udp", "-i", rtspUrl, "-f", "mpegts", "-codec:v", "mpeg1video",
+    "-s", "640x360", "-b:v", "500k", "-r", "20", "-preset", "ultrafast",
+    "-tune", "zerolatency", "-bf", "0", "pipe:1",
   ];
   const ffmpegProcess = spawn(ffmpegPath, ffmpegArgs);
   activeStreams[rtspUrl] = { process: ffmpegProcess, wss: wss };
@@ -52,14 +56,10 @@ function startStream(rtspUrl, wsPort, username) {
       if (client.readyState === WebSocket.OPEN) client.send(data);
     });
   });
-  ffmpegProcess.stderr.on("data", (data) => {
-    console.log(`FFMPEG (${wsPort}): ${data}`);
-  });
+  ffmpegProcess.stderr.on("data", (data) => console.log(`FFMPEG (${wsPort}): ${data}`));
   ffmpegProcess.on("close", (code) => {
     console.log(`FFMPEG process for port ${wsPort} exited with code ${code}`);
-    if (code !== 0) {
-      alertsService.generateStreamFailedAlert(rtspUrl, code);
-    }
+    if (code !== 0) alertsService.generateStreamFailedAlert(rtspUrl, code);
     wss.close();
     delete activeStreams[rtspUrl];
   });
@@ -71,18 +71,301 @@ function startStream(rtspUrl, wsPort, username) {
 app.post("/api/login", async (req, res) => {
   try {
     const { username, password } = req.body;
-    const user = users.find((u) => u.username === username);
+    const sourceIp = req.ip;
+    const country = await ipInfoService.getCountryForIp(sourceIp);
+    if (!geofenceService.isCountryAllowed(country)) {
+      await alertsService.generateGeofenceAlert(sourceIp, username, country);
+      await logService.addLog(null, "LOGIN_FAIL_GEOFENCE", { ip: sourceIp, country, attemptedUser: username });
+      return res.status(403).json({ message: `Access denied. Logins from ${country} are not permitted.` });
+    }
+    const user = await userService.findUserByUsername(username);
     if (!user || !(await bcrypt.compare(password, user.password))) {
-      await alertsService.generateFailedLoginAlert(req.ip, username);
+      await alertsService.generateFailedLoginAlert(sourceIp, username);
+      await logService.addLog(null, "LOGIN_FAIL", { ip: sourceIp, attemptedUser: username });
       return res.status(400).json({ message: "Invalid credentials" });
     }
     await alertsService.generateSuccessfulLoginAlert(req, user.username);
-    const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, {
+    await logService.addLog(user.id, "LOGIN_SUCCESS", { ip: sourceIp });
+    const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, {
       expiresIn: "8h",
     });
-    res.json({ message: "Login successful", token });
+    res.json({
+      message: "Login successful",
+      token,
+      user: { id: user.id, username: user.username, role: user.role },
+    });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+
+app.get("/api/geofence", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const settings = await geofenceService.getSettings();
+    res.json(settings);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching geofence settings", error: error.message });
+  }
+});
+
+app.put("/api/geofence", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const { enabled, countries, mode } = req.body;
+    if (typeof enabled !== 'boolean' || !['allow', 'deny'].includes(mode) || !Array.isArray(countries)) {
+      return res.status(400).json({ message: "Invalid settings format." });
+    }
+    const updatedSettings = await geofenceService.updateSettings({ enabled, countries, mode });
+    await logService.addLog(req.user.id, "GEOFENCE_UPDATED", { enabled, countries, mode });
+    res.json(updatedSettings);
+  } catch (error) {
+    res.status(500).json({ message: "Error updating geofence settings", error: error.message });
+  }
+});
+
+app.get("/api/users", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const users = await userService.getUsers();
+    const safeUsers = users.map(({ password, ...user }) => user);
+    res.json(safeUsers);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching users", error: error.message });
+  }
+});
+
+app.post("/api/users", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const { username, password, role } = req.body;
+    if (!username || !password || !role) {
+      return res.status(400).json({ message: "Username, password, and role are required." });
+    }
+    const newUser = await userService.addUser({ username, password, role });
+    await logService.addLog(req.user.id, "ADD_USER", {
+      createdUser: newUser.username,
+      assignedRole: newUser.role,
+    });
+    const { password: _, ...safeNewUser } = newUser;
+    res.status(201).json(safeNewUser);
+  } catch (error) {
+    if (error.message.includes("already exists")) {
+      return res.status(409).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Error adding user", error: error.message });
+  }
+});
+
+app.delete("/api/users/:id", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const userIdToDelete = parseInt(req.params.id, 10);
+    if (req.user.id === userIdToDelete) {
+      return res.status(400).json({ message: "Admin cannot delete themselves." });
+    }
+    const removedUser = await userService.removeUser(userIdToDelete);
+    await logService.addLog(req.user.id, "DELETE_USER", {
+      removedUserId: userIdToDelete,
+      removedUsername: removedUser.username,
+    });
+    res.status(204).send();
+  } catch (error) {
+    if (error.message.includes("not found")) {
+      return res.status(404).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Error deleting user", error: error.message });
+  }
+});
+
+app.put("/api/users/:id/reset-password", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const userIdToReset = parseInt(req.params.id, 10);
+    const { newPassword } = req.body;
+    if (!newPassword) {
+      return res.status(400).json({ message: "New password is required." });
+    }
+    await userService.resetPassword(userIdToReset, newPassword);
+    const user = await userService.findUserById(userIdToReset);
+    await logService.addLog(req.user.id, "RESET_PASSWORD", { resetUser: user.username });
+    res.json({ message: `Password for user ${user.username} has been reset.` });
+  } catch (error) {
+    if (error.message.includes("not found")) {
+      return res.status(404).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Error resetting password", error: error.message });
+  }
+});
+
+app.put("/api/users/:id/role", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const userIdToChange = parseInt(req.params.id, 10);
+    const { newRole } = req.body;
+    if (!newRole) {
+      return res.status(400).json({ message: "A new role is required." });
+    }
+    if (req.user.id === userIdToChange && newRole !== "Admin") {
+      return res.status(400).json({ message: "Admin cannot demote themselves." });
+    }
+    const { updatedUser, oldRole } = await userService.changeUserRole(userIdToChange, newRole);
+    await logService.addLog(req.user.id, "CHANGE_ROLE", {
+      changedUser: updatedUser.username,
+      fromRole: oldRole,
+      toRole: newRole,
+    });
+    res.json(updatedUser);
+  } catch (error) {
+    if (error.message.includes("not found")) {
+      return res.status(404).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Error changing user role", error: error.message });
+  }
+});
+
+app.get("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const ips = await blocklistService.getBlockedIPs();
+    res.json(ips);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching blocklist", error: error.message });
+  }
+});
+
+app.post("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const { ip, reason } = req.body;
+    if (!ip || !reason) {
+      return res.status(400).json({ message: "IP and reason are required." });
+    }
+    const newEntry = await blocklistService.blockIP({ ip, reason });
+    if (!newEntry) {
+      return res.status(409).json({ message: "IP is already on the blocklist." });
+    }
+    await logService.addLog(req.user.id, "IP_BLOCKED", { blockedIp: ip, reason });
+    res.status(201).json(newEntry);
+  } catch (error) {
+    res.status(500).json({ message: "Error blocking IP", error: error.message });
+  }
+});
+
+app.delete("/api/blocklist/:ip", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const ipToUnblock = decodeURIComponent(req.params.ip);
+    const success = await blocklistService.unblockIP(ipToUnblock);
+    if (!success) {
+      return res.status(404).json({ message: "IP not found on the blocklist." });
+    }
+    await logService.addLog(req.user.id, "IP_UNBLOCKED", { unblockedIp: ipToUnblock });
+    res.status(204).send();
+  } catch (error) {
+    res.status(500).json({ message: "Error unblocking IP", error: error.message });
+  }
+});
+
+app.get("/api/ip-info/:ip", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const ipAddress = decodeURIComponent(req.params.ip);
+    const ipInfo = await ipInfoService.getIpInfo(ipAddress);
+    res.json(ipInfo);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching IP information", error: error.message });
+  }
+});
+
+app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => {
+  const { type } = req.body;
+  const fakeUsername = "root";
+  try {
+    switch (type) {
+      case "brute-force": {
+        const ip = getRandomIp();
+        console.log(`--- SIMULATION: Starting brute-force attack from IP ${ip} ---`);
+        for (let i = 0; i < 5; i++) {
+          await alertsService.generateFailedLoginAlert(ip, fakeUsername);
+        }
+        console.log(`--- SIMULATION: Brute-force finished. IP ${ip} should now be blocked. ---`);
+        return res.json({ message: `Brute-force simulation from ${ip} completed.` });
+      }
+      case "credential-stuffing": {
+        const ips = new Set();
+        while (ips.size < 3) {
+          ips.add(getRandomIp());
+        }
+        const uniqueIps = [...ips];
+
+        console.log(`--- SIMULATION: Starting credential stuffing attack from IPs: ${uniqueIps.join(", ")} ---`);
+        for (const ip of uniqueIps) {
+          for (let i = 0; i < 5; i++) {
+            await alertsService.generateFailedLoginAlert(ip, `user${i}`);
+          }
+          await blocklistService.blockIP({
+            ip,
+            reason: "Automatic block: Credential stuffing detected.",
+          });
+        }
+        console.log(`--- SIMULATION: Credential stuffing finished. IPs should be blocked. ---`);
+        return res.json({ message: "Credential stuffing simulation completed." });
+      }
+      case "geofence-violation": {
+        const ip = getRandomIp();
+        const country = await ipInfoService.getCountryForIp(ip);
+        console.log(`--- SIMULATION: Starting Geofence Violation from ${country} (IP: ${ip}) ---`);
+        await alertsService.generateGeofenceAlert(ip, "testuser", country);
+        await logService.addLog(null, "SIM_GEOFENCE_VIOLATION", { ip, country, attemptedUser: "testuser" });
+        await blocklistService.blockIP({
+          ip,
+          reason: `Auto-block: Geofence Violation (${country})`,
+        });
+        console.log(`--- SIMULATION: Geofence Violation finished. Alert generated and IP blocked. ---`);
+        return res.json({ message: `Geofence Violation simulation from ${country} completed.` });
+      }
+      default:
+        return res.status(400).json({ message: "Invalid simulation type." });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Error running simulation", error: error.message });
+  }
+});
+
+app.get("/api/logs", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const logs = await logService.getLogs();
+    res.json(logs);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching logs", error: error.message });
+  }
+});
+
+app.get("/api/users/:id/logs", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const userId = parseInt(req.params.id, 10);
+    const userLogs = await logService.getLogsByUserId(userId);
+    res.json(userLogs);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching user logs", error: error.message });
+  }
+});
+
+app.get("/api/my-logs", authMiddleware, async (req, res) => {
+  try {
+    const userLogs = await logService.getLogsByUserId(req.user.id);
+    res.json(userLogs);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching your logs", error: error.message });
+  }
+});
+
+app.get("/api/threat-intel/tactics", authMiddleware, adminOnly, (req, res) => {
+  try {
+    const tactics = threatIntelService.getAllTactics();
+    res.json(tactics);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching MITRE ATT&CK tactics." });
+  }
+});
+
+app.get("/api/threat-intel/techniques/:tactic", authMiddleware, adminOnly, (req, res) => {
+  try {
+    const tacticShortname = req.params.tactic;
+    const techniques = threatIntelService.getTechniquesByTactic(tacticShortname);
+    res.json(techniques);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching techniques for tactic." });
   }
 });
 
@@ -159,9 +442,10 @@ app.get("/api/security-alerts", authMiddleware, async (req, res) => {
   }
 });
 
-app.delete("/api/security-alerts", authMiddleware, async (req, res) => {
+app.delete("/api/security-alerts", authMiddleware, adminOnly, async (req, res) => {
   try {
     await alertsService.clearSecurityAlerts();
+    await logService.addLog(req.user.id, "CLEAR_ALERTS", { alertType: "security" });
     res.status(204).send();
   } catch (error) {
     res.status(500).json({ message: "Error clearing security alerts", error: error.message });
@@ -184,8 +468,9 @@ app.delete("/api/security-alerts/:id", authMiddleware, async (req, res) => {
 
 app.post("/api/start-stream", authMiddleware, async (req, res) => {
   const { rtspUrl } = req.body;
-  const { username } = req.user;
+  const { username, id } = req.user;
   if (!rtspUrl) return res.status(400).json({ message: "RTSP URL is required" });
+  await logService.addLog(id, "VIEW_STREAM", { rtspUrl: rtspUrl });
   if (activeStreams[rtspUrl]) {
     const wsPort = activeStreams[rtspUrl].wss.options.port;
     return res.json({ wsPort });
@@ -204,37 +489,33 @@ app.get("/api/cameras", authMiddleware, async (req, res) => {
   }
 });
 
-app.post("/api/cameras", authMiddleware, async (req, res) => {
+app.post("/api/cameras", authMiddleware, adminOnly, async (req, res) => {
   try {
     const newCamera = req.body;
-    const { username } = req.user; // Get the user from the JWT
+    const { username, id } = req.user;
     if (!newCamera.name || !newCamera.rtspUrl) {
       return res.status(400).json({ message: "Camera name and RTSP URL are required." });
     }
     const addedCamera = await cameraService.addCamera(newCamera);
-    
-    // --- THIS IS THE MODIFIED LOGIC ---
     alertsService.generateCameraAddedAlert(addedCamera.name, username);
-    
+    await logService.addLog(id, "ADD_CAMERA", { cameraName: addedCamera.name });
     res.status(201).json(addedCamera);
   } catch (error) {
     res.status(500).json({ message: "Error adding camera", error: error.message });
   }
 });
 
-app.delete("/api/cameras/:id", authMiddleware, async (req, res) => {
+app.delete("/api/cameras/:id", authMiddleware, adminOnly, async (req, res) => {
   try {
     const { id } = req.params;
-    const { username } = req.user; // Get the user from the JWT
-
+    const { username, id: userId } = req.user;
     const cameras = await cameraService.getCameras();
     const cameraToRemove = cameras.find((cam) => cam.id === Number(id));
-
     if (cameraToRemove) {
       const wasRemoved = await cameraService.removeCamera(id);
       if (wasRemoved) {
-        // --- THIS IS THE MODIFIED LOGIC ---
         alertsService.generateCameraRemovedAlert(cameraToRemove.name, username);
+        await logService.addLog(userId, "DELETE_CAMERA", { cameraName: cameraToRemove.name });
         res.status(204).send();
       } else {
         res.status(404).json({ message: "Camera not found for deletion" });

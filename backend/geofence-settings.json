@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "countries": [
+    "Andorra",
+    "Private Network"
+  ],
+  "mode": "deny"
+}

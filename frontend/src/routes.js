@@ -5,7 +5,6 @@
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 */
 
-// Material Dashboard 2 React layouts
 import Dashboard from "layouts/dashboard";
 import Tables from "layouts/tables";
 import Billing from "layouts/billing";
@@ -13,12 +12,11 @@ import Notifications from "layouts/notifications";
 import Profile from "layouts/profile";
 import SignIn from "layouts/authentication/sign-in";
 import SignUp from "layouts/authentication/sign-up";
-// --- 1. IMPORT the new Security component ---
 import Security from "layouts/security";
-
-// @mui icons
+import UserManagement from "layouts/usermanagement";
+import Blocklist from "layouts/blocklist";
+import ThreatLibrary from "layouts/threatlibrary"; // NEW: Import the new Threat Library component
 import Icon from "@mui/material/Icon";
-
 import ProtectedRoute from "components/ProtectedRoute";
 
 const routes = [
@@ -35,7 +33,6 @@ const routes = [
         route: "/dashboard",
         component: <Dashboard />,
       },
-      // --- 2. ADD the new route for the Security Log page ---
       {
         type: "collapse",
         name: "Security Log",
@@ -54,13 +51,37 @@ const routes = [
       },
       {
         type: "collapse",
+        name: "User Management",
+        key: "user-management",
+        icon: <Icon fontSize="small">people</Icon>,
+        route: "/user-management",
+        component: <UserManagement />,
+      },
+      {
+        type: "collapse",
+        name: "Blocklist Panel",
+        key: "blocklist-panel",
+        icon: <Icon fontSize="small">gpp_bad</Icon>,
+        route: "/blocklist",
+        component: <Blocklist />,
+      },
+      // NEW: Add the Threat Library route for admins
+      {
+        type: "collapse",
+        name: "Threat Library",
+        key: "threat-library",
+        icon: <Icon fontSize="small">school</Icon>, // An icon representing knowledge/learning
+        route: "/threat-library",
+        component: <ThreatLibrary />,
+      },
+      {
+        type: "collapse",
         name: "Billing",
         key: "billing",
         icon: <Icon fontSize="small">receipt_long</Icon>,
         route: "/billing",
         component: <Billing />,
       },
-      // --- 3. KEPT the Notifications page ---
       {
         type: "collapse",
         name: "Notifications",
@@ -79,7 +100,6 @@ const routes = [
       },
     ],
   },
-
   {
     type: "title",
     title: "Account Pages",
