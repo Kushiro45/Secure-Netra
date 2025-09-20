@@ -1,5 +1,3 @@
-// frontend/src/layouts/authentication/sign-in/index.js
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -12,7 +10,6 @@ import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDInput from "components/MDInput";
 import MDButton from "components/MDButton";
-// MDAlert is no longer needed for login errors
 
 // Authentication layout components
 import BasicLayout from "layouts/authentication/components/BasicLayout";
@@ -26,16 +23,14 @@ function Basic() {
   const [rememberMe, setRememberMe] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(""); // We can keep this for other non-login errors if needed
+  const [error, setError] = useState("");
   const navigate = useNavigate();
-  // --- GET THE showNotification FUNCTION FROM OUR CONTEXT ---
   const { showNotification } = useNotification();
   const handleSetRememberMe = () => setRememberMe(!rememberMe);
 
   const handleSignIn = async () => {
     setError("");
     if (!username || !password) {
-      // For simple validation, we can use the popup as well
       showNotification({
         color: "warning",
         icon: "warning",
@@ -55,8 +50,8 @@ function Basic() {
         throw new Error(data.message || "An unknown error occurred.");
       }
       localStorage.setItem("authToken", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
 
-      // --- TRIGGER SUCCESS NOTIFICATION ---
       showNotification({
         color: "success",
         icon: "check",
@@ -67,10 +62,6 @@ function Basic() {
       navigate("/dashboard");
     } catch (err) {
       console.error("Login failed:", err);
-      // We no longer set the inline error, we use the popup
-      // setError(err.message);
-
-      // --- TRIGGER ERROR NOTIFICATION ---
       showNotification({
         color: "error",
         icon: "error",
@@ -100,7 +91,6 @@ function Basic() {
         </MDBox>
         <MDBox pt={4} pb={3} px={3}>
           <MDBox component="form" role="form">
-            {/* The old MDAlert for showing login errors is removed */}
             <MDBox mb={2}>
               <MDInput
                 type="text"

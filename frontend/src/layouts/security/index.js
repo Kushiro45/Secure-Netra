@@ -62,9 +62,26 @@ function SecurityAlertsPanel({ alerts }) {
                 <TableCell>{new Date(alert.timestamp).toLocaleString()}</TableCell>
                 <TableCell>{alert.type}</TableCell>
                 <TableCell>
-                  {alert.details?.attemptedUsername
-                    ? `Attempted Login for User: ${alert.details.attemptedUsername}`
-                    : alert.details}
+                  {/* Check for the specific 'Honeypot' type first */}
+                  {alert.type === "Honeypot Triggered" && typeof alert.details === 'object' ? (
+                    <MDBox sx={{ fontSize: "0.875rem" }}>
+                      <MDTypography variant="inherit" color="error" fontWeight="bold">
+                        {alert.details.message}
+                      </MDTypography>
+                      <MDTypography variant="inherit">
+                        Endpoint: {alert.details.endpoint}
+                      </MDTypography>
+                    </MDBox>
+                  ) : // Then check for the 'Failed Login' details structure
+                  alert.details?.attemptedUsername ? (
+                    `Attempted Login for User: ${alert.details.attemptedUsername}`
+                  ) : // Finally, fall back to rendering simple string details
+                  typeof alert.details === 'string' ? (
+                    alert.details
+                  ) : (
+                    // As a safe default, if details is some other object, stringify it to prevent crashing
+                    JSON.stringify(alert.details)
+                  )}
                 </TableCell>
                 <TableCell>{alert.sourceIp || "N/A"}</TableCell>
                 <TableCell>
