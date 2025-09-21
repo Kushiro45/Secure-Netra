@@ -28,7 +28,6 @@ import MDButton from "components/MDButton";
 
 // Material Dashboard 2 React example components
 import Breadcrumbs from "examples/Breadcrumbs";
-// NotificationItem is no longer used, we create a custom MenuItem
 
 // Custom styles for DashboardNavbar
 import {
@@ -58,12 +57,35 @@ function DashboardNavbar({ absolute, light, isMini }) {
   const route = useLocation().pathname.split("/").slice(1);
   const navigate = useNavigate();
 
-  // Get the new dismiss function from the context
   const { securityAlerts, securityAlertCount, clearSecurityAlerts, dismissSecurityAlert } =
     useNotification();
   const [openNotificationMenu, setOpenNotificationMenu] = useState(false);
   const [selectedAlert, setSelectedAlert] = useState(null);
   const isDetailDialogOpen = Boolean(selectedAlert);
+
+  const [isTranslated, setIsTranslated] = useState(false);
+
+  const triggerGoogleTranslate = (lang) => {
+    const selectElement = document.querySelector(".goog-te-combo");
+    if (selectElement) {
+      selectElement.value = lang;
+      selectElement.dispatchEvent(new Event("change"));
+    } else {
+      console.error("Google Translate dropdown not found.");
+    }
+  };
+
+  const handleToggleTranslate = () => {
+    if (isTranslated) {
+      triggerGoogleTranslate("en");
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    } else {
+      triggerGoogleTranslate("hi");
+      setIsTranslated(true);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("authToken");
@@ -102,9 +124,8 @@ function DashboardNavbar({ absolute, light, isMini }) {
     handleCloseNotificationMenu();
   };
 
-  // --- NEW HANDLER FOR INDIVIDUAL DISMISS ---
   const handleDismissClick = (event, alertId) => {
-    event.stopPropagation(); // Prevents the main item click from firing
+    event.stopPropagation();
     dismissSecurityAlert(alertId);
   };
 
@@ -121,17 +142,14 @@ function DashboardNavbar({ absolute, light, isMini }) {
     >
       {securityAlerts.length > 0 ? (
         securityAlerts.map((alert) => (
-          // We wrap the item in a container to add the dismiss button
           <MenuItem key={alert.id} onClick={() => handleNotificationClick(alert)}>
             <MDBox display="flex" justifyContent="space-between" alignItems="center" width="100%">
-              {/* Main notification content */}
               <MDBox display="flex" alignItems="center">
                 <Icon sx={{ color: ({ palette: { error } }) => error.main, mr: 2 }}>warning</Icon>
                 <MDTypography variant="button" fontWeight="regular">
                   Failed Login: {alert.details?.attemptedUsername || "Unknown"}
                 </MDTypography>
               </MDBox>
-              {/* Dismiss button */}
               <IconButton
                 size="small"
                 onClick={(e) => handleDismissClick(e, alert.id)}
@@ -188,7 +206,7 @@ function DashboardNavbar({ absolute, light, isMini }) {
               <MDBox pr={1}>
                 <MDInput label="Search here" />
               </MDBox>
-              <MDBox color={light ? "white" : "inherit"}>
+              <MDBox color={light ? "white" : "inherit"} display="flex" alignItems="center">
                 <IconButton
                   sx={navbarIconButton}
                   size="small"
@@ -229,6 +247,20 @@ function DashboardNavbar({ absolute, light, isMini }) {
                 >
                   <Icon sx={iconsStyle}>{darkMode ? "light_mode" : "dark_mode"}</Icon>
                 </IconButton>
+
+                {/* ========= THEMED TRANSLATE BUTTON START ========= */}
+                <MDButton
+                  className="notranslate"
+                  variant="outlined"
+                  size="small"
+                  color={darkMode ? "white" : "dark"}
+                  onClick={handleToggleTranslate}
+                  sx={{ textTransform: "none", mr: 1 }}
+                >
+                  {isTranslated ? "English" : "हिन्दी"}
+                </MDButton>
+                {/* ========= THEMED TRANSLATE BUTTON END ========= */}
+
                 <IconButton
                   size="small"
                   disableRipple

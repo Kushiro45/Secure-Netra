@@ -761,10 +761,10 @@ pathDefaults:
 # for example "~^prefix" will match all paths that start with "prefix".
 paths:
   cam1:
-    runOnDemand: ffmpeg -re -stream_loop -1 -i "C:\Users\User\Downloads\IP-Emulator_camera\IP-Camera-Emulator-Standard-master\IP-Camera-Emulator-Standard-master\vid1.mp4" -c:v libx264 -b:v 1000k -f rtsp rtsp://localhost:8554/cam1
+    runOnDemand: ffmpeg -re -stream_loop -1 -i "C:\Projects\CCTV-CyberSecurity\mediamtx_v1.14.0_windows_amd64\cctv.mp4" -c:v libx264 -b:v 1000k -f rtsp rtsp://localhost:8554/cam1
     runOnDemandRestart: yes
   cam2:
-    runOnDemand: ffmpeg -re -stream_loop -1 -i "C:\Users\User\Downloads\IP-Emulator_camera\IP-Camera-Emulator-Standard-master\IP-Camera-Emulator-Standard-master\vid1.mp4" -c:v libx264 -b:v 1000k -f rtsp rtsps://localhost:8322/cam2
+    runOnDemand: ffmpeg -re -stream_loop -1 -i "C:\Projects\CCTV-CyberSecurity\mediamtx_v1.14.0_windows_amd64\test.mp4" -c:v libx264 -b:v 1000k -f rtsp rtsps://localhost:8322/cam2
     runOnDemandRestart: yes
   # example:
   # my_camera:

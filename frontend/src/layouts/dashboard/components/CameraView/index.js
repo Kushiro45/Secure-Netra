@@ -41,7 +41,7 @@ function CameraView({ camera, onRemove }) {
     } catch (err) {
       console.error("Error fetching stream details:", err);
       // Set a default error state so the UI can show something is wrong
-      setStreamDetails({ connectedClients: '?', encryptionType: 'Unknown', isSecure: false });
+      setStreamDetails({ connectedClients: "?", encryptionType: "Unknown", isSecure: false });
     }
   };
 
@@ -191,9 +191,10 @@ function CameraView({ camera, onRemove }) {
         </MDTypography>
       </MDBox>
 
-      {streamDetails && streamDetails.status === "active" && (
+      {streamDetails &&
+        streamDetails.status === "active" &&
         // --- This is a ternary operator. It checks if the stream is secure. ---
-        streamDetails.isSecure ? (
+        (streamDetails.isSecure ? (
           // If TRUE (stream is secure), display the full information box.
           <MDBox
             sx={{
@@ -229,7 +230,7 @@ function CameraView({ camera, onRemove }) {
             sx={{
               position: "absolute",
               bottom: "8px", // Positioned in the corner
-              right: "8px",  // Positioned in the corner
+              right: "8px", // Positioned in the corner
               zIndex: 2,
             }}
           >
@@ -237,12 +238,11 @@ function CameraView({ camera, onRemove }) {
               badgeContent="Unsecure"
               color="error"
               variant="gradient"
-              size="xs" // Using the smallest size
+              size="xs"
               container
             />
           </MDBox>
-        )
-      )}
+        ))}
 
       <canvas
         ref={videoCanvasRef}
