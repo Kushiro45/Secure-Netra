@@ -1,6 +1,7 @@
 // frontend/src/layouts/blocklist/index.js
 
 import React, { useState, useEffect, useMemo } from "react";
+import apiClient from "apiClient"; // IMPORTED
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -47,7 +48,6 @@ function Blocklist() {
   const [geofenceSettings, setGeofenceSettings] = useState({
     enabled: false,
     countries: [],
-    // --- FIX: Use 'deny' as the default to match the backend ---
     mode: "deny",
   });
   const [isLoading, setIsLoading] = useState(true);
@@ -86,7 +86,6 @@ function Blocklist() {
 
   const handleCountryChange = (event, value) => {
     const newCountries =
-      // --- FIX: Check for 'allow' instead of 'whitelist' ---
       geofenceSettings.mode === "allow"
         ? Array.from(new Set(["Private Network", ...value]))
         : value;
@@ -97,7 +96,6 @@ function Blocklist() {
     const newMode = event.target.value;
     const currentCountries = geofenceSettings.countries;
     const newCountries =
-      // --- FIX: Check for 'allow' instead of 'whitelist' ---
       newMode === "allow"
         ? Array.from(new Set(["Private Network", ...currentCountries]))
         : currentCountries.filter((c) => c !== "Private Network");
@@ -108,18 +106,11 @@ function Blocklist() {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const token = localStorage.getItem("authToken");
-        const [blocklistRes, geofenceRes] = await Promise.all([
-          fetch("http://localhost:5000/api/blocklist", {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-          fetch("http://localhost:5000/api/geofence", {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
+        // REPLACED FETCH
+        const [blocklistData, geofenceData] = await Promise.all([
+          apiClient("/api/blocklist"),
+          apiClient("/api/geofence"),
         ]);
-        if (!blocklistRes.ok || !geofenceRes.ok) throw new Error("Failed to fetch initial data.");
-        const blocklistData = await blocklistRes.json();
-        const geofenceData = await geofenceRes.json();
         setBlockedIPs(blocklistData);
         setGeofenceSettings(geofenceData);
       } catch (error) {
@@ -133,17 +124,11 @@ function Blocklist() {
 
   const handleBlockIP = async () => {
     try {
-      const token = localStorage.getItem("authToken");
-      const response = await fetch("http://localhost:5000/api/blocklist", {
+      // REPLACED FETCH
+      const newBlockedIp = await apiClient("/api/blocklist", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(newBlock),
       });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to block IP.");
-      }
-      const newBlockedIp = await response.json();
       setBlockedIPs((prev) => [newBlockedIp, ...prev]);
       showSnackbar(`IP ${newBlock.ip} blocked.`, "success");
       handleCloseBlockModal();
@@ -156,13 +141,11 @@ function Blocklist() {
   const handleUnblockIP = async (ipToUnblock) => {
     if (!window.confirm(`Are you sure you want to unblock the IP "${ipToUnblock}"?`)) return;
     try {
-      const token = localStorage.getItem("authToken");
       const encodedIp = encodeURIComponent(ipToUnblock);
-      const response = await fetch(`http://localhost:5000/api/blocklist/${encodedIp}`, {
+      // REPLACED FETCH
+      await apiClient(`/api/blocklist/${encodedIp}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
-      if (!response.ok) throw new Error("Failed to unblock IP.");
       setBlockedIPs((prev) => prev.filter((entry) => entry.ip !== ipToUnblock));
       showSnackbar(`IP ${ipToUnblock} unblocked.`, "success");
     } catch (error) {
@@ -174,13 +157,11 @@ function Blocklist() {
   const handleSaveChanges = async () => {
     setIsSaving(true);
     try {
-      const token = localStorage.getItem("authToken");
-      const response = await fetch("http://localhost:5000/api/geofence", {
+      // REPLACED FETCH
+      await apiClient("/api/geofence", {
         method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(geofenceSettings),
       });
-      if (!response.ok) throw new Error("Failed to save settings.");
       showSnackbar("Geofence settings updated.", "success");
     } catch (error) {
       console.error("Error saving geofence settings:", error);
@@ -194,19 +175,14 @@ function Blocklist() {
     closeSimulationMenu();
     showSnackbar(`Running ${type.replace("-", " ")} simulation...`, "info");
     try {
-      const token = localStorage.getItem("authToken");
-      const response = await fetch("http://localhost:5000/api/simulate/attack", {
+      // REPLACED FETCH
+      const data = await apiClient("/api/simulate/attack", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ type }),
       });
-      if (!response.ok) throw new Error("Simulation failed on the server.");
-      const data = await response.json();
       showSnackbar(data.message, "success");
-      const blocklistRes = await fetch("http://localhost:5000/api/blocklist", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const blocklistData = await blocklistRes.json();
+      // REPLACED FETCH
+      const blocklistData = await apiClient("/api/blocklist");
       setBlockedIPs(blocklistData);
     } catch (error) {
       console.error("Error running simulation:", error);
@@ -218,13 +194,9 @@ function Blocklist() {
     setInfoModalOpen(true);
     setIsLoadingIpInfo(true);
     try {
-      const token = localStorage.getItem("authToken");
       const encodedIp = encodeURIComponent(ip);
-      const response = await fetch(`http://localhost:5000/api/ip-info/${encodedIp}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) throw new Error("Failed to fetch IP info.");
-      const data = await response.json();
+      // REPLACED FETCH
+      const data = await apiClient(`/api/ip-info/${encodedIp}`);
       setSelectedIpInfo(data);
     } catch (error) {
       console.error("Error fetching IP info:", error);
@@ -334,13 +306,11 @@ function Blocklist() {
                       <FormControl component="fieldset">
                         <FormLabel component="legend">Policy Mode</FormLabel>
                         <RadioGroup row value={geofenceSettings.mode} onChange={handleModeChange}>
-                          {/* --- FIX: Use 'deny' value --- */}
                           <FormControlLabel
                             value="deny"
                             control={<Radio />}
                             label="Blacklist (Block selected countries)"
                           />
-                          {/* --- FIX: Use 'allow' value --- */}
                           <FormControlLabel
                             value="allow"
                             control={<Radio />}
@@ -351,7 +321,6 @@ function Blocklist() {
                     </MDBox>
                     <MDBox mt={2}>
                       <MDTypography variant="h6">
-                        {/* --- FIX: Check for 'deny' --- */}
                         {geofenceSettings.mode === "deny"
                           ? "Blocked Countries"
                           : "Allowed Countries"}

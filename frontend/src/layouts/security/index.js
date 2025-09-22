@@ -6,6 +6,7 @@
 
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
+import apiClient from "apiClient"; // IMPORTED
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -63,7 +64,7 @@ function SecurityAlertsPanel({ alerts }) {
                 <TableCell>{alert.type}</TableCell>
                 <TableCell>
                   {/* Check for the specific 'Honeypot' type first */}
-                  {alert.type === "Honeypot Triggered" && typeof alert.details === 'object' ? (
+                  {alert.type === "Honeypot Triggered" && typeof alert.details === "object" ? (
                     <MDBox sx={{ fontSize: "0.875rem" }}>
                       <MDTypography variant="inherit" color="error" fontWeight="bold">
                         {alert.details.message}
@@ -76,7 +77,7 @@ function SecurityAlertsPanel({ alerts }) {
                   alert.details?.attemptedUsername ? (
                     `Attempted Login for User: ${alert.details.attemptedUsername}`
                   ) : // Finally, fall back to rendering simple string details
-                  typeof alert.details === 'string' ? (
+                  typeof alert.details === "string" ? (
                     alert.details
                   ) : (
                     // As a safe default, if details is some other object, stringify it to prevent crashing
@@ -119,15 +120,10 @@ function SecurityLog() {
 
   useEffect(() => {
     const fetchInitialAlerts = async () => {
-      const token = localStorage.getItem("authToken");
       try {
-        const response = await fetch("http://localhost:5000/api/alerts", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setAlerts(data);
-        }
+        // REPLACED FETCH
+        const data = await apiClient("/api/alerts");
+        setAlerts(data);
       } catch (error) {
         console.error("Failed to fetch initial alerts:", error);
       }
@@ -140,9 +136,6 @@ function SecurityLog() {
     ws.onmessage = (event) => {
       const newAlert = JSON.parse(event.data);
       console.log("New alert received:", newAlert);
-      // --- THIS IS THE NON-ABSTRACTED FIX ---
-      // We use the concat method to explicitly create a new array
-      // with the new alert at the beginning.
       setAlerts((prevAlerts) => [newAlert].concat(prevAlerts));
     };
 

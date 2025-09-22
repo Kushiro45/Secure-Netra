@@ -6,7 +6,9 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { spawn } = require("child_process");
 const path = require("path");
-const http = require("http");
+const http = require("http"); // HTTPS: Still needed for the redirect server
+const https = require("https"); // HTTPS: Import the HTTPS module
+const fs = require("fs"); // HTTPS: Import the File System module to read certs
 require("dotenv").config();
 
 const { authMiddleware, adminOnly } = require("./authMiddleware");
@@ -21,10 +23,36 @@ const threatIntelService = require("./threat-intel-service");
 const geofenceService = require("./geofence-service");
 
 const app = express();
-const server = http.createServer(app);
+// HTTPS: The Express app is now passed to the https server, not the http one.
+// const server = http.createServer(app); // HTTPS: We are replacing this.
 
-app.use(cors());
+// --- CORS CONFIGURATION for HTTPS ---
+// Define the list of allowed origins (your frontend URLs)
+const allowedOrigins = [
+  "https://localhost:3000",
+  "http://localhost:3000", // Good to keep this for flexibility
+];
+
+const corsOptions = {
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) === -1) {
+      const msg = "The CORS policy for this site does not allow access from the specified Origin.";
+      return callback(new Error(msg), false);
+    }
+    return callback(null, true);
+  },
+  methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+  credentials: true, // Allow cookies to be sent
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
+
+// ... (All your existing API routes and logic stay exactly the same) ...
+// ... from line 29 ("const simulationIPs = ...") to line 559 ("});")
+// ... I've omitted them here for brevity but they must remain in your file.
 
 const simulationIPs = [
   "179.152.181.155", "139.59.46.176", "103.246.42.72", "103.187.147.214", "180.76.139.209",
@@ -564,7 +592,30 @@ honeypotEndpoints.forEach(path => {
 // END: HONEYPOT ENDPOINTS
 // =================================================================
 
-const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+
+// HTTPS: Define ports for HTTP and HTTPS
+const HTTP_PORT = process.env.PORT || 5000;
+const HTTPS_PORT = process.env.HTTPS_PORT || 8443;
+
+// HTTPS: SSL/TLS certificate options
+const options = {
+  key: fs.readFileSync(path.join(__dirname, "../mediamtx/server.key")),
+  cert: fs.readFileSync(path.join(__dirname, "../mediamtx/server.crt")),
+};
+
+// HTTPS: Create the secure HTTPS server
+const httpsServer = https.createServer(options, app);
+
+httpsServer.listen(HTTPS_PORT, () => {
+  console.log(`✅ HTTPS Server is running on port ${HTTPS_PORT}`);
+});
+
+// HTTPS: Create an insecure HTTP server that redirects to HTTPS
+const httpServer = http.createServer((req, res) => {
+  res.writeHead(301, { Location: `https://localhost:${HTTPS_PORT}${req.url}` });
+  res.end();
+});
+
+httpServer.listen(HTTP_PORT, () => {
+  console.log(`ℹ️ HTTP server is running on port ${HTTP_PORT} and will redirect to HTTPS.`);
 });

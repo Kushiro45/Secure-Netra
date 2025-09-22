@@ -7,5 +7,186 @@
       "rtspUrl": "rtsp://localhost:8554/cam2"
     },
     "timestamp": "2025-09-21T08:50:54.673Z"
+  },
+  {
+    "id": 2,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T14:02:05.770Z"
+  },
+  {
+    "id": 3,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsps://localhost:8322/cam2"
+    },
+    "timestamp": "2025-09-22T14:02:05.966Z"
+  },
+  {
+    "id": 4,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T14:49:42.165Z"
+  },
+  {
+    "id": 5,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T15:39:14.749Z"
+  },
+  {
+    "id": 6,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T15:39:36.995Z"
+  },
+  {
+    "id": 7,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T15:58:03.078Z"
+  },
+  {
+    "id": 8,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T16:07:51.219Z"
+  },
+  {
+    "id": 9,
+    "userId": 1,
+    "action": "ADD_CAMERA",
+    "details": {
+      "cameraName": "rtsps"
+    },
+    "timestamp": "2025-09-22T16:36:51.034Z"
+  },
+  {
+    "id": 10,
+    "userId": 1,
+    "action": "ADD_CAMERA",
+    "details": {
+      "cameraName": "rtspss"
+    },
+    "timestamp": "2025-09-22T16:37:29.692Z"
+  },
+  {
+    "id": 11,
+    "userId": 1,
+    "action": "DELETE_CAMERA",
+    "details": {
+      "cameraName": "test"
+    },
+    "timestamp": "2025-09-22T16:37:47.212Z"
+  },
+  {
+    "id": 12,
+    "userId": 1,
+    "action": "DELETE_CAMERA",
+    "details": {
+      "cameraName": "cam2 rtsps"
+    },
+    "timestamp": "2025-09-22T16:37:59.000Z"
+  },
+  {
+    "id": 13,
+    "userId": 1,
+    "action": "ADD_CAMERA",
+    "details": {
+      "cameraName": "ff"
+    },
+    "timestamp": "2025-09-22T16:42:20.619Z"
+  },
+  {
+    "id": 14,
+    "userId": 1,
+    "action": "ADD_CAMERA",
+    "details": {
+      "cameraName": "ddd"
+    },
+    "timestamp": "2025-09-22T16:47:22.179Z"
+  },
+  {
+    "id": 15,
+    "userId": 1,
+    "action": "ADD_CAMERA",
+    "details": {
+      "cameraName": "ss"
+    },
+    "timestamp": "2025-09-22T16:57:38.741Z"
+  },
+  {
+    "id": 16,
+    "userId": 1,
+    "action": "DELETE_CAMERA",
+    "details": {
+      "cameraName": "ss"
+    },
+    "timestamp": "2025-09-22T16:57:47.409Z"
+  },
+  {
+    "id": 17,
+    "userId": 1,
+    "action": "ADD_CAMERA",
+    "details": {
+      "cameraName": "dd"
+    },
+    "timestamp": "2025-09-22T16:58:05.769Z"
+  },
+  {
+    "id": 18,
+    "userId": 1,
+    "action": "DELETE_CAMERA",
+    "details": {
+      "cameraName": "dd"
+    },
+    "timestamp": "2025-09-22T16:58:07.177Z"
+  },
+  {
+    "id": 19,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "103.246.42.72"
+    },
+    "timestamp": "2025-09-22T16:58:23.476Z"
+  },
+  {
+    "id": 20,
+    "userId": 1,
+    "action": "IP_BLOCKED",
+    "details": {
+      "blockedIp": "231.2.10.10",
+      "reason": "Manual block by admin."
+    },
+    "timestamp": "2025-09-22T16:58:51.572Z"
+  },
+  {
+    "id": 21,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "231.2.10.10"
+    },
+    "timestamp": "2025-09-22T16:58:55.882Z"
   }
 ]

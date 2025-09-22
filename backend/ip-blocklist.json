@@ -18,10 +18,5 @@
     "ip": "158.51.124.56",
     "reason": "Automatic block: Brute-force attempt detected.",
     "timestamp": "2025-09-19T16:20:59.891Z"
-  },
-  {
-    "ip": "103.246.42.72",
-    "reason": "Auto-block: Geofence Violation (India)",
-    "timestamp": "2025-09-19T16:57:59.304Z"
   }
 ]

@@ -1,6 +1,7 @@
 // frontend/src/layouts/dashboard/components/CameraHealth/index.js
 
 import { useState, useEffect } from "react";
+import apiClient from "apiClient"; // IMPORTED
 
 // @mui material components
 import Card from "@mui/material/Card";
@@ -19,18 +20,8 @@ function CameraHealth() {
 
   const fetchCameraStatus = async () => {
     try {
-      const token = localStorage.getItem("authToken");
-      const response = await fetch("http://localhost:5000/api/cameras/status", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch camera status");
-      }
-
-      const data = await response.json();
+      // REPLACED FETCH
+      const data = await apiClient("/api/cameras/status");
       setCameras(data);
     } catch (error) {
       console.error("Error fetching camera status:", error);
