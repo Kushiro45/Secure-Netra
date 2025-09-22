@@ -6,7 +6,7 @@
     "details": {
       "ip": "::1"
     },
-    "timestamp": "2025-09-21T17:00:34.006Z"
+    "timestamp": "2025-09-22T18:01:17.099Z"
   },
   {
     "id": 2,
@@ -15,6 +15,118 @@
     "details": {
       "rtspUrl": "rtsps://localhost:8322/cam2"
     },
-    "timestamp": "2025-09-21T17:00:34.372Z"
+    "timestamp": "2025-09-22T18:01:17.940Z"
+  },
+  {
+    "id": 3,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_REQUIRED",
+    "details": {
+      "ip": "::1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    },
+    "timestamp": "2025-09-22T18:01:32.533Z"
+  },
+  {
+    "id": 4,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_REQUIRED",
+    "details": {
+      "ip": "::1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    },
+    "timestamp": "2025-09-22T18:02:42.391Z"
+  },
+  {
+    "id": 5,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T18:03:17.403Z"
+  },
+  {
+    "id": 6,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsps://localhost:8322/cam2"
+    },
+    "timestamp": "2025-09-22T18:03:18.131Z"
+  },
+  {
+    "id": 7,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_REQUIRED",
+    "details": {
+      "ip": "::1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0"
+    },
+    "timestamp": "2025-09-22T18:03:29.097Z"
+  },
+  {
+    "id": 8,
+    "userId": 1,
+    "action": "OTP_RESENT",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T18:03:41.738Z"
+  },
+  {
+    "id": 9,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T18:04:17.870Z"
+  },
+  {
+    "id": 10,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam1"
+    },
+    "timestamp": "2025-09-22T18:04:18.265Z"
+  },
+  {
+    "id": 11,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_REQUIRED",
+    "details": {
+      "ip": "::1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    },
+    "timestamp": "2025-09-22T18:04:31.332Z"
+  },
+  {
+    "id": 12,
+    "userId": 1,
+    "action": "OTP_RESENT",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T18:04:35.811Z"
+  },
+  {
+    "id": 13,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T18:04:52.971Z"
+  },
+  {
+    "id": 14,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/cam2"
+    },
+    "timestamp": "2025-09-22T18:04:53.410Z"
   }
 ]

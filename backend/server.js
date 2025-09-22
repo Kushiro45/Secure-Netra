@@ -23,6 +23,22 @@ const geofenceService = require("./geofence-service");
 const app = express();
 const server = http.createServer(app);
 
+// --- START: ADD OTP IN-MEMORY STORE AND HELPER ---
+const otpStore = new Map();
+
+function generateOTP(userId) {
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const expiresAt = Date.now() + 5 * 60 * 1000; // OTP is valid for 5 minutes
+  otpStore.set(userId, { otp, expiresAt });
+  setTimeout(() => {
+    if (otpStore.has(userId) && otpStore.get(userId).otp === otp) {
+      otpStore.delete(userId);
+    }
+  }, 5 * 60 * 1000);
+  return otp;
+}
+// --- END: ADD OTP IN-MEMORY STORE AND HELPER ---
+
 app.use(cors());
 app.use(express.json());
 
@@ -72,32 +88,132 @@ app.post("/api/login", async (req, res) => {
   try {
     const { username, password } = req.body;
     const sourceIp = req.ip;
+    const userAgent = req.headers["user-agent"]; // Get the User-Agent
     const country = await ipInfoService.getCountryForIp(sourceIp);
+
+    // --- PRESERVED FEATURE: Geofencing ---
     if (!geofenceService.isCountryAllowed(country)) {
       await alertsService.generateGeofenceAlert(sourceIp, username, country);
       await logService.addLog(null, "LOGIN_FAIL_GEOFENCE", { ip: sourceIp, country, attemptedUser: username });
       return res.status(403).json({ message: `Access denied. Logins from ${country} are not permitted.` });
     }
+
     const user = await userService.findUserByUsername(username);
+
+    // --- PRESERVED FEATURE: Failed Login & Brute-Force Trigger ---
     if (!user || !(await bcrypt.compare(password, user.password))) {
       await alertsService.generateFailedLoginAlert(sourceIp, username);
       await logService.addLog(null, "LOGIN_FAIL", { ip: sourceIp, attemptedUser: username });
       return res.status(400).json({ message: "Invalid credentials" });
     }
-    await alertsService.generateSuccessfulLoginAlert(req, user.username);
-    await logService.addLog(user.id, "LOGIN_SUCCESS", { ip: sourceIp });
-    const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, {
-      expiresIn: "8h",
-    });
-    res.json({
-      message: "Login successful",
-      token,
-      user: { id: user.id, username: user.username, role: user.role },
-    });
+
+    // --- NEW FEATURE: Context-Aware Logic ---
+    const isFirstLogin = !user.lastLoginIp || !user.lastLoginUserAgent;
+    const contextMatch = user.lastLoginIp === sourceIp && user.lastLoginUserAgent === userAgent;
+
+    if (isFirstLogin || contextMatch) {
+      // If context is fine, proceed with normal login
+      await userService.updateUserLoginContext(user.id, sourceIp, userAgent);
+      await alertsService.generateSuccessfulLoginAlert(req, user.username);
+      await logService.addLog(user.id, "LOGIN_SUCCESS", { ip: sourceIp });
+      const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, { expiresIn: "8h" });
+      res.json({ message: "Login successful", token, user: { id: user.id, username: user.username, role: user.role } });
+    } else {
+      // If context mismatch, trigger OTP step-up
+      const otp = generateOTP(user.id);
+      console.log(`\n\n--- OTP FOR ${user.username}: ${otp} ---\n\n`); // For demo
+      await logService.addLog(user.id, "LOGIN_STEP_UP_REQUIRED", { ip: sourceIp, userAgent });
+      const stepUpToken = jwt.sign({ id: user.id, type: 'step-up' }, JWT_SECRET, { expiresIn: "5m" });
+      res.status(200).json({
+        stepUpRequired: true,
+        message: "Verification required. An OTP has been sent.",
+        stepUpToken: stepUpToken,
+      });
+    }
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 });
+// --- END: REPLACEMENT FOR /api/login ---```
+
+// --- START: ADD THIS NEW ENDPOINT ---
+app.post("/api/login/step-up", async (req, res) => {
+  try {
+    const { stepUpToken, otp } = req.body;
+    const sourceIp = req.ip;
+    const userAgent = req.headers["user-agent"];
+
+    if (!stepUpToken || !otp) {
+      return res.status(400).json({ message: "Token and OTP are required." });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(stepUpToken, JWT_SECRET);
+      if (decoded.type !== 'step-up') throw new Error("Invalid token type");
+    } catch (err) {
+      return res.status(401).json({ message: "Invalid or expired verification session." });
+    }
+
+    const storedOtpData = otpStore.get(decoded.id);
+
+    if (!storedOtpData || storedOtpData.expiresAt < Date.now() || storedOtpData.otp !== otp) {
+      await logService.addLog(decoded.id, "LOGIN_STEP_UP_FAIL", { ip: sourceIp });
+      return res.status(401).json({ message: "OTP is incorrect or has expired." });
+    }
+
+    // If OTP is correct:
+    otpStore.delete(decoded.id); // Clean up used OTP
+    await userService.updateUserLoginContext(decoded.id, sourceIp, userAgent);
+    const user = await userService.findUserById(decoded.id);
+    await alertsService.generateSuccessfulLoginAlert(req, user.username);
+    await logService.addLog(user.id, "LOGIN_STEP_UP_SUCCESS", { ip: sourceIp });
+    const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, { expiresIn: "8h" });
+    res.json({ message: "Verification successful", token, user: { id: user.id, username: user.username, role: user.role } });
+
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+// --- END: ADD THIS NEW ENDPOINT ---
+
+// --- START: ADD THIS NEW ENDPOINT FOR RESENDING OTP ---
+app.post("/api/login/resend-otp", async (req, res) => {
+  try {
+    const { stepUpToken } = req.body;
+
+    if (!stepUpToken) {
+      return res.status(400).json({ message: "Verification token is required." });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(stepUpToken, JWT_SECRET);
+      if (decoded.type !== 'step-up') throw new Error("Invalid token type");
+    } catch (err) {
+      return res.status(401).json({ message: "Invalid or expired verification session." });
+    }
+
+    // Find the user to associate the OTP with
+    const user = await userService.findUserById(decoded.id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // Generate a new OTP and log it to the console for the demo
+    const newOtp = generateOTP(user.id);
+    console.log(`\n\n--- (RESEND) NEW OTP FOR ${user.username}: ${newOtp} ---\n\n`);
+
+    // Log the event
+    await logService.addLog(user.id, "OTP_RESENT", { ip: req.ip });
+
+    res.status(200).json({ message: "A new OTP has been sent." });
+
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+// --- END: ADD THIS NEW ENDPOINT ---
 
 app.get("/api/geofence", authMiddleware, adminOnly, async (req, res) => {
   try {
