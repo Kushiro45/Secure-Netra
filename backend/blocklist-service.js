@@ -5,7 +5,11 @@ const path = require("path");
 
 const blocklistFilePath = path.join(__dirname, "ip-blocklist.json");
 
-// --- Helper Functions ---
+// =================================================================
+// START: OPTIMIZATION FOR PEP
+// For fast lookups, we'll maintain an in-memory Set of blocked IPs.
+// =================================================================
+let blockedIpSet = new Set();
 
 // Reads the blocklist from the JSON file.
 const readBlocklist = async () => {
@@ -22,14 +26,36 @@ const readBlocklist = async () => {
   }
 };
 
-// Writes the entire blocklist to the JSON file.
+// Writes the entire blocklist to the JSON file AND updates the in-memory Set.
 const writeBlocklist = async (blocklist) => {
   await fs.writeFile(blocklistFilePath, JSON.stringify(blocklist, null, 2), "utf8");
+  // Update the in-memory Set for fast lookups.
+  blockedIpSet = new Set(blocklist.map(entry => entry.ip));
+  console.log(`In-memory blocklist updated. Contains ${blockedIpSet.size} IPs.`);
 };
 
-// --- Service Functions (Exported) ---
+// --- Initial Load ---
+// Load the blocklist into memory when the application starts.
+(async () => {
+    const blocklist = await readBlocklist();
+    blockedIpSet = new Set(blocklist.map(entry => entry.ip));
+    console.log(`Initial blocklist loaded into memory. Contains ${blockedIpSet.size} IPs.`);
+})();
+// =================================================================
+// END: OPTIMIZATION FOR PEP
+// =================================================================
 
 const blocklistService = {
+  /**
+   * (NEW & OPTIMIZED) Checks if a given IP address is on the blocklist.
+   * This function is designed to be extremely fast by using the in-memory Set.
+   * @param {string} ip - The IP address to check.
+   * @returns {boolean} True if the IP is blocked, false otherwise.
+   */
+  isIpBlocked(ip) {
+    return blockedIpSet.has(ip);
+  },
+
   /**
    * Retrieves all blocked IPs, sorted with the most recent first.
    */
@@ -47,10 +73,8 @@ const blocklistService = {
    */
   async blockIP({ ip, reason }) {
     const blocklist = await readBlocklist();
-    const existingEntry = blocklist.find((entry) => entry.ip === ip);
-
-    // Prevent duplicate entries
-    if (existingEntry) {
+    // Use the Set for a faster check of existing entries
+    if (this.isIpBlocked(ip)) {
       console.log(`IP ${ip} is already on the blocklist.`);
       return null;
     }
@@ -62,7 +86,7 @@ const blocklistService = {
     };
 
     blocklist.push(newEntry);
-    await writeBlocklist(blocklist);
+    await writeBlocklist(blocklist); // This will also update our Set
     console.log(`IP ${ip} has been added to the blocklist. Reason: ${reason}`);
     return newEntry;
   },
@@ -78,7 +102,7 @@ const blocklistService = {
     const updatedBlocklist = blocklist.filter((entry) => entry.ip !== ip);
 
     if (updatedBlocklist.length < initialLength) {
-      await writeBlocklist(updatedBlocklist);
+      await writeBlocklist(updatedBlocklist); // This will also update our Set
       console.log(`IP ${ip} has been removed from the blocklist.`);
       return true;
     }

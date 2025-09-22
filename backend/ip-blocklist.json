@@ -1,27 +1,122 @@
 [
   {
-    "ip": "139.59.46.176",
-    "reason": "Automatic block: Brute-force attempt detected.",
-    "timestamp": "2025-09-19T16:20:49.435Z"
+    "ip": "103.176.79.139",
+    "reason": "Automatic block: Port scan detected.",
+    "timestamp": "2025-09-22T17:42:36.720Z"
   },
   {
-    "ip": "103.187.147.214",
-    "reason": "Automatic block: Brute-force attempt detected.",
-    "timestamp": "2025-09-19T16:20:59.732Z"
+    "ip": "193.46.255.20",
+    "reason": "Threat Intelligence Feed: C2 Server",
+    "timestamp": "2025-09-22T17:42:39.252Z"
+  },
+  {
+    "ip": "179.152.181.155",
+    "reason": "Auto-block: Log tampering attempt.",
+    "timestamp": "2025-09-22T17:43:31.670Z"
+  },
+  {
+    "ip": "81.24.0.1",
+    "reason": "Auto-block: Geofence Violation.",
+    "timestamp": "2025-09-22T17:44:37.659Z"
+  },
+  {
+    "ip": "198.55.98.125",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-22T17:44:42.892Z"
+  },
+  {
+    "ip": "193.70.87.152",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-22T17:44:44.619Z"
   },
   {
     "ip": "152.32.247.71",
     "reason": "Automatic block: Brute-force attempt detected.",
-    "timestamp": "2025-09-19T16:20:59.814Z"
+    "timestamp": "2025-09-22T17:47:53.164Z"
   },
   {
-    "ip": "158.51.124.56",
+    "ip": "137.184.9.29",
+    "reason": "Threat Intelligence Feed: Feodo Tracker Botnet C2",
+    "timestamp": "2025-09-22T18:00:41.117Z"
+  },
+  {
+    "ip": "79.194.143.100",
+    "reason": "Threat Intelligence Feed: Feodo Tracker Botnet C2",
+    "timestamp": "2025-09-22T18:00:41.121Z"
+  },
+  {
+    "ip": "45.135.232.177",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-22T18:00:49.992Z"
+  },
+  {
+    "ip": "186.0.207.53",
+    "reason": "Automatic block: Port scan detected.",
+    "timestamp": "2025-09-22T18:09:10.399Z"
+  },
+  {
+    "ip": "103.154.192.5",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-22T18:09:43.709Z"
+  },
+  {
+    "ip": "41.74.49.110",
     "reason": "Automatic block: Brute-force attempt detected.",
-    "timestamp": "2025-09-19T16:20:59.891Z"
+    "timestamp": "2025-09-22T18:10:22.958Z"
   },
   {
-    "ip": "103.246.42.72",
-    "reason": "Auto-block: Geofence Violation (India)",
-    "timestamp": "2025-09-19T16:57:59.304Z"
+    "ip": "213.230.93.43",
+    "reason": "Auto-block: Log tampering attempt.",
+    "timestamp": "2025-09-22T18:12:26.152Z"
+  },
+  {
+    "ip": "27.71.84.73",
+    "reason": "Auto-block: Data Exfiltration Anomaly.",
+    "timestamp": "2025-09-22T18:12:29.013Z"
+  },
+  {
+    "ip": "196.251.66.105",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-22T18:31:07.183Z"
+  },
+  {
+    "ip": "180.93.172.213",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-22T18:31:11.358Z"
+  },
+  {
+    "ip": "196.251.86.69",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-22T18:31:11.373Z"
+  },
+  {
+    "ip": "40.85.184.195",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-22T18:31:11.388Z"
+  },
+  {
+    "ip": "181.78.50.119",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-22T18:31:14.156Z"
+  },
+  {
+    "ip": "172.245.177.148",
+    "reason": "Automatic block: Port scan detected.",
+    "timestamp": "2025-09-22T18:31:28.260Z"
+  },
+  {
+    "ip": "159.138.247.56",
+    "reason": "Threat Intel: Known C2 Server",
+    "timestamp": "2025-09-22T18:31:35.257Z"
+  },
+  {
+    "ip": "103.181.143.85",
+    "reason": "Auto-block: Log tampering attempt.",
+    "timestamp": "2025-09-22T18:31:40.437Z"
+  },
+  {
+    "ip": "190.113.47.52",
+    "reason": "Auto-block: Data Exfiltration Anomaly.",
+    "timestamp": "2025-09-22T18:31:58.002Z"
   }
 ]

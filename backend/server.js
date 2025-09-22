@@ -19,6 +19,8 @@ const blocklistService = require("./blocklist-service");
 const ipInfoService = require("./ip-info-service");
 const threatIntelService = require("./threat-intel-service");
 const geofenceService = require("./geofence-service");
+const threatIntelSettingsService = require("./threat-intel-settings-service");
+const abuseIpDbService = require("./abuseipdb-service"); // NEW: Import the service
 
 const app = express();
 const server = http.createServer(app);
@@ -26,18 +28,105 @@ const server = http.createServer(app);
 app.use(cors());
 app.use(express.json());
 
-const simulationIPs = [
-  "179.152.181.155", "139.59.46.176", "103.246.42.72", "103.187.147.214", "180.76.139.209",
-  "45.135.232.177", "193.70.87.152", "162.216.150.76", "152.32.247.71", "35.203.211.134",
-  "193.46.255.99", "125.21.59.218", "13.76.139.207", "198.55.98.125", "193.46.255.20",
-  "192.3.98.122", "45.140.17.124", "147.185.132.192", "158.51.124.56", "103.176.79.139",
-];
-const getRandomIp = () => simulationIPs[Math.floor(Math.random() * simulationIPs.length)];
+const gatekeeper = (req, res, next) => {
+  // Get the source IP address of the incoming request.
+  // We use req.ip, which Express provides. It's smart enough to handle
+  // proxies (like Nginx or a load balancer) if configured.
+  const sourceIp = req.ip;
+
+  // Use our new, highly-optimized function to check if the IP is on the blocklist.
+  if (blocklistService.isIpBlocked(sourceIp)) {
+    // If the IP is blocked:
+    // 1. Log the attempt for forensic analysis. This is crucial.
+    console.warn(`[GATEKEEPER] Denied blocked IP: ${sourceIp} for resource: ${req.method} ${req.originalUrl}`);
+    logService.addLog(null, "BLOCKED_IP_DENIED", { ip: sourceIp, resource: `${req.method} ${req.originalUrl}` });
+
+    // 2. Immediately terminate the request. We send a generic 403 Forbidden
+    //    status. We don't want to give the attacker any extra information.
+    return res.status(403).json({ message: "Forbidden" });
+  }
+
+  // If the IP is not blocked, allow the request to proceed to the next
+  // middleware or route handler in the chain.
+  next();
+};
+
+// We register our gatekeeper globally. This is the most important step.
+// It will now be the very first piece of logic to run for every API call.
+app.use(gatekeeper);
+
+// =================================================================
+// END: "ZERO TRUST" POLICY ENFORCEMENT POINT (PEP)
+// =================================================================
+
+
+
+
+// =================================================================
+// START: UPGRADED ATTACKER IP GENERATION (USING ABUSEIPDB)
+// =================================================================
+function getNewAttackerIp() {
+  const maliciousIps = abuseIpDbService.getMaliciousIpCache();
+  if (maliciousIps.length === 0) {
+    return "1.2.3.4"; // Fallback
+  }
+
+  let attempts = 0;
+  while (attempts < 100) { // Safety break
+    const randomIndex = Math.floor(Math.random() * maliciousIps.length);
+    const ip = maliciousIps[randomIndex];
+    if (!blocklistService.isIpBlocked(ip)) {
+      return ip; // Found a fresh, malicious IP
+    }
+    attempts++;
+  }
+  // If all cached IPs are already blocked, generate a random one as a last resort.
+  return `${Math.floor(Math.random() * 255) + 1}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+}
+// =================================================================
+// END: UPGRADED ATTACKER IP GENERATION
+// =================================================================
+
 const JWT_SECRET = process.env.JWT_SECRET || "a_default_secret_for_dev";
 const activeStreams = {};
 let nextWsPort = 9999;
 const ffmpegExecutable = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
 const ffmpegPath = path.join(__dirname, ffmpegExecutable);
+
+// =================================================================
+// START: (REFACTORED) DYNAMIC SCHEDULING LOGIC
+// =================================================================
+let threatIntelIntervalId = null; // A handle to our timer
+
+/**
+ * Stops any existing timer and starts a new one with the provided interval.
+ * @param {number} hours - The interval in hours to check for new threat intel.
+ */
+function scheduleThreatIntelUpdates(hours) {
+  // Always clear the old timer before starting a new one.
+  if (threatIntelIntervalId) {
+    clearInterval(threatIntelIntervalId);
+  }
+
+  // Basic validation to prevent errors.
+  if (typeof hours !== 'number' || hours <= 0) {
+    console.error(`Invalid update interval: ${hours}. Threat intel updates are disabled.`);
+    return;
+  }
+
+  const intervalMs = hours * 60 * 60 * 1000;
+  console.log(`Scheduling threat intelligence updates to run every ${hours} hour(s).`);
+
+  // Run it once now.
+  threatIntelService.updateBlocklistFromFeeds();
+
+  // Then, set it to run on the new schedule.
+  threatIntelIntervalId = setInterval(threatIntelService.updateBlocklistFromFeeds, intervalMs);
+}
+// =================================================================
+// END: DYNAMIC SCHEDULING LOGIC
+// =================================================================
+
 
 function startStream(rtspUrl, wsPort, username) {
   const WebSocket = require("ws");
@@ -267,58 +356,100 @@ app.get("/api/ip-info/:ip", authMiddleware, adminOnly, async (req, res) => {
   }
 });
 
+// =================================================================
+// EXPANDED ATTACK SIMULATION ENDPOINT
+// =================================================================
+
+// =================================================================
+// FULLY CORRECTED ATTACK SIMULATION ENDPOINT
+// =================================================================
 app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => {
   const { type } = req.body;
-  const fakeUsername = "root";
-  try {
-    switch (type) {
-      case "brute-force": {
-        const ip = getRandomIp();
-        console.log(`--- SIMULATION: Starting brute-force attack from IP ${ip} ---`);
-        for (let i = 0; i < 5; i++) {
-          await alertsService.generateFailedLoginAlert(ip, fakeUsername);
-        }
-        console.log(`--- SIMULATION: Brute-force finished. IP ${ip} should now be blocked. ---`);
-        return res.json({ message: `Brute-force simulation from ${ip} completed.` });
-      }
-      case "credential-stuffing": {
-        const ips = new Set();
-        while (ips.size < 3) {
-          ips.add(getRandomIp());
-        }
-        const uniqueIps = [...ips];
+  if (!type) return res.status(400).json({ message: "Simulation type is required." });
 
-        console.log(`--- SIMULATION: Starting credential stuffing attack from IPs: ${uniqueIps.join(", ")} ---`);
-        for (const ip of uniqueIps) {
-          for (let i = 0; i < 5; i++) {
-            await alertsService.generateFailedLoginAlert(ip, `user${i}`);
-          }
+  try {
+    // Use our new function to get a fresh IP for every attack
+    const ip = getNewAttackerIp();
+
+    switch (type) {
+      case "brute-force":
+        for (let i = 0; i < 5; i++) {
+          await alertsService.generateFailedLoginAlert(ip, "admin");
+        }
+        break; // Break here, the functions inside handle the block
+
+      case "credential-stuffing":
+        const ips = [getNewAttackerIp(), getNewAttackerIp(), getNewAttackerIp()];
+        const users = ["root", "guest", "user1"];
+        for (const attackIp of ips) {
+          await alertsService.generateFailedLoginAlert(attackIp, users[Math.floor(Math.random() * users.length)]);
           await blocklistService.blockIP({
-            ip,
-            reason: "Automatic block: Credential stuffing detected.",
+              ip: attackIp,
+              reason: "Automatic block: Credential stuffing.",
           });
         }
-        console.log(`--- SIMULATION: Credential stuffing finished. IPs should be blocked. ---`);
-        return res.json({ message: "Credential stuffing simulation completed." });
-      }
-      case "geofence-violation": {
-        const ip = getRandomIp();
-        const country = await ipInfoService.getCountryForIp(ip);
-        console.log(`--- SIMULATION: Starting Geofence Violation from ${country} (IP: ${ip}) ---`);
-        await alertsService.generateGeofenceAlert(ip, "testuser", country);
-        await logService.addLog(null, "SIM_GEOFENCE_VIOLATION", { ip, country, attemptedUser: "testuser" });
-        await blocklistService.blockIP({
-          ip,
-          reason: `Auto-block: Geofence Violation (${country})`,
-        });
-        console.log(`--- SIMULATION: Geofence Violation finished. Alert generated and IP blocked. ---`);
-        return res.json({ message: `Geofence Violation simulation from ${country} completed.` });
-      }
+        break;
+
+      case "sql-injection":
+        const payload = "' OR '1'='1' --";
+        await alertsService.generateSqlInjectionAlert(ip, payload);
+        await blocklistService.blockIP({ ip, reason: "Automatic block: SQL Injection attempt." });
+        break;
+
+      case "insider-threat":
+        await alertsService.generatePrivilegeEscalationAlert("testuser", ip, "GET /api/users");
+        break; // No block needed, the alert is the goal
+
+      case "geofence-violation":
+        const geoIp = "81.24.0.1"; // Static IP from Romania
+        await alertsService.generateGeofenceAlert(geoIp, "testuser", "Romania");
+        await blocklistService.blockIP({ ip: geoIp, reason: "Auto-block: Geofence Violation." });
+        break;
+
+      case "port-scan":
+        const ports = [21, 22, 23, 80, 443, 3306, 3389, 8080];
+        await alertsService.generatePortScanAlert(ip, ports);
+        await blocklistService.blockIP({ ip, reason: "Automatic block: Port scan detected." });
+        break;
+
+      case "known-c2":
+        const knownBadIp = getNewAttackerIp();
+        await blocklistService.blockIP({ ip: knownBadIp, reason: "Threat Intel: Known C2 Server" });
+        await alertsService.generateKnownThreatAlert(knownBadIp, "GET /api/cameras");
+        await blocklistService.blockIP({ ip: knownBadIp, reason: "Threat Intel: Known C2 Server" });
+        break;
+
+      case "log-tampering":
+        const endpoint = "/api/logs/clear-all";
+        await alertsService.generateLogTamperAlert(ip, endpoint);
+        await blocklistService.blockIP({ ip, reason: "Auto-block: Log tampering attempt." });
+        break;
+
+      case "camera-tampering":
+        const cameras = await cameraService.getCameras();
+        if (cameras.length === 0) return res.status(404).json({ message: "No cameras available." });
+        const cameraToTamper = cameras[0];
+        await alertsService.generateCameraTamperAlert(cameraToTamper.name, ip);
+        await cameraHealthService.updateCameraStatus(cameraToTamper.id, "Anomalous");
+        break;
+
+      case "data-exfiltration":
+        await alertsService.generateDataExfiltrationAlert(ip, "5.2 GB");
+        // THIS IS THE FIX: We now block the IP.
+        await blocklistService.blockIP({ ip, reason: "Auto-block: Data Exfiltration Anomaly." });
+        break;
+
       default:
         return res.status(400).json({ message: "Invalid simulation type." });
     }
+
+    // THIS IS THE FIX: Wait a moment for file writes to complete
+    await new Promise(resolve => setTimeout(resolve, 100));
+
+    res.json({ message: `Simulation '${type}' completed successfully.` });
   } catch (error) {
-    res.status(500).json({ message: "Error running simulation", error: error.message });
+    console.error(`Error running simulation '${type}':`, error);
+    res.status(500).json({ message: "Server error during simulation.", error: error.message });
   }
 });
 
@@ -368,6 +499,59 @@ app.get("/api/threat-intel/techniques/:tactic", authMiddleware, adminOnly, (req,
     res.status(500).json({ message: "Error fetching techniques for tactic." });
   }
 });
+
+// =================================================================
+// NEW ENDPOINT FOR THREAT LIBRARY INTEGRATION
+// =================================================================
+app.get("/api/threat-intel/technique/:techniqueId", authMiddleware, (req, res) => {
+  try {
+    const { techniqueId } = req.params;
+    // The threatIntelService already has a function to get all techniques,
+    // we just need to find the specific one.
+    const technique = threatIntelService.getTechniqueById(techniqueId);
+    if (!technique) {
+      return res.status(404).json({ message: "Technique not found." });
+    }
+    res.json(technique);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching technique details." });
+  }
+});
+
+
+// =================================================================
+// START: (NEW) THREAT INTELLIGENCE SETTINGS API ENDPOINTS
+// =================================================================
+app.get("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res) => {
+    try {
+        const settings = await threatIntelSettingsService.getSettings();
+        res.json(settings);
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching threat intelligence settings." });
+    }
+});
+
+app.put("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res) => {
+    try {
+        const { updateIntervalHours } = req.body;
+        if (typeof updateIntervalHours !== 'number' || updateIntervalHours <= 0) {
+            return res.status(400).json({ message: "Invalid update interval provided." });
+        }
+        const updatedSettings = await threatIntelSettingsService.updateSettings({ updateIntervalHours });
+        
+        // Restart the scheduler with the new interval
+        scheduleThreatIntelUpdates(updatedSettings.updateIntervalHours);
+
+        await logService.addLog(req.user.id, "THREAT_INTEL_INTERVAL_UPDATED", { newIntervalHours: updatedSettings.updateIntervalHours });
+        res.json(updatedSettings);
+    } catch (error) {
+        res.status(500).json({ message: "Error updating threat intelligence settings." });
+    }
+});
+// =================================================================
+// END: THREAT INTELLIGENCE SETTINGS API ENDPOINTS
+// =================================================================
+
 
 app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
   // The frontend will provide the camera's unique path (like "cam1" or "cam2") in the URL.
@@ -565,6 +749,14 @@ honeypotEndpoints.forEach(path => {
 // =================================================================
 
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
+server.listen(PORT, async () => {
   console.log(`Server is running on port ${PORT}`);
+  
+  try {
+    const settings = await threatIntelSettingsService.getSettings();
+    scheduleThreatIntelUpdates(settings.updateIntervalHours);
+  } catch (error) {
+    console.error("Failed to initialize threat intelligence scheduler:", error);
+    scheduleThreatIntelUpdates(4);
+  }
 });

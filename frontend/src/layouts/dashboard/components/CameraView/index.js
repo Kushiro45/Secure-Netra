@@ -210,13 +210,7 @@ function CameraView({ camera, onRemove }) {
               borderRadius: "6px",
             }}
           >
-            <MDBadge
-              badgeContent="Secure"
-              color="success"
-              variant="gradient"
-              size="sm"
-              container
-            />
+            <MDBadge badgeContent="Secure" color="success" variant="gradient" size="sm" container />
             <MDTypography variant="caption" color="white" fontWeight="light">
               Encryption: {streamDetails.encryptionType}
             </MDTypography>
@@ -234,13 +228,7 @@ function CameraView({ camera, onRemove }) {
               zIndex: 2,
             }}
           >
-            <MDBadge
-              badgeContent="Unsecure"
-              color="error"
-              variant="gradient"
-              size="xs"
-              container
-            />
+            <MDBadge badgeContent="Unsecure" color="error" variant="gradient" size="xs" container />
           </MDBox>
         ))}
 
