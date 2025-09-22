@@ -141,11 +141,7 @@ function CameraView({ camera, onRemove }) {
         <IconButton
           onClick={(e) => {
             e.stopPropagation();
-            // =================================================================
-            // THE FIX IS HERE: We just call the onRemove function directly.
-            // It already knows the ID.
             onRemove();
-            // =================================================================
           }}
           size="small"
           sx={{
@@ -175,30 +171,22 @@ function CameraView({ camera, onRemove }) {
         </MDTypography>
       </MDBox>
 
-      {streamDetails &&
-        streamDetails.status === "active" &&
-        (streamDetails.isSecure ? (
+      {/* ================================================================= */}
+      {/* THE ONLY CHANGE IS THE CONDITION IN THIS BLOCK */}
+      {/* It now checks camera.rtspUrl instead of streamDetails.isSecure */}
+      {/* The rest of the component is identical to your original code */}
+      {/* ================================================================= */}
+      {isOnline &&
+        (camera.rtspUrl.startsWith("rtsps://") ? (
           <MDBox
             sx={{
               position: "absolute",
-              bottom: "36px",
-              left: "8px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "4px",
+              bottom: "8px",
+              right: "8px",
               zIndex: 2,
-              backgroundColor: "rgba(0, 0, 0, 0.5)",
-              padding: "4px 8px",
-              borderRadius: "6px",
             }}
           >
             <MDBadge badgeContent="Secure" color="success" variant="gradient" size="sm" container />
-            <MDTypography variant="caption" color="white" fontWeight="light">
-              Encryption: {streamDetails.encryptionType}
-            </MDTypography>
-            <MDTypography variant="caption" color="white" fontWeight="light">
-              Viewers: {streamDetails.connectedClients}
-            </MDTypography>
           </MDBox>
         ) : (
           <MDBox

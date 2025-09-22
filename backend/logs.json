@@ -188,5 +188,41 @@
       "unblockedIp": "231.2.10.10"
     },
     "timestamp": "2025-09-22T16:58:55.882Z"
+  },
+  {
+    "id": 22,
+    "userId": 1,
+    "action": "DELETE_CAMERA",
+    "details": {
+      "cameraName": "cam2"
+    },
+    "timestamp": "2025-09-22T17:20:42.404Z"
+  },
+  {
+    "id": 23,
+    "userId": 1,
+    "action": "ADD_CAMERA",
+    "details": {
+      "cameraName": "cam2"
+    },
+    "timestamp": "2025-09-22T17:21:13.358Z"
+  },
+  {
+    "id": 24,
+    "userId": 1,
+    "action": "DELETE_CAMERA",
+    "details": {
+      "cameraName": "cam2"
+    },
+    "timestamp": "2025-09-22T17:25:19.977Z"
+  },
+  {
+    "id": 25,
+    "userId": 1,
+    "action": "ADD_CAMERA",
+    "details": {
+      "cameraName": "cam2"
+    },
+    "timestamp": "2025-09-22T17:25:41.408Z"
   }
 ]
