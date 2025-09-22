@@ -538,7 +538,7 @@ app.get("/api/cameras/status", authMiddleware, async (req, res) => {
 });
 
 // =================================================================
-// START: HONEYPOT ENDPOINTS
+// START: HONEYPOT ENDPOINTS (ACTIVE DEFENSE UPGRADE)
 // =================================================================
 const honeypotEndpoints = [
   "/api/system/export-config-full",
@@ -548,12 +548,18 @@ const honeypotEndpoints = [
 
 honeypotEndpoints.forEach(path => {
   app.all(path, async (req, res) => {
-    // 1. Log the intrusion attempt using our new alert service function.
+    const attackerIp = req.ip;
+
+    // 1. Log the intrusion attempt (this also broadcasts the alert).
     await alertsService.generateHoneypotAlert(req);
 
-    // 2. Respond with a fake but plausible error message to the attacker.
-    //    We don't want to give them a 404, as that just says the page
-    //    doesn't exist. A 403 Forbidden is much more enticing.
+    // 2. NEW: Immediately block the attacker's IP address.
+    await blocklistService.blockIP({
+      ip: attackerIp,
+      reason: `Automatic block: Honeypot endpoint (${req.originalUrl}) triggered.`,
+    });
+
+    // 3. Respond with a fake but plausible error message to the attacker.
     res.status(403).json({
       error: "Forbidden",
       message: "You do not have the required administrative privileges to access this resource."

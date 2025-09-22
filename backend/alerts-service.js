@@ -248,21 +248,19 @@ async function generateHoneypotAlert(req) {
   // 1. Read the latest database state
   await db.read();
 
-  // 2. Create the alert object with your desired format
+  // --- FIX: Convert the details object into a single, readable string ---
+  const detailsString = `Endpoint: ${req.method} ${req.originalUrl} | User-Agent: ${req.headers["user-agent"]}`;
+
+  // 2. Create the alert object using the new string
   const newAlert = {
-    // Let's use your existing format for consistency
-    id: Date.now(), // Use a simple timestamp for the ID like your other alerts
+    id: Date.now(),
     timestamp: new Date().toISOString(),
-    type: "Honeypot Triggered", // A clear, consistent type name
+    type: "Honeypot Triggered",
     sourceIp: req.ip,
-    threatLevel: "Critical", // Your highest threat level
+    threatLevel: "Critical",
     isRead: false,
-    details: {
-      message: `Honeypot triggered by IP: ${req.ip}.`,
-      endpoint: req.originalUrl,
-      method: req.method,
-      userAgent: req.headers["user-agent"],
-    },
+    // --- Use the formatted string here instead of the object ---
+    details: detailsString,
   };
 
   // 3. Add the new alert to the beginning of the alerts array
@@ -271,10 +269,10 @@ async function generateHoneypotAlert(req) {
   // 4. Write the changes back to the alerts.json file
   await db.write();
 
-  // 5. (Optional but recommended) Broadcast it over the WebSocket
+  // 5. Broadcast it over the WebSocket
   broadcastAlert(newAlert);
   
-  // 6. (Optional but recommended) Log it to the console
+  // 6. Log it to the console
   console.log(`CRITICAL: Honeypot triggered by IP: ${req.ip} at endpoint ${req.originalUrl}`);
 
   return newAlert;
