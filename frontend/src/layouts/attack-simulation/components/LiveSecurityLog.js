@@ -90,10 +90,26 @@ function LiveSecurityLog({ onAlertClick, refreshTrigger }) {
                     sx={{
                       cursor: alert.mitreTechniqueId ? "pointer" : "default",
                       "&:hover": {
-                    backgroundColor: alert.mitreTechniqueId ? "rgba(0, 0, 0, 0.04)" : "transparent" } }}>
-                    <TableCell><MDTypography variant="caption" color="text" fontWeight="medium">{alert.type}</MDTypography></TableCell>
+                        backgroundColor: alert.mitreTechniqueId
+                          ? "rgba(0, 0, 0, 0.04)"
+                          : "transparent",
+                      },
+                    }}
+                  >
+                    <TableCell>
+                      <MDTypography variant="caption" color="text" fontWeight="medium">
+                        {alert.type}
+                      </MDTypography>
+                    </TableCell>
                     <TableCell>{renderDetails(alert)}</TableCell>
-                    <TableCell><MDBadge badgeContent={alert.threatLevel} color={getBadgeColor(alert.threatLevel)} variant="gradient" size="sm" /></TableCell>
+                    <TableCell>
+                      <MDBadge
+                        badgeContent={alert.threatLevel}
+                        color={getBadgeColor(alert.threatLevel)}
+                        variant="gradient"
+                        size="sm"
+                      />
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -104,5 +120,8 @@ function LiveSecurityLog({ onAlertClick, refreshTrigger }) {
     </Card>
   );
 }
-LiveSecurityLog.propTypes = { onAlertClick: PropTypes.func.isRequired, refreshTrigger: PropTypes.number.isRequired };
+LiveSecurityLog.propTypes = {
+  onAlertClick: PropTypes.func.isRequired,
+  refreshTrigger: PropTypes.number.isRequired,
+};
 export default LiveSecurityLog;

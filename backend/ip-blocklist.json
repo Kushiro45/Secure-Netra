@@ -128,5 +128,40 @@
     "ip": "::1",
     "reason": "Automatic block: Honeypot endpoint (/api/system/export-config-full) triggered.",
     "timestamp": "2025-09-21T16:58:15.251Z"
+  },
+  {
+    "ip": "158.51.124.56",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-23T15:10:55.336Z"
+  },
+  {
+    "ip": "224.37.13.189",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-23T15:10:57.600Z"
+  },
+  {
+    "ip": "174.170.26.176",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-23T15:10:57.611Z"
+  },
+  {
+    "ip": "63.84.235.73",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-23T15:10:57.623Z"
+  },
+  {
+    "ip": "98.174.45.108",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-23T15:10:59.051Z"
+  },
+  {
+    "ip": "196.246.205.72",
+    "reason": "Automatic block: Port scan detected.",
+    "timestamp": "2025-09-23T15:11:02.833Z"
+  },
+  {
+    "ip": "178.108.17.36",
+    "reason": "Threat Intel: Known C2 Server",
+    "timestamp": "2025-09-23T15:11:06.087Z"
   }
 ]
