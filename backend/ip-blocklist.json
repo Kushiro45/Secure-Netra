@@ -118,5 +118,15 @@
     "ip": "190.113.47.52",
     "reason": "Auto-block: Data Exfiltration Anomaly.",
     "timestamp": "2025-09-22T18:31:58.002Z"
+  },
+  {
+    "ip": "103.246.42.72",
+    "reason": "Auto-block: Geofence Violation (India)",
+    "timestamp": "2025-09-19T16:57:59.304Z"
+  },
+  {
+    "ip": "::1",
+    "reason": "Automatic block: Honeypot endpoint (/api/system/export-config-full) triggered.",
+    "timestamp": "2025-09-21T16:58:15.251Z"
   }
 ]

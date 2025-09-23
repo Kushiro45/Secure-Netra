@@ -218,6 +218,42 @@ async function generateStreamFailedAlert(rtspUrl, exitCode) {
   });
 }
 
+// --- HONEYPOT FUNCTION ---
+async function generateHoneypotAlert(req) {
+  // 1. Read the latest database state
+  await db.read();
+
+  // --- FIX: Convert the details object into a single, readable string ---
+  const detailsString = `Endpoint: ${req.method} ${req.originalUrl} | User-Agent: ${req.headers["user-agent"]}`;
+
+  // 2. Create the alert object using the new string
+  const newAlert = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    type: "Honeypot Triggered",
+    sourceIp: req.ip,
+    threatLevel: "Critical",
+    isRead: false,
+    // --- Use the formatted string here instead of the object ---
+    details: detailsString,
+  };
+
+  // 3. Add the new alert to the beginning of the alerts array
+  db.data.alerts.unshift(newAlert);
+  
+  // 4. Write the changes back to the alerts.json file
+  await db.write();
+
+  // 5. Broadcast it over the WebSocket
+  broadcastAlert(newAlert);
+  
+  // 6. Log it to the console
+  console.log(`CRITICAL: Honeypot triggered by IP: ${req.ip} at endpoint ${req.originalUrl}`);
+
+  return newAlert;
+}
+
+
 // --- DB & MANAGEMENT ---
 
 async function getAlerts() {
@@ -225,7 +261,6 @@ async function getAlerts() {
   return db.data.alerts;
 }
 
-// ... (The rest of your management functions can remain as they are) ...
 async function getSecurityAlerts() {
   await db.read();
   return db.data.alerts.filter((a) => a.threatLevel === "High" || a.threatLevel === "Critical");
@@ -260,6 +295,8 @@ module.exports = {
   generateLogTamperAlert,
   generateCameraTamperAlert,
   generateDataExfiltrationAlert,
+  // Honeypot Alert
+  generateHoneypotAlert,
   // General System Alerts
   generateSuccessfulLoginAlert,
   generateStreamAccessedAlert,
