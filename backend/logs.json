@@ -1,330 +1,5992 @@
 [
   {
     "id": 1,
-    "userId": 1,
-    "action": "LOGIN_SUCCESS",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "ip": "::ffff:127.0.0.1"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T16:41:52.896Z"
+    "timestamp": "2025-09-23T12:09:25.303Z"
   },
   {
     "id": 2,
-    "userId": 1,
-    "action": "VIEW_STREAM",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "rtspUrl": "rtsps://localhost:8322/cam2"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T16:41:53.292Z"
+    "timestamp": "2025-09-23T12:09:35.300Z"
   },
   {
     "id": 3,
-    "userId": 1,
-    "action": "LOGIN_SUCCESS",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "ip": "::ffff:127.0.0.1"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T16:58:20.386Z"
+    "timestamp": "2025-09-23T12:09:45.301Z"
   },
   {
     "id": 4,
-    "userId": 1,
-    "action": "VIEW_STREAM",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "rtspUrl": "rtsps://localhost:8322/cam2"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T16:58:20.771Z"
+    "timestamp": "2025-09-23T12:09:55.302Z"
   },
   {
     "id": 5,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "162.216.150.76"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:00.078Z"
+    "timestamp": "2025-09-23T12:10:05.310Z"
   },
   {
     "id": 6,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "179.152.181.155"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:01.779Z"
+    "timestamp": "2025-09-23T12:10:15.302Z"
   },
   {
     "id": 7,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "147.185.132.192"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:03.423Z"
+    "timestamp": "2025-09-23T12:10:25.305Z"
   },
   {
     "id": 8,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "193.70.87.152"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:05.056Z"
+    "timestamp": "2025-09-23T12:10:35.301Z"
   },
   {
     "id": 9,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "198.55.98.125"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:07.864Z"
+    "timestamp": "2025-09-23T12:10:45.310Z"
   },
   {
     "id": 10,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "125.21.59.218"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:09.921Z"
+    "timestamp": "2025-09-23T12:10:55.302Z"
   },
   {
     "id": 11,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "193.46.255.99"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:11.640Z"
+    "timestamp": "2025-09-23T12:11:05.310Z"
   },
   {
     "id": 12,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "193.46.255.20"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:13.687Z"
+    "timestamp": "2025-09-23T12:11:15.303Z"
   },
   {
     "id": 13,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "139.59.46.176"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:15.772Z"
+    "timestamp": "2025-09-23T12:11:25.310Z"
   },
   {
     "id": 14,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "81.24.0.1"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:17.481Z"
+    "timestamp": "2025-09-23T12:11:35.302Z"
   },
   {
     "id": 15,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "13.76.139.207"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:19.152Z"
+    "timestamp": "2025-09-23T12:11:45.300Z"
   },
   {
     "id": 16,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "103.246.42.72"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:20.575Z"
+    "timestamp": "2025-09-23T12:11:55.303Z"
   },
   {
     "id": 17,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "137.184.9.29"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:22.102Z"
+    "timestamp": "2025-09-23T12:12:05.302Z"
   },
   {
     "id": 18,
-    "userId": 1,
-    "action": "IP_UNBLOCKED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "unblockedIp": "79.194.143.100"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T17:42:23.887Z"
+    "timestamp": "2025-09-23T12:12:15.303Z"
   },
   {
     "id": 19,
-    "userId": 1,
-    "action": "LOGIN_SUCCESS",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "ip": "::1"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:01:17.099Z"
+    "timestamp": "2025-09-23T12:12:25.303Z"
   },
   {
     "id": 20,
-    "userId": 1,
-    "action": "VIEW_STREAM",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "rtspUrl": "rtsps://localhost:8322/cam2"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:01:17.940Z"
+    "timestamp": "2025-09-23T12:12:35.303Z"
   },
   {
     "id": 21,
-    "userId": 1,
-    "action": "LOGIN_STEP_UP_REQUIRED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
       "ip": "::1",
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:01:32.533Z"
+    "timestamp": "2025-09-23T12:12:45.313Z"
   },
   {
     "id": 22,
-    "userId": 1,
-    "action": "LOGIN_STEP_UP_REQUIRED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
       "ip": "::1",
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:02:42.391Z"
+    "timestamp": "2025-09-23T12:12:55.302Z"
   },
   {
     "id": 23,
-    "userId": 1,
-    "action": "LOGIN_STEP_UP_SUCCESS",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "ip": "::1"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:03:17.403Z"
+    "timestamp": "2025-09-23T12:13:05.302Z"
   },
   {
     "id": 24,
-    "userId": 1,
-    "action": "VIEW_STREAM",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "rtspUrl": "rtsps://localhost:8322/cam2"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:03:18.131Z"
+    "timestamp": "2025-09-23T12:13:15.301Z"
   },
   {
     "id": 25,
-    "userId": 1,
-    "action": "LOGIN_STEP_UP_REQUIRED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
       "ip": "::1",
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0"
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:03:29.097Z"
+    "timestamp": "2025-09-23T12:13:25.301Z"
   },
   {
     "id": 26,
-    "userId": 1,
-    "action": "OTP_RESENT",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "ip": "::1"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:03:41.738Z"
+    "timestamp": "2025-09-23T12:13:35.302Z"
   },
   {
     "id": 27,
-    "userId": 1,
-    "action": "LOGIN_STEP_UP_SUCCESS",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "ip": "::1"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:04:17.870Z"
+    "timestamp": "2025-09-23T12:13:45.309Z"
   },
   {
     "id": 28,
-    "userId": 1,
-    "action": "VIEW_STREAM",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "rtspUrl": "rtsp://localhost:8554/cam1"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:04:18.265Z"
+    "timestamp": "2025-09-23T12:13:55.299Z"
   },
   {
     "id": 29,
-    "userId": 1,
-    "action": "LOGIN_STEP_UP_REQUIRED",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
       "ip": "::1",
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:04:31.332Z"
+    "timestamp": "2025-09-23T12:14:05.302Z"
   },
   {
     "id": 30,
-    "userId": 1,
-    "action": "OTP_RESENT",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "ip": "::1"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:04:35.811Z"
+    "timestamp": "2025-09-23T12:14:15.305Z"
   },
   {
     "id": 31,
-    "userId": 1,
-    "action": "LOGIN_STEP_UP_SUCCESS",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "ip": "::1"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:04:52.971Z"
+    "timestamp": "2025-09-23T12:14:25.569Z"
   },
   {
     "id": 32,
-    "userId": 1,
-    "action": "CLEAR_ALERTS",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "alertType": "security"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:04:53.410Z"
+    "timestamp": "2025-09-23T12:14:35.304Z"
   },
   {
     "id": 33,
-    "userId": 1,
-    "action": "LOGIN_SUCCESS",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "ip": "::ffff:127.0.0.1"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:08:55.365Z"
+    "timestamp": "2025-09-23T12:14:45.582Z"
   },
   {
     "id": 34,
-    "userId": 1,
-    "action": "VIEW_STREAM",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "rtspUrl": "rtsps://localhost:8322/cam2"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:08:55.711Z"
+    "timestamp": "2025-09-23T12:14:55.304Z"
   },
   {
     "id": 35,
-    "userId": 1,
-    "action": "VIEW_STREAM",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "rtspUrl": "rtsp://localhost:8554/test"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:33:18.858Z"
+    "timestamp": "2025-09-23T12:15:05.566Z"
   },
   {
     "id": 36,
-    "userId": 1,
-    "action": "CLEAR_ALERTS",
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
     "details": {
-      "alertType": "security"
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
     },
-    "timestamp": "2025-09-22T18:34:25.167Z"
+    "timestamp": "2025-09-23T12:15:15.305Z"
+  },
+  {
+    "id": 37,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:15:25.304Z"
+  },
+  {
+    "id": 38,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:15:35.572Z"
+  },
+  {
+    "id": 39,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:15:45.562Z"
+  },
+  {
+    "id": 40,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:15:55.303Z"
+  },
+  {
+    "id": 41,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:16:05.569Z"
+  },
+  {
+    "id": 42,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:16:15.578Z"
+  },
+  {
+    "id": 43,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:16:25.305Z"
+  },
+  {
+    "id": 44,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:16:35.306Z"
+  },
+  {
+    "id": 45,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:16:45.310Z"
+  },
+  {
+    "id": 46,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:16:55.572Z"
+  },
+  {
+    "id": 47,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:17:05.304Z"
+  },
+  {
+    "id": 48,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:17:15.579Z"
+  },
+  {
+    "id": 49,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:17:25.571Z"
+  },
+  {
+    "id": 50,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:17:35.575Z"
+  },
+  {
+    "id": 51,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:17:45.569Z"
+  },
+  {
+    "id": 52,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:17:55.573Z"
+  },
+  {
+    "id": 53,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:18:05.305Z"
+  },
+  {
+    "id": 54,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:18:15.305Z"
+  },
+  {
+    "id": 55,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:18:25.311Z"
+  },
+  {
+    "id": 56,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:18:35.571Z"
+  },
+  {
+    "id": 57,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:18:45.403Z"
+  },
+  {
+    "id": 58,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:18:55.565Z"
+  },
+  {
+    "id": 59,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:19:05.564Z"
+  },
+  {
+    "id": 60,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:19:15.571Z"
+  },
+  {
+    "id": 61,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:19:25.567Z"
+  },
+  {
+    "id": 62,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:19:35.307Z"
+  },
+  {
+    "id": 63,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:19:45.305Z"
+  },
+  {
+    "id": 64,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:19:55.307Z"
+  },
+  {
+    "id": 65,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:20:05.302Z"
+  },
+  {
+    "id": 66,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:20:15.306Z"
+  },
+  {
+    "id": 67,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:20:25.300Z"
+  },
+  {
+    "id": 68,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:20:35.308Z"
+  },
+  {
+    "id": 69,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:20:45.299Z"
+  },
+  {
+    "id": 70,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:20:55.574Z"
+  },
+  {
+    "id": 71,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:21:05.565Z"
+  },
+  {
+    "id": 72,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:21:15.307Z"
+  },
+  {
+    "id": 73,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:21:25.645Z"
+  },
+  {
+    "id": 74,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:21:35.568Z"
+  },
+  {
+    "id": 75,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:21:45.565Z"
+  },
+  {
+    "id": 76,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:21:55.566Z"
+  },
+  {
+    "id": 77,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:22:05.564Z"
+  },
+  {
+    "id": 78,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:22:15.571Z"
+  },
+  {
+    "id": 79,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:23:16.582Z"
+  },
+  {
+    "id": 80,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:23:39.568Z"
+  },
+  {
+    "id": 81,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:23:45.302Z"
+  },
+  {
+    "id": 82,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:23:55.310Z"
+  },
+  {
+    "id": 83,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:24:05.304Z"
+  },
+  {
+    "id": 84,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:24:15.569Z"
+  },
+  {
+    "id": 85,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:24:25.567Z"
+  },
+  {
+    "id": 86,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:24:35.307Z"
+  },
+  {
+    "id": 87,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:24:45.571Z"
+  },
+  {
+    "id": 88,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:24:55.569Z"
+  },
+  {
+    "id": 89,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:25:05.567Z"
+  },
+  {
+    "id": 90,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:25:15.568Z"
+  },
+  {
+    "id": 91,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:25:25.570Z"
+  },
+  {
+    "id": 92,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:25:35.569Z"
+  },
+  {
+    "id": 93,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:25:48.567Z"
+  },
+  {
+    "id": 94,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:26:00.570Z"
+  },
+  {
+    "id": 95,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:26:05.563Z"
+  },
+  {
+    "id": 96,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:26:16.580Z"
+  },
+  {
+    "id": 97,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:26:25.568Z"
+  },
+  {
+    "id": 98,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:26:35.577Z"
+  },
+  {
+    "id": 99,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:26:45.307Z"
+  },
+  {
+    "id": 100,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:26:55.315Z"
+  },
+  {
+    "id": 101,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:27:05.304Z"
+  },
+  {
+    "id": 102,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:27:15.314Z"
+  },
+  {
+    "id": 103,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:27:25.573Z"
+  },
+  {
+    "id": 104,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:27:35.312Z"
+  },
+  {
+    "id": 105,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:27:45.302Z"
+  },
+  {
+    "id": 106,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:27:55.566Z"
+  },
+  {
+    "id": 107,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:28:05.304Z"
+  },
+  {
+    "id": 108,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:28:15.561Z"
+  },
+  {
+    "id": 109,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:28:25.564Z"
+  },
+  {
+    "id": 110,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:28:35.566Z"
+  },
+  {
+    "id": 111,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:28:45.571Z"
+  },
+  {
+    "id": 112,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:28:55.573Z"
+  },
+  {
+    "id": 113,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:29:05.308Z"
+  },
+  {
+    "id": 114,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:29:15.308Z"
+  },
+  {
+    "id": 115,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:29:25.306Z"
+  },
+  {
+    "id": 116,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:29:35.307Z"
+  },
+  {
+    "id": 117,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:29:45.307Z"
+  },
+  {
+    "id": 118,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:29:55.566Z"
+  },
+  {
+    "id": 119,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:30:05.306Z"
+  },
+  {
+    "id": 120,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:30:15.572Z"
+  },
+  {
+    "id": 121,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:30:25.301Z"
+  },
+  {
+    "id": 122,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:30:35.303Z"
+  },
+  {
+    "id": 123,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:30:45.306Z"
+  },
+  {
+    "id": 124,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:30:55.317Z"
+  },
+  {
+    "id": 125,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:31:05.490Z"
+  },
+  {
+    "id": 126,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:31:15.578Z"
+  },
+  {
+    "id": 127,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:31:25.302Z"
+  },
+  {
+    "id": 128,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:31:35.316Z"
+  },
+  {
+    "id": 129,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:31:45.306Z"
+  },
+  {
+    "id": 130,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:31:55.311Z"
+  },
+  {
+    "id": 131,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:32:05.299Z"
+  },
+  {
+    "id": 132,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:32:15.592Z"
+  },
+  {
+    "id": 133,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:32:25.572Z"
+  },
+  {
+    "id": 134,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:32:35.302Z"
+  },
+  {
+    "id": 135,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:32:45.305Z"
+  },
+  {
+    "id": 136,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:32:55.300Z"
+  },
+  {
+    "id": 137,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:33:05.309Z"
+  },
+  {
+    "id": 138,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:33:15.303Z"
+  },
+  {
+    "id": 139,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:33:25.301Z"
+  },
+  {
+    "id": 140,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:33:35.562Z"
+  },
+  {
+    "id": 141,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:33:45.565Z"
+  },
+  {
+    "id": 142,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:33:55.582Z"
+  },
+  {
+    "id": 143,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:34:05.562Z"
+  },
+  {
+    "id": 144,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:34:15.302Z"
+  },
+  {
+    "id": 145,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:34:25.308Z"
+  },
+  {
+    "id": 146,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:34:35.568Z"
+  },
+  {
+    "id": 147,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:34:45.300Z"
+  },
+  {
+    "id": 148,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:34:55.305Z"
+  },
+  {
+    "id": 149,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:35:05.301Z"
+  },
+  {
+    "id": 150,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:35:15.301Z"
+  },
+  {
+    "id": 151,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:35:25.311Z"
+  },
+  {
+    "id": 152,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:35:35.567Z"
+  },
+  {
+    "id": 153,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:35:45.301Z"
+  },
+  {
+    "id": 154,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:35:55.571Z"
+  },
+  {
+    "id": 155,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:36:05.311Z"
+  },
+  {
+    "id": 156,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:36:15.573Z"
+  },
+  {
+    "id": 157,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:36:25.574Z"
+  },
+  {
+    "id": 158,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:36:35.586Z"
+  },
+  {
+    "id": 159,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:36:45.570Z"
+  },
+  {
+    "id": 160,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:36:55.570Z"
+  },
+  {
+    "id": 161,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:37:05.564Z"
+  },
+  {
+    "id": 162,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:37:15.305Z"
+  },
+  {
+    "id": 163,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:37:25.578Z"
+  },
+  {
+    "id": 164,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:37:35.304Z"
+  },
+  {
+    "id": 165,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:37:45.304Z"
+  },
+  {
+    "id": 166,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:37:55.576Z"
+  },
+  {
+    "id": 167,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:38:05.604Z"
+  },
+  {
+    "id": 168,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:38:15.303Z"
+  },
+  {
+    "id": 169,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:38:25.568Z"
+  },
+  {
+    "id": 170,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:38:35.303Z"
+  },
+  {
+    "id": 171,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:38:45.569Z"
+  },
+  {
+    "id": 172,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:38:55.306Z"
+  },
+  {
+    "id": 173,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:39:05.303Z"
+  },
+  {
+    "id": 174,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:39:15.568Z"
+  },
+  {
+    "id": 175,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:39:25.574Z"
+  },
+  {
+    "id": 176,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:39:35.304Z"
+  },
+  {
+    "id": 177,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:39:45.574Z"
+  },
+  {
+    "id": 178,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:39:55.566Z"
+  },
+  {
+    "id": 179,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:40:05.313Z"
+  },
+  {
+    "id": 180,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:40:15.568Z"
+  },
+  {
+    "id": 181,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:40:25.567Z"
+  },
+  {
+    "id": 182,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:40:35.570Z"
+  },
+  {
+    "id": 183,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:40:45.304Z"
+  },
+  {
+    "id": 184,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:40:55.306Z"
+  },
+  {
+    "id": 185,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:41:05.303Z"
+  },
+  {
+    "id": 186,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:41:15.306Z"
+  },
+  {
+    "id": 187,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:41:25.313Z"
+  },
+  {
+    "id": 188,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:41:35.571Z"
+  },
+  {
+    "id": 189,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:41:45.305Z"
+  },
+  {
+    "id": 190,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:41:55.305Z"
+  },
+  {
+    "id": 191,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:42:05.311Z"
+  },
+  {
+    "id": 192,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:42:15.307Z"
+  },
+  {
+    "id": 193,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:42:25.304Z"
+  },
+  {
+    "id": 194,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:42:35.304Z"
+  },
+  {
+    "id": 195,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:42:45.305Z"
+  },
+  {
+    "id": 196,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:42:55.306Z"
+  },
+  {
+    "id": 197,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:43:05.310Z"
+  },
+  {
+    "id": 198,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:43:15.307Z"
+  },
+  {
+    "id": 199,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:43:25.304Z"
+  },
+  {
+    "id": 200,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:43:35.306Z"
+  },
+  {
+    "id": 201,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:43:45.308Z"
+  },
+  {
+    "id": 202,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:43:55.304Z"
+  },
+  {
+    "id": 203,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:44:05.301Z"
+  },
+  {
+    "id": 204,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:44:15.310Z"
+  },
+  {
+    "id": 205,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:44:25.299Z"
+  },
+  {
+    "id": 206,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:44:35.308Z"
+  },
+  {
+    "id": 207,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:44:45.299Z"
+  },
+  {
+    "id": 208,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:44:55.308Z"
+  },
+  {
+    "id": 209,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:45:05.300Z"
+  },
+  {
+    "id": 210,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:45:15.301Z"
+  },
+  {
+    "id": 211,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:45:25.300Z"
+  },
+  {
+    "id": 212,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:45:35.309Z"
+  },
+  {
+    "id": 213,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:45:45.301Z"
+  },
+  {
+    "id": 214,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:45:55.310Z"
+  },
+  {
+    "id": 215,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:46:05.302Z"
+  },
+  {
+    "id": 216,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:46:15.309Z"
+  },
+  {
+    "id": 217,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:46:25.301Z"
+  },
+  {
+    "id": 218,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:46:35.301Z"
+  },
+  {
+    "id": 219,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:46:45.569Z"
+  },
+  {
+    "id": 220,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:46:55.565Z"
+  },
+  {
+    "id": 221,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:47:05.561Z"
+  },
+  {
+    "id": 222,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:47:15.576Z"
+  },
+  {
+    "id": 223,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:47:25.567Z"
+  },
+  {
+    "id": 224,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:47:35.570Z"
+  },
+  {
+    "id": 225,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:48:16.576Z"
+  },
+  {
+    "id": 226,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:49:16.576Z"
+  },
+  {
+    "id": 227,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:50:16.572Z"
+  },
+  {
+    "id": 228,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:51:16.576Z"
+  },
+  {
+    "id": 229,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:52:16.569Z"
+  },
+  {
+    "id": 230,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:53:16.570Z"
+  },
+  {
+    "id": 231,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:54:16.573Z"
+  },
+  {
+    "id": 232,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:55:16.577Z"
+  },
+  {
+    "id": 233,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T12:56:16.567Z"
+  },
+  {
+    "id": 234,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:10:03.834Z"
+  },
+  {
+    "id": 235,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:10:06.154Z"
+  },
+  {
+    "id": 236,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:10:15.988Z"
+  },
+  {
+    "id": 237,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:10:25.532Z"
+  },
+  {
+    "id": 238,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:10:35.524Z"
+  },
+  {
+    "id": 239,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:10:45.529Z"
+  },
+  {
+    "id": 240,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:10:55.523Z"
+  },
+  {
+    "id": 241,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:11:05.513Z"
+  },
+  {
+    "id": 242,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:11:15.516Z"
+  },
+  {
+    "id": 243,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:11:25.518Z"
+  },
+  {
+    "id": 244,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:11:35.518Z"
+  },
+  {
+    "id": 245,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:11:45.517Z"
+  },
+  {
+    "id": 246,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:12:16.524Z"
+  },
+  {
+    "id": 247,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:13:16.525Z"
+  },
+  {
+    "id": 248,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:14:16.521Z"
+  },
+  {
+    "id": 249,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:15:16.524Z"
+  },
+  {
+    "id": 250,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:16:16.528Z"
+  },
+  {
+    "id": 251,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:17:16.529Z"
+  },
+  {
+    "id": 252,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:18:16.524Z"
+  },
+  {
+    "id": 253,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:19:16.533Z"
+  },
+  {
+    "id": 254,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:20:16.525Z"
+  },
+  {
+    "id": 255,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:21:16.527Z"
+  },
+  {
+    "id": 256,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:22:16.523Z"
+  },
+  {
+    "id": 257,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:23:16.525Z"
+  },
+  {
+    "id": 258,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:24:16.530Z"
+  },
+  {
+    "id": 259,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:25:16.535Z"
+  },
+  {
+    "id": 260,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:26:16.519Z"
+  },
+  {
+    "id": 261,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:29:38.404Z"
+  },
+  {
+    "id": 262,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:37:47.057Z"
+  },
+  {
+    "id": 263,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:37:55.480Z"
+  },
+  {
+    "id": 264,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:38:05.478Z"
+  },
+  {
+    "id": 265,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:38:15.477Z"
+  },
+  {
+    "id": 266,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:38:25.207Z"
+  },
+  {
+    "id": 267,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:38:35.212Z"
+  },
+  {
+    "id": 268,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:38:45.218Z"
+  },
+  {
+    "id": 269,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:38:55.471Z"
+  },
+  {
+    "id": 270,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:39:05.474Z"
+  },
+  {
+    "id": 271,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:39:15.489Z"
+  },
+  {
+    "id": 272,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:39:25.209Z"
+  },
+  {
+    "id": 273,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:39:35.482Z"
+  },
+  {
+    "id": 274,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:39:45.474Z"
+  },
+  {
+    "id": 275,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:39:55.485Z"
+  },
+  {
+    "id": 276,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:40:05.484Z"
+  },
+  {
+    "id": 277,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:40:15.484Z"
+  },
+  {
+    "id": 278,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:40:25.470Z"
+  },
+  {
+    "id": 279,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:40:59.554Z"
+  },
+  {
+    "id": 280,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:41:05.476Z"
+  },
+  {
+    "id": 281,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:41:15.477Z"
+  },
+  {
+    "id": 282,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:41:25.472Z"
+  },
+  {
+    "id": 283,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:41:35.212Z"
+  },
+  {
+    "id": 284,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:41:45.216Z"
+  },
+  {
+    "id": 285,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:41:55.214Z"
+  },
+  {
+    "id": 286,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:42:05.472Z"
+  },
+  {
+    "id": 287,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:42:15.483Z"
+  },
+  {
+    "id": 288,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:42:25.486Z"
+  },
+  {
+    "id": 289,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:42:35.486Z"
+  },
+  {
+    "id": 290,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:42:45.218Z"
+  },
+  {
+    "id": 291,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:42:55.578Z"
+  },
+  {
+    "id": 292,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:43:05.474Z"
+  },
+  {
+    "id": 293,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:43:15.214Z"
+  },
+  {
+    "id": 294,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:43:25.210Z"
+  },
+  {
+    "id": 295,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:43:35.500Z"
+  },
+  {
+    "id": 296,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:43:45.468Z"
+  },
+  {
+    "id": 297,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:43:55.584Z"
+  },
+  {
+    "id": 298,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:44:05.475Z"
+  },
+  {
+    "id": 299,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:44:15.470Z"
+  },
+  {
+    "id": 300,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:44:25.480Z"
+  },
+  {
+    "id": 301,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:44:35.513Z"
+  },
+  {
+    "id": 302,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:44:47.585Z"
+  },
+  {
+    "id": 303,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:44:57.482Z"
+  },
+  {
+    "id": 304,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:45:05.212Z"
+  },
+  {
+    "id": 305,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:45:15.215Z"
+  },
+  {
+    "id": 306,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:45:25.210Z"
+  },
+  {
+    "id": 307,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:45:35.487Z"
+  },
+  {
+    "id": 308,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:45:45.478Z"
+  },
+  {
+    "id": 309,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:45:55.483Z"
+  },
+  {
+    "id": 310,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:46:05.482Z"
+  },
+  {
+    "id": 311,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:46:15.480Z"
+  },
+  {
+    "id": 312,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:46:25.488Z"
+  },
+  {
+    "id": 313,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:46:49.605Z"
+  },
+  {
+    "id": 314,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:46:55.474Z"
+  },
+  {
+    "id": 315,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:47:05.561Z"
+  },
+  {
+    "id": 316,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:47:15.478Z"
+  },
+  {
+    "id": 317,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:47:25.477Z"
+  },
+  {
+    "id": 318,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:47:35.469Z"
+  },
+  {
+    "id": 319,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:47:45.475Z"
+  },
+  {
+    "id": 320,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:47:55.480Z"
+  },
+  {
+    "id": 321,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:48:16.476Z"
+  },
+  {
+    "id": 322,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:49:16.481Z"
+  },
+  {
+    "id": 323,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:49:55.488Z"
+  },
+  {
+    "id": 324,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:50:05.541Z"
+  },
+  {
+    "id": 325,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:50:15.213Z"
+  },
+  {
+    "id": 326,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:50:25.473Z"
+  },
+  {
+    "id": 327,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:50:35.208Z"
+  },
+  {
+    "id": 328,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:50:45.208Z"
+  },
+  {
+    "id": 329,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:50:56.223Z"
+  },
+  {
+    "id": 330,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:51:05.471Z"
+  },
+  {
+    "id": 331,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:51:15.466Z"
+  },
+  {
+    "id": 332,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:51:25.466Z"
+  },
+  {
+    "id": 333,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:51:35.468Z"
+  },
+  {
+    "id": 334,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:51:45.471Z"
+  },
+  {
+    "id": 335,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:52:16.485Z"
+  },
+  {
+    "id": 336,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:53:16.484Z"
+  },
+  {
+    "id": 337,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:54:16.483Z"
+  },
+  {
+    "id": 338,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:57:20.689Z"
+  },
+  {
+    "id": 339,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:57:25.215Z"
+  },
+  {
+    "id": 340,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:57:35.213Z"
+  },
+  {
+    "id": 341,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:57:45.219Z"
+  },
+  {
+    "id": 342,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:57:55.209Z"
+  },
+  {
+    "id": 343,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:58:05.227Z"
+  },
+  {
+    "id": 344,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:58:15.489Z"
+  },
+  {
+    "id": 345,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:58:25.476Z"
+  },
+  {
+    "id": 346,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:58:35.479Z"
+  },
+  {
+    "id": 347,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:58:45.471Z"
+  },
+  {
+    "id": 348,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:58:55.471Z"
+  },
+  {
+    "id": 349,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:59:05.469Z"
+  },
+  {
+    "id": 350,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:59:16.482Z"
+  },
+  {
+    "id": 351,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:59:50.607Z"
+  },
+  {
+    "id": 352,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T13:59:55.360Z"
+  },
+  {
+    "id": 353,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:00:05.220Z"
+  },
+  {
+    "id": 354,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:00:15.211Z"
+  },
+  {
+    "id": 355,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras"
+    },
+    "timestamp": "2025-09-23T14:00:18.032Z"
+  },
+  {
+    "id": 356,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:00:28.475Z"
+  },
+  {
+    "id": 357,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:00:38.481Z"
+  },
+  {
+    "id": 358,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:00:48.481Z"
+  },
+  {
+    "id": 359,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:00:58.469Z"
+  },
+  {
+    "id": 360,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:01:08.474Z"
+  },
+  {
+    "id": 361,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:01:18.479Z"
+  },
+  {
+    "id": 362,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:01:28.468Z"
+  },
+  {
+    "id": 363,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:02:16.494Z"
+  },
+  {
+    "id": 364,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:02:59.446Z"
+  },
+  {
+    "id": 365,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:03:08.480Z"
+  },
+  {
+    "id": 366,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:03:18.473Z"
+  },
+  {
+    "id": 367,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:03:28.472Z"
+  },
+  {
+    "id": 368,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:03:38.469Z"
+  },
+  {
+    "id": 369,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:03:48.336Z"
+  },
+  {
+    "id": 370,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:03:58.008Z"
+  },
+  {
+    "id": 371,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:04:08.475Z"
+  },
+  {
+    "id": 372,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:04:18.207Z"
+  },
+  {
+    "id": 373,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:04:28.490Z"
+  },
+  {
+    "id": 374,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:04:38.008Z"
+  },
+  {
+    "id": 375,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:04:48.476Z"
+  },
+  {
+    "id": 376,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:04:58.491Z"
+  },
+  {
+    "id": 377,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:05:08.011Z"
+  },
+  {
+    "id": 378,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:05:18.008Z"
+  },
+  {
+    "id": 379,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:05:28.481Z"
+  },
+  {
+    "id": 380,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:05:38.494Z"
+  },
+  {
+    "id": 381,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:05:48.497Z"
+  },
+  {
+    "id": 382,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:05:58.480Z"
+  },
+  {
+    "id": 383,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:06:08.477Z"
+  },
+  {
+    "id": 384,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:06:18.008Z"
+  },
+  {
+    "id": 385,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:06:28.002Z"
+  },
+  {
+    "id": 386,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:06:38.467Z"
+  },
+  {
+    "id": 387,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:06:48.478Z"
+  },
+  {
+    "id": 388,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:06:58.009Z"
+  },
+  {
+    "id": 389,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:07:08.476Z"
+  },
+  {
+    "id": 390,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:07:18.012Z"
+  },
+  {
+    "id": 391,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:07:28.475Z"
+  },
+  {
+    "id": 392,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:07:38.472Z"
+  },
+  {
+    "id": 393,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:07:48.473Z"
+  },
+  {
+    "id": 394,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:07:58.479Z"
+  },
+  {
+    "id": 395,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:08:08.481Z"
+  },
+  {
+    "id": 396,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:08:18.013Z"
+  },
+  {
+    "id": 397,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:08:28.007Z"
+  },
+  {
+    "id": 398,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:08:38.014Z"
+  },
+  {
+    "id": 399,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:08:48.489Z"
+  },
+  {
+    "id": 400,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:08:58.479Z"
+  },
+  {
+    "id": 401,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:09:08.151Z"
+  },
+  {
+    "id": 402,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:09:18.474Z"
+  },
+  {
+    "id": 403,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:09:28.479Z"
+  },
+  {
+    "id": 404,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:09:38.472Z"
+  },
+  {
+    "id": 405,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:09:48.482Z"
+  },
+  {
+    "id": 406,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:09:58.479Z"
+  },
+  {
+    "id": 407,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:10:08.473Z"
+  },
+  {
+    "id": 408,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:10:18.153Z"
+  },
+  {
+    "id": 409,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:10:28.479Z"
+  },
+  {
+    "id": 410,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:10:38.010Z"
+  },
+  {
+    "id": 411,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:10:48.486Z"
+  },
+  {
+    "id": 412,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:10:58.479Z"
+  },
+  {
+    "id": 413,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:11:08.722Z"
+  },
+  {
+    "id": 414,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:11:18.483Z"
+  },
+  {
+    "id": 415,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:11:28.498Z"
+  },
+  {
+    "id": 416,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:11:38.479Z"
+  },
+  {
+    "id": 417,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:12:16.488Z"
+  },
+  {
+    "id": 418,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:13:13.493Z"
+  },
+  {
+    "id": 419,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:13:18.478Z"
+  },
+  {
+    "id": 420,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:13:28.478Z"
+  },
+  {
+    "id": 421,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:13:38.514Z"
+  },
+  {
+    "id": 422,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:13:48.475Z"
+  },
+  {
+    "id": 423,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:13:58.620Z"
+  },
+  {
+    "id": 424,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:14:08.488Z"
+  },
+  {
+    "id": 425,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:14:18.483Z"
+  },
+  {
+    "id": 426,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:14:28.007Z"
+  },
+  {
+    "id": 427,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:14:38.014Z"
+  },
+  {
+    "id": 428,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:14:48.011Z"
+  },
+  {
+    "id": 429,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:14:58.007Z"
+  },
+  {
+    "id": 430,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:15:08.010Z"
+  },
+  {
+    "id": 431,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:15:18.014Z"
+  },
+  {
+    "id": 432,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:15:28.008Z"
+  },
+  {
+    "id": 433,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:15:38.481Z"
+  },
+  {
+    "id": 434,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:15:48.472Z"
+  },
+  {
+    "id": 435,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:15:58.471Z"
+  },
+  {
+    "id": 436,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:16:08.013Z"
+  },
+  {
+    "id": 437,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:16:18.016Z"
+  },
+  {
+    "id": 438,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:16:28.009Z"
+  },
+  {
+    "id": 439,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:16:38.476Z"
+  },
+  {
+    "id": 440,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:16:48.478Z"
+  },
+  {
+    "id": 441,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:16:58.005Z"
+  },
+  {
+    "id": 442,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:17:08.386Z"
+  },
+  {
+    "id": 443,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:17:18.013Z"
+  },
+  {
+    "id": 444,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:17:28.007Z"
+  },
+  {
+    "id": 445,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:17:38.476Z"
+  },
+  {
+    "id": 446,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:17:48.489Z"
+  },
+  {
+    "id": 447,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:17:58.474Z"
+  },
+  {
+    "id": 448,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:18:08.478Z"
+  },
+  {
+    "id": 449,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:18:18.475Z"
+  },
+  {
+    "id": 450,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:18:28.489Z"
+  },
+  {
+    "id": 451,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:18:38.530Z"
+  },
+  {
+    "id": 452,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:18:48.479Z"
+  },
+  {
+    "id": 453,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:18:58.018Z"
+  },
+  {
+    "id": 454,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:19:08.008Z"
+  },
+  {
+    "id": 455,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:19:18.003Z"
+  },
+  {
+    "id": 456,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:19:28.010Z"
+  },
+  {
+    "id": 457,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:19:38.009Z"
+  },
+  {
+    "id": 458,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:19:48.514Z"
+  },
+  {
+    "id": 459,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:19:58.477Z"
+  },
+  {
+    "id": 460,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:20:08.480Z"
+  },
+  {
+    "id": 461,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:20:18.473Z"
+  },
+  {
+    "id": 462,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:20:28.472Z"
+  },
+  {
+    "id": 463,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:20:38.472Z"
+  },
+  {
+    "id": 464,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:20:53.479Z"
+  },
+  {
+    "id": 465,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:20:58.000Z"
+  },
+  {
+    "id": 466,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:21:08.472Z"
+  },
+  {
+    "id": 467,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:21:18.478Z"
+  },
+  {
+    "id": 468,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:21:28.478Z"
+  },
+  {
+    "id": 469,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:21:38.470Z"
+  },
+  {
+    "id": 470,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:21:48.479Z"
+  },
+  {
+    "id": 471,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:21:58.472Z"
+  },
+  {
+    "id": 472,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:22:08.005Z"
+  },
+  {
+    "id": 473,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:22:18.478Z"
+  },
+  {
+    "id": 474,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:22:28.469Z"
+  },
+  {
+    "id": 475,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:22:38.005Z"
+  },
+  {
+    "id": 476,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:22:48.474Z"
+  },
+  {
+    "id": 477,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:22:58.478Z"
+  },
+  {
+    "id": 478,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:23:08.470Z"
+  },
+  {
+    "id": 479,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:23:18.503Z"
+  },
+  {
+    "id": 480,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:23:28.488Z"
+  },
+  {
+    "id": 481,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:23:40.472Z"
+  },
+  {
+    "id": 482,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:23:48.005Z"
+  },
+  {
+    "id": 483,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:23:58.471Z"
+  },
+  {
+    "id": 484,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:24:08.012Z"
+  },
+  {
+    "id": 485,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:24:18.482Z"
+  },
+  {
+    "id": 486,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:24:28.472Z"
+  },
+  {
+    "id": 487,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:24:38.004Z"
+  },
+  {
+    "id": 488,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:24:48.015Z"
+  },
+  {
+    "id": 489,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:24:58.478Z"
+  },
+  {
+    "id": 490,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:25:08.041Z"
+  },
+  {
+    "id": 491,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:25:18.482Z"
+  },
+  {
+    "id": 492,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:25:28.006Z"
+  },
+  {
+    "id": 493,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:25:38.472Z"
+  },
+  {
+    "id": 494,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:25:48.477Z"
+  },
+  {
+    "id": 495,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:25:58.474Z"
+  },
+  {
+    "id": 496,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:26:08.472Z"
+  },
+  {
+    "id": 497,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:26:19.871Z"
+  },
+  {
+    "id": 498,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:27:16.476Z"
+  },
+  {
+    "id": 499,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:27:58.351Z"
+  },
+  {
+    "id": 500,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:28:08.483Z"
+  },
+  {
+    "id": 501,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:28:18.429Z"
+  },
+  {
+    "id": 502,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:28:28.483Z"
+  },
+  {
+    "id": 503,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:28:38.533Z"
+  },
+  {
+    "id": 504,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:28:48.006Z"
+  },
+  {
+    "id": 505,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:28:58.480Z"
+  },
+  {
+    "id": 506,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:29:08.015Z"
+  },
+  {
+    "id": 507,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:29:18.482Z"
+  },
+  {
+    "id": 508,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:29:28.472Z"
+  },
+  {
+    "id": 509,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:29:38.480Z"
+  },
+  {
+    "id": 510,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:29:48.479Z"
+  },
+  {
+    "id": 511,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:29:58.470Z"
+  },
+  {
+    "id": 512,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:30:08.469Z"
+  },
+  {
+    "id": 513,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:30:33.069Z"
+  },
+  {
+    "id": 514,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:30:38.481Z"
+  },
+  {
+    "id": 515,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:30:48.485Z"
+  },
+  {
+    "id": 516,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:30:58.007Z"
+  },
+  {
+    "id": 517,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:31:08.004Z"
+  },
+  {
+    "id": 518,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:31:18.006Z"
+  },
+  {
+    "id": 519,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:31:28.479Z"
+  },
+  {
+    "id": 520,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:31:38.554Z"
+  },
+  {
+    "id": 521,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:31:48.468Z"
+  },
+  {
+    "id": 522,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:31:58.011Z"
+  },
+  {
+    "id": 523,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:32:08.499Z"
+  },
+  {
+    "id": 524,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:32:18.469Z"
+  },
+  {
+    "id": 525,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:32:28.470Z"
+  },
+  {
+    "id": 526,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:32:38.477Z"
+  },
+  {
+    "id": 527,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:32:48.481Z"
+  },
+  {
+    "id": 528,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:32:58.480Z"
+  },
+  {
+    "id": 529,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:33:08.240Z"
+  },
+  {
+    "id": 530,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:33:18.473Z"
+  },
+  {
+    "id": 531,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:33:28.467Z"
+  },
+  {
+    "id": 532,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:33:38.512Z"
+  },
+  {
+    "id": 533,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:33:48.004Z"
+  },
+  {
+    "id": 534,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:33:58.475Z"
+  },
+  {
+    "id": 535,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:34:09.972Z"
+  },
+  {
+    "id": 536,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:34:18.517Z"
+  },
+  {
+    "id": 537,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:34:28.014Z"
+  },
+  {
+    "id": 538,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:34:38.475Z"
+  },
+  {
+    "id": 539,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:34:48.473Z"
+  },
+  {
+    "id": 540,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:34:58.012Z"
+  },
+  {
+    "id": 541,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:35:08.490Z"
+  },
+  {
+    "id": 542,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:35:18.478Z"
+  },
+  {
+    "id": 543,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:35:28.004Z"
+  },
+  {
+    "id": 544,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:35:38.043Z"
+  },
+  {
+    "id": 545,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:35:48.005Z"
+  },
+  {
+    "id": 546,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:35:58.007Z"
+  },
+  {
+    "id": 547,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:36:08.482Z"
+  },
+  {
+    "id": 548,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:36:18.471Z"
+  },
+  {
+    "id": 549,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:36:28.488Z"
+  },
+  {
+    "id": 550,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:36:38.475Z"
+  },
+  {
+    "id": 551,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:36:48.485Z"
+  },
+  {
+    "id": 552,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:36:58.474Z"
+  },
+  {
+    "id": 553,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:37:16.480Z"
+  },
+  {
+    "id": 554,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:37:27.014Z"
+  },
+  {
+    "id": 555,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:37:28.001Z"
+  },
+  {
+    "id": 556,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:37:38.481Z"
+  },
+  {
+    "id": 557,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:37:48.489Z"
+  },
+  {
+    "id": 558,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:37:58.474Z"
+  },
+  {
+    "id": 559,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:38:08.480Z"
+  },
+  {
+    "id": 560,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:38:18.471Z"
+  },
+  {
+    "id": 561,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:38:28.476Z"
+  },
+  {
+    "id": 562,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:39:16.480Z"
+  },
+  {
+    "id": 563,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:41:35.699Z"
+  },
+  {
+    "id": 564,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:41:38.003Z"
+  },
+  {
+    "id": 565,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:41:48.479Z"
+  },
+  {
+    "id": 566,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:41:58.481Z"
+  },
+  {
+    "id": 567,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:42:08.486Z"
+  },
+  {
+    "id": 568,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:42:18.016Z"
+  },
+  {
+    "id": 569,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:42:28.473Z"
+  },
+  {
+    "id": 570,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:42:38.509Z"
+  },
+  {
+    "id": 571,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:42:48.484Z"
+  },
+  {
+    "id": 572,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:42:58.482Z"
+  },
+  {
+    "id": 573,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:43:08.472Z"
+  },
+  {
+    "id": 574,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:43:18.481Z"
+  },
+  {
+    "id": 575,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:43:28.478Z"
+  },
+  {
+    "id": 576,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:43:52.480Z"
+  },
+  {
+    "id": 577,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:43:58.005Z"
+  },
+  {
+    "id": 578,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:44:08.013Z"
+  },
+  {
+    "id": 579,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:44:18.488Z"
+  },
+  {
+    "id": 580,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:44:28.482Z"
+  },
+  {
+    "id": 581,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:44:38.003Z"
+  },
+  {
+    "id": 582,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:44:48.014Z"
+  },
+  {
+    "id": 583,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:44:58.002Z"
+  },
+  {
+    "id": 584,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:45:08.013Z"
+  },
+  {
+    "id": 585,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:45:18.002Z"
+  },
+  {
+    "id": 586,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:45:28.474Z"
+  },
+  {
+    "id": 587,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:45:38.001Z"
+  },
+  {
+    "id": 588,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:45:48.012Z"
+  },
+  {
+    "id": 589,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:45:58.002Z"
+  },
+  {
+    "id": 590,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:46:08.005Z"
+  },
+  {
+    "id": 591,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:46:18.484Z"
+  },
+  {
+    "id": 592,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:46:28.015Z"
+  },
+  {
+    "id": 593,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:46:38.474Z"
+  },
+  {
+    "id": 594,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:46:48.008Z"
+  },
+  {
+    "id": 595,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:46:58.482Z"
+  },
+  {
+    "id": 596,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:47:08.473Z"
+  },
+  {
+    "id": 597,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:47:18.476Z"
+  },
+  {
+    "id": 598,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:47:28.001Z"
+  },
+  {
+    "id": 599,
+    "userId": null,
+    "action": "BLOCKED_IP_DENIED",
+    "details": {
+      "ip": "::1",
+      "resource": "GET /api/cameras/status"
+    },
+    "timestamp": "2025-09-23T14:47:38.007Z"
   }
 ]

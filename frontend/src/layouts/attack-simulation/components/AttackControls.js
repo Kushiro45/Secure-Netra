@@ -7,9 +7,71 @@ import MDButton from "components/MDButton";
 import MDSnackbar from "components/MDSnackbar";
 
 const attackScenarios = [
-  { category: "Credential & Access Attacks", attacks: [ { key: "brute-force", name: "Brute Force", tooltip: "Simulates many failed logins from one IP." }, { key: "credential-stuffing", name: "Credential Stuffing", tooltip: "Simulates failed logins from multiple IPs." }, { key: "sql-injection", name: "SQL Injection", tooltip: "Attempts a login with a malicious SQL payload." }, { key: "insider-threat", name: "Insider Threat", tooltip: "A normal user tries to access admin resources." }, ] },
-  { category: "Network & Reconnaissance", attacks: [ { key: "geofence-violation", name: "Geofence Violation", tooltip: "A login attempt from a blocked country." }, { key: "port-scan", name: "Port Scan", tooltip: "Simulates rapid connection attempts to multiple ports." }, { key: "known-c2", name: "Known C2 Contact", tooltip: "A known malicious IP from threat intel is blocked." }, ] },
-  { category: "System & Application", attacks: [ { key: "log-tampering", name: "Log Tampering", tooltip: "An attempt to access a fake log-clearing API." }, { key: "camera-tampering", name: "Camera Tampering", tooltip: "Flags a camera's health as anomalous." }, { key: "data-exfiltration", name: "Data Exfiltration", tooltip: "Generates an alert for unusual data transfer." }, ] },
+  {
+    category: "Credential & Access Attacks",
+    attacks: [
+      {
+        key: "brute-force",
+        name: "Brute Force",
+        tooltip: "Simulates many failed logins from one IP.",
+      },
+      {
+        key: "credential-stuffing",
+        name: "Credential Stuffing",
+        tooltip: "Simulates failed logins from multiple IPs.",
+      },
+      {
+        key: "sql-injection",
+        name: "SQL Injection",
+        tooltip: "Attempts a login with a malicious SQL payload.",
+      },
+      {
+        key: "insider-threat",
+        name: "Insider Threat",
+        tooltip: "A normal user tries to access admin resources.",
+      },
+    ],
+  },
+  {
+    category: "Network & Reconnaissance",
+    attacks: [
+      {
+        key: "geofence-violation",
+        name: "Geofence Violation",
+        tooltip: "A login attempt from a blocked country.",
+      },
+      {
+        key: "port-scan",
+        name: "Port Scan",
+        tooltip: "Simulates rapid connection attempts to multiple ports.",
+      },
+      {
+        key: "known-c2",
+        name: "Known C2 Contact",
+        tooltip: "A known malicious IP from threat intel is blocked.",
+      },
+    ],
+  },
+  {
+    category: "System & Application",
+    attacks: [
+      {
+        key: "log-tampering",
+        name: "Log Tampering",
+        tooltip: "An attempt to access a fake log-clearing API.",
+      },
+      {
+        key: "camera-tampering",
+        name: "Camera Tampering",
+        tooltip: "Flags a camera's health as anomalous.",
+      },
+      {
+        key: "data-exfiltration",
+        name: "Data Exfiltration",
+        tooltip: "Generates an alert for unusual data transfer.",
+      },
+    ],
+  },
 ];
 
 function AttackControls({ onAttackSimulated }) {
@@ -22,7 +84,14 @@ function AttackControls({ onAttackSimulated }) {
     setLoadingAttack(attackKey);
     const token = localStorage.getItem("authToken");
     try {
-      const response = await fetch("http://localhost:5000/api/simulate/attack", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ type: attackKey }) });
+      const response = await fetch("http://localhost:5000/api/simulate/attack", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ type: attackKey }),
+      });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Simulation failed.");
       openSnackbar("success", data.message);
@@ -42,13 +111,21 @@ function AttackControls({ onAttackSimulated }) {
           <MDTypography variant="h5">Attack Simulation Controls</MDTypography>
           {attackScenarios.map((scenario) => (
             <MDBox key={scenario.category} mt={2}>
-              <MDTypography variant="subtitle2" color="text" fontWeight="medium">{scenario.category}</MDTypography>
+              <MDTypography variant="subtitle2" color="text" fontWeight="medium">
+                {scenario.category}
+              </MDTypography>
               <Grid container spacing={1} mt={0.5}>
                 {scenario.attacks.map((attack) => (
                   <Grid item xs={12} sm={6} md={4} lg={3} key={attack.key}>
                     <Tooltip title={attack.tooltip} placement="top">
                       <MDBox>
-                        <MDButton variant="gradient" color="error" fullWidth onClick={() => handleSimulateAttack(attack.key)} disabled={!!loadingAttack}>
+                        <MDButton
+                          variant="gradient"
+                          color="error"
+                          fullWidth
+                          onClick={() => handleSimulateAttack(attack.key)}
+                          disabled={!!loadingAttack}
+                        >
                           {loadingAttack === attack.key ? "Simulating..." : attack.name}
                         </MDButton>
                       </MDBox>
@@ -60,7 +137,17 @@ function AttackControls({ onAttackSimulated }) {
           ))}
         </MDBox>
       </Card>
-      <MDSnackbar color={snackbar.color} icon={snackbar.color === "success" ? "check" : "warning"} title="Attack Simulation" content={snackbar.message} dateTime="" open={snackbar.open} onClose={closeSnackbar} close={closeSnackbar} bgWhite />
+      <MDSnackbar
+        color={snackbar.color}
+        icon={snackbar.color === "success" ? "check" : "warning"}
+        title="Attack Simulation"
+        content={snackbar.message}
+        dateTime=""
+        open={snackbar.open}
+        onClose={closeSnackbar}
+        close={closeSnackbar}
+        bgWhite
+      />
     </>
   );
 }
