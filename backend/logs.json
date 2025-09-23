@@ -4,9 +4,9 @@
     "userId": 1,
     "action": "LOGIN_SUCCESS",
     "details": {
-      "ip": "::1"
+      "ip": "::ffff:127.0.0.1"
     },
-    "timestamp": "2025-09-22T18:01:17.099Z"
+    "timestamp": "2025-09-22T16:41:52.896Z"
   },
   {
     "id": 2,
@@ -15,10 +15,172 @@
     "details": {
       "rtspUrl": "rtsps://localhost:8322/cam2"
     },
-    "timestamp": "2025-09-22T18:01:17.940Z"
+    "timestamp": "2025-09-22T16:41:53.292Z"
   },
   {
     "id": 3,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-22T16:58:20.386Z"
+  },
+  {
+    "id": 4,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsps://localhost:8322/cam2"
+    },
+    "timestamp": "2025-09-22T16:58:20.771Z"
+  },
+  {
+    "id": 5,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "162.216.150.76"
+    },
+    "timestamp": "2025-09-22T17:42:00.078Z"
+  },
+  {
+    "id": 6,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "179.152.181.155"
+    },
+    "timestamp": "2025-09-22T17:42:01.779Z"
+  },
+  {
+    "id": 7,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "147.185.132.192"
+    },
+    "timestamp": "2025-09-22T17:42:03.423Z"
+  },
+  {
+    "id": 8,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "193.70.87.152"
+    },
+    "timestamp": "2025-09-22T17:42:05.056Z"
+  },
+  {
+    "id": 9,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "198.55.98.125"
+    },
+    "timestamp": "2025-09-22T17:42:07.864Z"
+  },
+  {
+    "id": 10,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "125.21.59.218"
+    },
+    "timestamp": "2025-09-22T17:42:09.921Z"
+  },
+  {
+    "id": 11,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "193.46.255.99"
+    },
+    "timestamp": "2025-09-22T17:42:11.640Z"
+  },
+  {
+    "id": 12,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "193.46.255.20"
+    },
+    "timestamp": "2025-09-22T17:42:13.687Z"
+  },
+  {
+    "id": 13,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "139.59.46.176"
+    },
+    "timestamp": "2025-09-22T17:42:15.772Z"
+  },
+  {
+    "id": 14,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "81.24.0.1"
+    },
+    "timestamp": "2025-09-22T17:42:17.481Z"
+  },
+  {
+    "id": 15,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "13.76.139.207"
+    },
+    "timestamp": "2025-09-22T17:42:19.152Z"
+  },
+  {
+    "id": 16,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "103.246.42.72"
+    },
+    "timestamp": "2025-09-22T17:42:20.575Z"
+  },
+  {
+    "id": 17,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "137.184.9.29"
+    },
+    "timestamp": "2025-09-22T17:42:22.102Z"
+  },
+  {
+    "id": 18,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "79.194.143.100"
+    },
+    "timestamp": "2025-09-22T17:42:23.887Z"
+  },
+  {
+    "id": 19,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-22T18:01:17.099Z"
+  },
+  {
+    "id": 20,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsps://localhost:8322/cam2"
+    },
+    "timestamp": "2025-09-22T18:01:17.940Z"
+  },
+  {
+    "id": 21,
     "userId": 1,
     "action": "LOGIN_STEP_UP_REQUIRED",
     "details": {
@@ -28,7 +190,7 @@
     "timestamp": "2025-09-22T18:01:32.533Z"
   },
   {
-    "id": 4,
+    "id": 22,
     "userId": 1,
     "action": "LOGIN_STEP_UP_REQUIRED",
     "details": {
@@ -38,7 +200,7 @@
     "timestamp": "2025-09-22T18:02:42.391Z"
   },
   {
-    "id": 5,
+    "id": 23,
     "userId": 1,
     "action": "LOGIN_STEP_UP_SUCCESS",
     "details": {
@@ -47,7 +209,7 @@
     "timestamp": "2025-09-22T18:03:17.403Z"
   },
   {
-    "id": 6,
+    "id": 24,
     "userId": 1,
     "action": "VIEW_STREAM",
     "details": {
@@ -56,7 +218,7 @@
     "timestamp": "2025-09-22T18:03:18.131Z"
   },
   {
-    "id": 7,
+    "id": 25,
     "userId": 1,
     "action": "LOGIN_STEP_UP_REQUIRED",
     "details": {
@@ -66,7 +228,7 @@
     "timestamp": "2025-09-22T18:03:29.097Z"
   },
   {
-    "id": 8,
+    "id": 26,
     "userId": 1,
     "action": "OTP_RESENT",
     "details": {
@@ -75,7 +237,7 @@
     "timestamp": "2025-09-22T18:03:41.738Z"
   },
   {
-    "id": 9,
+    "id": 27,
     "userId": 1,
     "action": "LOGIN_STEP_UP_SUCCESS",
     "details": {
@@ -84,7 +246,7 @@
     "timestamp": "2025-09-22T18:04:17.870Z"
   },
   {
-    "id": 10,
+    "id": 28,
     "userId": 1,
     "action": "VIEW_STREAM",
     "details": {
@@ -93,7 +255,7 @@
     "timestamp": "2025-09-22T18:04:18.265Z"
   },
   {
-    "id": 11,
+    "id": 29,
     "userId": 1,
     "action": "LOGIN_STEP_UP_REQUIRED",
     "details": {
@@ -103,7 +265,7 @@
     "timestamp": "2025-09-22T18:04:31.332Z"
   },
   {
-    "id": 12,
+    "id": 30,
     "userId": 1,
     "action": "OTP_RESENT",
     "details": {
@@ -112,7 +274,7 @@
     "timestamp": "2025-09-22T18:04:35.811Z"
   },
   {
-    "id": 13,
+    "id": 31,
     "userId": 1,
     "action": "LOGIN_STEP_UP_SUCCESS",
     "details": {
@@ -121,12 +283,48 @@
     "timestamp": "2025-09-22T18:04:52.971Z"
   },
   {
-    "id": 14,
+    "id": 32,
+    "userId": 1,
+    "action": "CLEAR_ALERTS",
+    "details": {
+      "alertType": "security"
+    },
+    "timestamp": "2025-09-22T18:04:53.410Z"
+  },
+  {
+    "id": 33,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::ffff:127.0.0.1"
+    },
+    "timestamp": "2025-09-22T18:08:55.365Z"
+  },
+  {
+    "id": 34,
     "userId": 1,
     "action": "VIEW_STREAM",
     "details": {
-      "rtspUrl": "rtsp://localhost:8554/cam2"
+      "rtspUrl": "rtsps://localhost:8322/cam2"
     },
-    "timestamp": "2025-09-22T18:04:53.410Z"
+    "timestamp": "2025-09-22T18:08:55.711Z"
+  },
+  {
+    "id": 35,
+    "userId": 1,
+    "action": "VIEW_STREAM",
+    "details": {
+      "rtspUrl": "rtsp://localhost:8554/test"
+    },
+    "timestamp": "2025-09-22T18:33:18.858Z"
+  },
+  {
+    "id": 36,
+    "userId": 1,
+    "action": "CLEAR_ALERTS",
+    "details": {
+      "alertType": "security"
+    },
+    "timestamp": "2025-09-22T18:34:25.167Z"
   }
 ]

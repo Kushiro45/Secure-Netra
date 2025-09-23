@@ -1,67 +1,53 @@
+// frontend/src/layouts/threatlibrary/components/DescriptionParser/index.js
+
 import React from "react";
 import PropTypes from "prop-types";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import Link from "@mui/material/Link";
 import MDTypography from "components/MDTypography";
 import MDBox from "components/MDBox";
 
-// This is our custom parser component.
+// This is the new, robust parser using a dedicated library.
 function DescriptionParser({ text }) {
   if (!text) {
     return null;
   }
 
-  // Regular expression to find Markdown-style links like [text](url)
-  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-
-  // Regular expression to find citation tags like (Citation: name)
+  // --- Citation Handling ---
+  // We still handle citations manually first, as they are a custom format.
   const citationRegex = /\(Citation: ([^)]+)\)/g;
-
-  // 1. Extract and remove all citations from the text first.
   const citations = [];
-  let cleanText = text.replace(citationRegex, (match, citationName) => {
+  const markdownText = text.replace(citationRegex, (match, citationName) => {
     citations.push(citationName.trim());
     return ""; // Remove the citation tag from the text
   });
 
-  // 2. Process the text to split it into parts: plain text and links.
-  const parts = [];
-  let lastIndex = 0;
-  let match;
-
-  while ((match = linkRegex.exec(cleanText)) !== null) {
-    // Add the plain text before the link
-    if (match.index > lastIndex) {
-      parts.push(cleanText.substring(lastIndex, match.index));
-    }
-    // Add the link as a special object
-    const [fullMatch, linkText, url] = match;
-    parts.push({ type: "link", text: linkText, href: url });
-    lastIndex = match.index + fullMatch.length;
-  }
-
-  // Add any remaining plain text after the last link
-  if (lastIndex < cleanText.length) {
-    parts.push(cleanText.substring(lastIndex));
-  }
-
   return (
-    <MDTypography variant="body2" sx={{ lineHeight: 1.8 }}>
-      {/* 3. Render the parts */}
-      {parts.map((part, index) => {
-        if (typeof part === "string") {
-          return <span key={index}>{part}</span>;
-        }
-        if (part.type === "link") {
-          return (
-            <Link href={part.href} target="_blank" rel="noopener noreferrer" key={index}>
-              {part.text}
-            </Link>
-          );
-        }
-        return null;
-      })}
+    <>
+      <ReactMarkdown
+        // Use the remark-gfm plugin for extended features
+        remarkPlugins={[remarkGfm]}
+        // This is the key: we tell the library how to render HTML elements
+        // using our Material Dashboard components for consistent styling.
+        components={{
+          // Render paragraphs with correct styling and spacing
+          p: ({ node, ...props }) => (
+            <MDTypography variant="body2" sx={{ marginBottom: 1.5, lineHeight: 1.8 }} {...props} />
+          ),
+          // Render links using the MUI Link component
+          a: ({ node, ...props }) => <Link target="_blank" rel="noopener noreferrer" {...props} />,
+          // Render bulleted lists correctly
+          ul: ({ node, ...props }) => <MDBox component="ul" sx={{ pl: 4, mb: 1.5 }} {...props} />,
+          li: ({ node, ...props }) => (
+            <MDTypography variant="body2" component="li" sx={{ pb: 0.5 }} {...props} />
+          ),
+        }}
+      >
+        {markdownText}
+      </ReactMarkdown>
 
-      {/* 4. Render the collected citations at the bottom */}
+      {/* Render the collected citations at the bottom */}
       {citations.length > 0 && (
         <MDBox mt={2}>
           <MDTypography variant="caption" fontWeight="bold">
@@ -78,7 +64,7 @@ function DescriptionParser({ text }) {
           ))}
         </MDBox>
       )}
-    </MDTypography>
+    </>
   );
 }
 

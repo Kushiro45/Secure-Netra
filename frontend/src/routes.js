@@ -16,6 +16,7 @@ import Security from "layouts/security";
 import UserManagement from "layouts/usermanagement";
 import Blocklist from "layouts/blocklist";
 import ThreatLibrary from "layouts/threatlibrary"; // NEW: Import the new Threat Library component
+import AttackSimulation from "layouts/attack-simulation";
 import Icon from "@mui/material/Icon";
 import ProtectedRoute from "components/ProtectedRoute";
 
@@ -41,6 +42,16 @@ const routes = [
         route: "/security",
         component: <Security />,
       },
+      // --- ADD THIS NEW ROUTE OBJECT ---
+      {
+        type: "collapse",
+        name: "Attack Simulation",
+        key: "attack-simulation",
+        icon: <Icon fontSize="small">flare</Icon>, // A "flare" or "explosion" icon for attacks
+        route: "/attack-simulation",
+        component: <AttackSimulation />,
+      },
+      // --- END OF NEW ROUTE OBJECT ---
       {
         type: "collapse",
         name: "Tables",
