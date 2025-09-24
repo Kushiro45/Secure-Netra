@@ -7,5 +7,14 @@
     "createdAt": "2025-09-22T18:01:16.901Z",
     "lastLoginIp": "::1",
     "lastLoginUserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0"
+  },
+  {
+    "id": 2,
+    "username": "test",
+    "password": "$2b$10$z/v3jnB/rgdFBk/Mxpi76uBcL/4U.IwSDlDvOvPOaMtiAgenVOAJy",
+    "role": "Viewer",
+    "createdAt": "2025-09-24T17:53:38.953Z",
+    "lastLoginIp": "::1",
+    "lastLoginUserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0"
   }
 ]

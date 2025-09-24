@@ -228,6 +228,26 @@ async function generateCameraOfflineAlert(cameraName) {
   });
 }
 
+async function generateCameraAddedAlert(cameraName, username) {
+  await createAndBroadcastAlert({
+    timestamp: new Date().toISOString(),
+    type: "Configuration Change",
+    sourceIp: "Internal System",
+    threatLevel: "Low",
+    details: `Camera '${cameraName}' was ADDED by user '${username}'.`,
+  });
+}
+
+async function generateCameraRemovedAlert(cameraName, username) {
+  await createAndBroadcastAlert({
+    timestamp: new Date().toISOString(),
+    type: "Configuration Change",
+    sourceIp: "Internal System",
+    threatLevel: "Medium",
+    details: `Camera '${cameraName}' was REMOVED by user '${username}'.`,
+  });
+}
+
 
 async function generateSuccessfulLoginAlert(req, username) {
   await createAndBroadcastAlert({
@@ -353,4 +373,6 @@ module.exports = {
   dismissSecurityAlert,
   generateCameraOnlineAlert,
   generateCameraOfflineAlert,
+  generateCameraRemovedAlert,
+  generateCameraAddedAlert
 };

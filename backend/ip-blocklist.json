@@ -128,5 +128,85 @@
     "ip": "162.243.103.246",
     "reason": "Threat Intelligence Feed: Feodo Tracker Botnet C2",
     "timestamp": "2025-09-24T17:15:39.977Z"
+  },
+  {
+    "ip": "158.51.124.56",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-24T17:29:36.224Z"
+  },
+  {
+    "ip": "186.177.149.192",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-24T17:29:37.393Z"
+  },
+  {
+    "ip": "146.232.93.233",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-24T17:29:37.457Z"
+  },
+  {
+    "ip": "127.10.190.215",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-24T17:29:38.407Z"
+  },
+  {
+    "ip": "185.22.198.200",
+    "reason": "Threat Intel: Known C2 Server",
+    "timestamp": "2025-09-24T17:29:43.068Z"
+  },
+  {
+    "ip": "125.198.115.55",
+    "reason": "Auto-block: Log tampering attempt.",
+    "timestamp": "2025-09-24T17:29:47.037Z"
+  },
+  {
+    "ip": "198.133.70.97",
+    "reason": "Auto-block: Data Exfiltration Anomaly.",
+    "timestamp": "2025-09-24T17:29:47.820Z"
+  },
+  {
+    "ip": "32.105.2.48",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-24T17:52:44.731Z"
+  },
+  {
+    "ip": "46.107.16.161",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-24T17:52:49.795Z"
+  },
+  {
+    "ip": "54.112.183.72",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-24T17:52:51.150Z"
+  },
+  {
+    "ip": "194.110.75.98",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-24T17:52:53.067Z"
+  },
+  {
+    "ip": "202.193.75.43",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-24T17:52:56.658Z"
+  },
+  {
+    "ip": "228.136.185.113",
+    "reason": "Automatic block: Port scan detected.",
+    "timestamp": "2025-09-24T17:53:05.836Z"
+  },
+  {
+    "ip": "199.62.158.109",
+    "reason": "Threat Intel: Known C2 Server",
+    "timestamp": "2025-09-24T17:53:07.432Z"
+  },
+  {
+    "ip": "208.38.229.190",
+    "reason": "Auto-block: Log tampering attempt.",
+    "timestamp": "2025-09-24T17:53:10.529Z"
+  },
+  {
+    "ip": "39.250.107.34",
+    "reason": "Auto-block: Data Exfiltration Anomaly.",
+    "timestamp": "2025-09-24T17:53:16.505Z"
   }
 ]

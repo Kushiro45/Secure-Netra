@@ -6,15 +6,15 @@
     "details": {
       "ip": "::1"
     },
-    "timestamp": "2025-09-24T17:27:43.315Z"
+    "timestamp": "2025-09-24T17:54:31.492Z"
   },
   {
     "id": 2,
     "userId": 1,
     "action": "VIEW_STREAM",
     "details": {
-      "rtspUrl": "rtsp://localhost:8554/cam2"
+      "rtspUrl": "rtsp://localhost:8554/test"
     },
-    "timestamp": "2025-09-24T17:27:44.215Z"
+    "timestamp": "2025-09-24T17:54:36.025Z"
   }
 ]
