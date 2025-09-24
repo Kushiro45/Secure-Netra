@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
+import apiClient from "apiClient";
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -23,7 +24,6 @@ import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 import Footer from "examples/Footer";
 
 // This is the component that renders the table of alerts.
-// ALL axtraneous state and logic has been removed.
 function SecurityAlertsPanel({ alerts }) {
   const getBadgeColor = (level) => {
     switch (level) {
@@ -57,6 +57,7 @@ function SecurityAlertsPanel({ alerts }) {
                 <TableCell>{new Date(alert.timestamp).toLocaleString()}</TableCell>
                 <TableCell>{alert.type}</TableCell>
                 <TableCell>
+                  {/* Check for the specific 'Honeypot' type first */}
                   {alert.type === "Honeypot Triggered" && typeof alert.details === "object" ? (
                     <MDBox sx={{ fontSize: "0.875rem" }}>
                       <MDTypography variant="inherit" color="error" fontWeight="bold">
@@ -68,7 +69,8 @@ function SecurityAlertsPanel({ alerts }) {
                     </MDBox>
                   ) : alert.details?.attemptedUsername ? (
                     `Attempted Login for User: ${alert.details.attemptedUsername}`
-                  ) : typeof alert.details === "string" ? (
+                  ) : // Finally, fall back to rendering simple string details
+                  typeof alert.details === "string" ? (
                     alert.details
                   ) : (
                     JSON.stringify(alert.details)
@@ -110,16 +112,9 @@ function SecurityLog() {
 
   useEffect(() => {
     const fetchInitialAlerts = async () => {
-      // Using the correct "authToken" key
-      const token = localStorage.getItem("authToken");
       try {
-        const response = await fetch("http://localhost:5000/api/alerts", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setAlerts(data);
-        }
+        const { data } = await apiClient("/api/alerts");
+        setAlerts(data);
       } catch (error) {
         console.error("Failed to fetch initial alerts:", error);
       }

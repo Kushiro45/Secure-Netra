@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import apiClient from "apiClient"; // IMPORTED
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -71,12 +72,8 @@ function ThreatLibrary() {
   useEffect(() => {
     const fetchTactics = async () => {
       try {
-        const token = localStorage.getItem("authToken");
-        const response = await fetch("http://localhost:5000/api/threat-intel/tactics", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!response.ok) throw new Error("Failed to fetch tactics.");
-        const allTactics = await response.json();
+        // REPLACED FETCH
+        const allTactics = await apiClient("/api/threat-intel/tactics");
         const filteredTactics = allTactics.filter((t) => RELEVANT_TACTICS.includes(t.shortname));
         setTactics(filteredTactics);
       } catch (error) {

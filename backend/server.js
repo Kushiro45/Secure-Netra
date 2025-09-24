@@ -6,7 +6,9 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { spawn } = require("child_process");
 const path = require("path");
-const http = require("http");
+const http = require("http"); // HTTPS: Needed for the redirect server
+const https = require("https"); // HTTPS: Import the HTTPS module
+const fs = require("fs"); // HTTPS: Import the File System module to read certs
 require("dotenv").config();
 
 const { authMiddleware, adminOnly } = require("./authMiddleware");
@@ -20,10 +22,33 @@ const ipInfoService = require("./ip-info-service");
 const threatIntelService = require("./threat-intel-service");
 const geofenceService = require("./geofence-service");
 const threatIntelSettingsService = require("./threat-intel-settings-service");
-const abuseIpDbService = require("./abuseipdb-service"); // NEW: Import the service
+const abuseIpDbService = require("./abuseipdb-service");
 
 const app = express();
-const server = http.createServer(app);
+
+// --- CORS CONFIGURATION for HTTPS ---
+// Define the list of allowed origins (your frontend URLs)
+const allowedOrigins = [
+  "https://localhost:3000",
+  "http://localhost:3000", // Good to keep this for flexibility
+];
+
+const corsOptions = {
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) === -1) {
+      const msg = "The CORS policy for this site does not allow access from the specified Origin.";
+      return callback(new Error(msg), false);
+    }
+    return callback(null, true);
+  },
+  methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+  credentials: true, // Allow cookies to be sent
+};
+
+app.use(cors(corsOptions));
+app.use(express.json());
 
 // --- START: ADD OTP IN-MEMORY STORE AND HELPER ---
 const otpStore = new Map();
@@ -41,41 +66,33 @@ function generateOTP(userId) {
 }
 // --- END: ADD OTP IN-MEMORY STORE AND HELPER ---
 
-app.use(cors());
-app.use(express.json());
-
+// =================================================================
+// START: "ZERO TRUST" POLICY ENFORCEMENT POINT (PEP) - The Gatekeeper
+// =================================================================
 const gatekeeper = (req, res, next) => {
   // Get the source IP address of the incoming request.
-  // We use req.ip, which Express provides. It's smart enough to handle
-  // proxies (like Nginx or a load balancer) if configured.
   const sourceIp = req.ip;
 
   // Use our new, highly-optimized function to check if the IP is on the blocklist.
   if (blocklistService.isIpBlocked(sourceIp)) {
     // If the IP is blocked:
-    // 1. Log the attempt for forensic analysis. This is crucial.
+    // 1. Log the attempt for forensic analysis.
     console.warn(`[GATEKEEPER] Denied blocked IP: ${sourceIp} for resource: ${req.method} ${req.originalUrl}`);
     logService.addLog(null, "BLOCKED_IP_DENIED", { ip: sourceIp, resource: `${req.method} ${req.originalUrl}` });
 
-    // 2. Immediately terminate the request. We send a generic 403 Forbidden
-    //    status. We don't want to give the attacker any extra information.
+    // 2. Immediately terminate the request with a generic 403 Forbidden status.
     return res.status(403).json({ message: "Forbidden" });
   }
 
-  // If the IP is not blocked, allow the request to proceed to the next
-  // middleware or route handler in the chain.
+  // If the IP is not blocked, allow the request to proceed.
   next();
 };
 
-// We register our gatekeeper globally. This is the most important step.
-// It will now be the very first piece of logic to run for every API call.
+// Register the gatekeeper globally to run for every API call.
 app.use(gatekeeper);
-
 // =================================================================
 // END: "ZERO TRUST" POLICY ENFORCEMENT POINT (PEP)
 // =================================================================
-
-
 
 
 // =================================================================
@@ -173,6 +190,7 @@ function startStream(rtspUrl, wsPort, username) {
   });
 }
 
+// --- START: REPLACEMENT FOR /api/login ---
 app.post("/api/login", async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -223,7 +241,7 @@ app.post("/api/login", async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 });
-// --- END: REPLACEMENT FOR /api/login ---```
+// --- END: REPLACEMENT FOR /api/login ---
 
 // --- START: ADD THIS NEW ENDPOINT ---
 app.post("/api/login/step-up", async (req, res) => {
@@ -283,17 +301,14 @@ app.post("/api/login/resend-otp", async (req, res) => {
       return res.status(401).json({ message: "Invalid or expired verification session." });
     }
 
-    // Find the user to associate the OTP with
     const user = await userService.findUserById(decoded.id);
     if (!user) {
       return res.status(404).json({ message: "User not found." });
     }
 
-    // Generate a new OTP and log it to the console for the demo
     const newOtp = generateOTP(user.id);
     console.log(`\n\n--- (RESEND) NEW OTP FOR ${user.username}: ${newOtp} ---\n\n`);
 
-    // Log the event
     await logService.addLog(user.id, "OTP_RESENT", { ip: req.ip });
 
     res.status(200).json({ message: "A new OTP has been sent." });
@@ -475,10 +490,6 @@ app.get("/api/ip-info/:ip", authMiddleware, adminOnly, async (req, res) => {
 // =================================================================
 // EXPANDED ATTACK SIMULATION ENDPOINT
 // =================================================================
-
-// =================================================================
-// FULLY CORRECTED ATTACK SIMULATION ENDPOINT
-// =================================================================
 app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => {
   const { type } = req.body;
   if (!type) return res.status(400).json({ message: "Simulation type is required." });
@@ -492,7 +503,7 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
         for (let i = 0; i < 5; i++) {
           await alertsService.generateFailedLoginAlert(ip, "admin");
         }
-        break; // Break here, the functions inside handle the block
+        break;
 
       case "credential-stuffing":
         const ips = [getNewAttackerIp(), getNewAttackerIp(), getNewAttackerIp()];
@@ -514,7 +525,7 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
 
       case "insider-threat":
         await alertsService.generatePrivilegeEscalationAlert("testuser", ip, "GET /api/users");
-        break; // No block needed, the alert is the goal
+        break;
 
       case "geofence-violation":
         const geoIp = "81.24.0.1"; // Static IP from Romania
@@ -532,7 +543,6 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
         const knownBadIp = getNewAttackerIp();
         await blocklistService.blockIP({ ip: knownBadIp, reason: "Threat Intel: Known C2 Server" });
         await alertsService.generateKnownThreatAlert(knownBadIp, "GET /api/cameras");
-        await blocklistService.blockIP({ ip: knownBadIp, reason: "Threat Intel: Known C2 Server" });
         break;
 
       case "log-tampering":
@@ -551,7 +561,6 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
 
       case "data-exfiltration":
         await alertsService.generateDataExfiltrationAlert(ip, "5.2 GB");
-        // THIS IS THE FIX: We now block the IP.
         await blocklistService.blockIP({ ip, reason: "Auto-block: Data Exfiltration Anomaly." });
         break;
 
@@ -559,7 +568,6 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
         return res.status(400).json({ message: "Invalid simulation type." });
     }
 
-    // THIS IS THE FIX: Wait a moment for file writes to complete
     await new Promise(resolve => setTimeout(resolve, 100));
 
     res.json({ message: `Simulation '${type}' completed successfully.` });
@@ -616,14 +624,9 @@ app.get("/api/threat-intel/techniques/:tactic", authMiddleware, adminOnly, (req,
   }
 });
 
-// =================================================================
-// NEW ENDPOINT FOR THREAT LIBRARY INTEGRATION
-// =================================================================
 app.get("/api/threat-intel/technique/:techniqueId", authMiddleware, (req, res) => {
   try {
     const { techniqueId } = req.params;
-    // The threatIntelService already has a function to get all techniques,
-    // we just need to find the specific one.
     const technique = threatIntelService.getTechniqueById(techniqueId);
     if (!technique) {
       return res.status(404).json({ message: "Technique not found." });
@@ -635,9 +638,6 @@ app.get("/api/threat-intel/technique/:techniqueId", authMiddleware, (req, res) =
 });
 
 
-// =================================================================
-// START: (NEW) THREAT INTELLIGENCE SETTINGS API ENDPOINTS
-// =================================================================
 app.get("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res) => {
     try {
         const settings = await threatIntelSettingsService.getSettings();
@@ -655,7 +655,6 @@ app.put("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res
         }
         const updatedSettings = await threatIntelSettingsService.updateSettings({ updateIntervalHours });
         
-        // Restart the scheduler with the new interval
         scheduleThreatIntelUpdates(updatedSettings.updateIntervalHours);
 
         await logService.addLog(req.user.id, "THREAT_INTEL_INTERVAL_UPDATED", { newIntervalHours: updatedSettings.updateIntervalHours });
@@ -664,23 +663,11 @@ app.put("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res
         res.status(500).json({ message: "Error updating threat intelligence settings." });
     }
 });
-// =================================================================
-// END: THREAT INTELLIGENCE SETTINGS API ENDPOINTS
-// =================================================================
-
 
 app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
-  // The frontend will provide the camera's unique path (like "cam1" or "cam2") in the URL.
   const { cameraPath } = req.params;
-
   try {
-    // MediaMTX has a built-in API server, which runs on port 9997 by default.
-    // We will query its "/v3/paths/get/" endpoint to get live data.
     const apiResponse = await fetch(`http://localhost:9997/v3/paths/get/${cameraPath}`);
-
-    // If a stream is not currently active (i.e., no one is viewing it and it was
-    // set to run on demand), the MediaMTX API will correctly return a 404 Not Found.
-    // We'll treat this as an "inactive" state.
     if (apiResponse.status === 404) {
       return res.json({
         status: "inactive",
@@ -689,32 +676,19 @@ app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
         isSecure: false,
       });
     }
-    
-    // If we get any other error, we should report it.
     if (!apiResponse.ok) {
       throw new Error(`MediaMTX API responded with status: ${apiResponse.status}`);
     }
-
-    // If the request was successful, we parse the JSON response from MediaMTX.
     const streamData = await apiResponse.json();
-    
-    // Now we'll process the technical data from MediaMTX into a simple format.
     let encryptionType = "Unsecure (RTSP/WS)";
     let isSecure = false;
-
-    // We check how the source (the FFmpeg command) is connected to MediaMTX.
     if (streamData.source && streamData.source.type === "rtspSession") {
-      // The MediaMTX API helpfully tells us if the transport is "tls" (secure).
       if (streamData.source.transport === "tls") {
         encryptionType = "Secure (RTSPS)";
         isSecure = true;
       }
     }
-    
-    // The "readerCount" property tells us how many clients are currently watching the stream.
     const connectedClients = streamData.readerCount || 0;
-
-    // Finally, we send our clean, simple object back to the frontend.
     res.json({
       status: "active",
       connectedClients,
@@ -849,17 +823,11 @@ const honeypotEndpoints = [
 honeypotEndpoints.forEach(path => {
   app.all(path, async (req, res) => {
     const attackerIp = req.ip;
-
-    // 1. Log the intrusion attempt (this also broadcasts the alert).
     await alertsService.generateHoneypotAlert(req);
-
-    // 2. NEW: Immediately block the attacker's IP address.
     await blocklistService.blockIP({
       ip: attackerIp,
       reason: `Automatic block: Honeypot endpoint (${req.originalUrl}) triggered.`,
     });
-
-    // 3. Respond with a fake but plausible error message to the attacker.
     res.status(403).json({
       error: "Forbidden",
       message: "You do not have the required administrative privileges to access this resource."
@@ -870,15 +838,47 @@ honeypotEndpoints.forEach(path => {
 // END: HONEYPOT ENDPOINTS
 // =================================================================
 
-const PORT = process.env.PORT || 5000;
-server.listen(PORT, async () => {
-  console.log(`Server is running on port ${PORT}`);
+
+// =================================================================
+// START: HTTPS SERVER SETUP
+// =================================================================
+
+// Define ports for HTTP and HTTPS
+const HTTP_PORT = process.env.PORT || 5000;
+const HTTPS_PORT = process.env.HTTPS_PORT || 8443;
+
+// SSL/TLS certificate options
+const options = {
+  key: fs.readFileSync(path.join(__dirname, "../mediamtx/server.key")),
+  cert: fs.readFileSync(path.join(__dirname, "../mediamtx/server.crt")),
+};
+
+// Create the secure HTTPS server
+const httpsServer = https.createServer(options, app);
+
+httpsServer.listen(HTTPS_PORT, async () => {
+  console.log(`✅ HTTPS Server is running on port ${HTTPS_PORT}`);
   
+  // Initialize dynamic background tasks
   try {
     const settings = await threatIntelSettingsService.getSettings();
     scheduleThreatIntelUpdates(settings.updateIntervalHours);
   } catch (error) {
-    console.error("Failed to initialize threat intelligence scheduler:", error);
-    scheduleThreatIntelUpdates(4);
+    console.error("Failed to initialize threat intelligence scheduler, using default:", error);
+    // Fallback to a default interval if settings can't be loaded
+    scheduleThreatIntelUpdates(4); 
   }
 });
+
+// Create an insecure HTTP server that redirects to HTTPS
+const httpServer = http.createServer((req, res) => {
+  res.writeHead(301, { Location: `https://localhost:${HTTPS_PORT}${req.url}` });
+  res.end();
+});
+
+httpServer.listen(HTTP_PORT, () => {
+  console.log(`ℹ️ HTTP server is running on port ${HTTP_PORT} and will redirect to HTTPS.`);
+});
+// =================================================================
+// END: HTTPS SERVER SETUP
+// =================================================================

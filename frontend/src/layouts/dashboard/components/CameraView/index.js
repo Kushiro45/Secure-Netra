@@ -2,109 +2,101 @@
 
 import { useState, useEffect, useRef } from "react";
 import PropTypes from "prop-types";
-import JsmpegPlayer from "@cycjimmy/jsmpeg-player";
+import Hls from "hls.js";
 
-// @mui material components
 import Icon from "@mui/material/Icon";
 import IconButton from "@mui/material/IconButton";
 import CircularProgress from "@mui/material/CircularProgress";
-
-// Material Dashboard 2 React components
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDBadge from "components/MDBadge";
+import apiClient from "apiClient";
 
 function CameraView({ camera, onRemove }) {
-  const [streamUrl, setStreamUrl] = useState(null);
+  const videoPlayerRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isOnline, setIsOnline] = useState(false);
-  const videoCanvasRef = useRef(null);
   const [streamDetails, setStreamDetails] = useState(null);
 
   const fetchStreamDetails = async () => {
-    // For your static YAML config, the camera 'path' is its name (e.g., 'cam1', 'cam2').
-    // The `camera.name` from props will be used as the path.
     const cameraPath = camera.name;
-    if (!cameraPath) return; // Don't run if there's no path
+    if (!cameraPath) return;
 
     try {
-      const token = localStorage.getItem("authToken");
-      const response = await fetch(`http://localhost:5000/api/stream-details/${cameraPath}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) {
-        throw new Error("Failed to fetch stream details from the server.");
-      }
-      const data = await response.json();
+      const { data } = await apiClient(`/api/stream-details/${cameraPath}`);
       setStreamDetails(data);
     } catch (err) {
       console.error("Error fetching stream details:", err);
-      // Set a default error state so the UI can show something is wrong
       setStreamDetails({ connectedClients: "?", encryptionType: "Unknown", isSecure: false });
     }
   };
 
   useEffect(() => {
-    const startStreamForCamera = async () => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const token = localStorage.getItem("authToken");
-        const response = await fetch("http://localhost:5000/api/start-stream", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ rtspUrl: camera.rtspUrl }),
-        });
-        if (!response.ok) {
-          setIsOnline(false);
-          const errorData = await response.json();
-          throw new Error(errorData.message || "Failed to start stream");
-        }
-        const data = await response.json();
-        const wsUrl = `ws://localhost:${data.wsPort}`;
-        setStreamUrl(wsUrl);
-      } catch (err) {
-        setIsOnline(false);
-        console.error(`Error starting stream for ${camera.name}:`, err);
-        setError(err.message);
-        setIsLoading(false);
-      }
-    };
-    startStreamForCamera();
-  }, [camera.rtspUrl, camera.name]);
+    setIsLoading(true);
+    setError(null);
+    setIsOnline(false);
+    setStreamDetails(null); // Reset details on camera change
 
-  useEffect(() => {
-    let player;
-    if (streamUrl && videoCanvasRef.current) {
-      player = new JsmpegPlayer.Player(streamUrl, {
-        canvas: videoCanvasRef.current,
-        autoplay: true,
-        onPlay: () => {
-          setIsLoading(false);
-          setIsOnline(true);
-          setError(null);
-          fetchStreamDetails();
-        },
-        onStalled: () => {
-          setIsOnline(false);
-          setError("Stream connection is unstable.");
-        },
-        onEnded: () => {
-          setIsOnline(false);
-          setError("Stream has ended.");
-        },
-      });
+    const hlsUrl = `${process.env.REACT_APP_MTX_HLS_URL}/${camera.name}/index.m3u8`;
+    const videoElement = videoPlayerRef.current;
+    let hlsPlayer;
+
+    if (!videoElement) {
+      return;
     }
-    return () => {
-      if (player) {
-        player.destroy();
+
+    if (Hls.isSupported()) {
+      hlsPlayer = new Hls();
+      hlsPlayer.loadSource(hlsUrl);
+      hlsPlayer.attachMedia(videoElement);
+
+      hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
+        videoElement.play().catch(() => console.error("Autoplay was prevented."));
+        setIsLoading(false);
+        setIsOnline(true);
+        fetchStreamDetails();
+      });
+
+      hlsPlayer.on(Hls.Events.ERROR, (event, data) => {
+        if (data.fatal) {
+          setError(`Stream error: ${data.details}`);
+          setIsLoading(false);
+          setIsOnline(false);
+        }
+      });
+    } else if (videoElement.canPlayType("application/vnd.apple.mpegurl")) {
+      videoElement.src = hlsUrl;
+      videoElement.addEventListener("loadedmetadata", () => {
+        videoElement.play().catch(() => console.error("Autoplay was prevented."));
+        setIsLoading(false);
+        setIsOnline(true);
+        fetchStreamDetails();
+      });
+      videoElement.addEventListener("error", () => {
+        setError("Could not load the stream.");
+        setIsLoading(false);
+        setIsOnline(false);
+      });
+    } else {
+      setError("HLS is not supported in this browser.");
+      setIsLoading(false);
+    }
+
+    // Set up an interval to periodically refresh stream details
+    const intervalId = setInterval(() => {
+      if (isOnline) {
+        fetchStreamDetails();
       }
+    }, 10000); // Refresh every 10 seconds
+
+    return () => {
+      if (hlsPlayer) {
+        hlsPlayer.destroy();
+      }
+      clearInterval(intervalId); // Clear the interval on cleanup
     };
-  }, [streamUrl]);
+  }, [camera.name, isOnline]); // Re-run effect if isOnline changes to set/clear interval
 
   return (
     <MDBox
@@ -120,16 +112,14 @@ function CameraView({ camera, onRemove }) {
         },
       }}
     >
-      {/* --- SMALLER, TRANSLUCENT STATUS BOX --- */}
       <MDBox
         sx={{
           position: "absolute",
           top: "8px",
           left: "8px",
-          py: "1px", // Reduced vertical padding
-          px: "7px", // Reduced horizontal padding
+          py: "1px",
+          px: "7px",
           borderRadius: "6px",
-          // Translucent colors
           backgroundColor: isOnline ? "rgba(46, 204, 113, 0.7)" : "rgba(231, 76, 60, 0.7)",
           backdropFilter: "blur(4px)",
           zIndex: 2,
@@ -160,7 +150,7 @@ function CameraView({ camera, onRemove }) {
         <IconButton
           onClick={(e) => {
             e.stopPropagation();
-            onRemove(camera.id);
+            onRemove();
           }}
           size="small"
           sx={{
@@ -173,7 +163,6 @@ function CameraView({ camera, onRemove }) {
         </IconButton>
       </MDBox>
 
-      {/* --- ENHANCED NAMEPLATE --- */}
       <MDBox
         sx={{
           position: "absolute",
@@ -191,49 +180,61 @@ function CameraView({ camera, onRemove }) {
         </MDTypography>
       </MDBox>
 
-      {streamDetails &&
-        streamDetails.status === "active" &&
-        // --- This is a ternary operator. It checks if the stream is secure. ---
-        (streamDetails.isSecure ? (
-          // If TRUE (stream is secure), display the full information box.
+      {/* --- RESOLVED CONFLICT BLOCK --- */}
+      {isOnline &&
+        (camera.rtspUrl.startsWith("rtsps://") ? (
           <MDBox
             sx={{
               position: "absolute",
-              bottom: "36px",
-              left: "8px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "4px",
+              bottom: "8px",
+              right: "8px",
               zIndex: 2,
-              backgroundColor: "rgba(0, 0, 0, 0.5)",
-              padding: "4px 8px",
-              borderRadius: "6px",
+              textAlign: "right",
+              px: "8px",
             }}
           >
             <MDBadge badgeContent="Secure" color="success" variant="gradient" size="sm" container />
-            <MDTypography variant="caption" color="white" fontWeight="light">
-              Encryption: {streamDetails.encryptionType}
-            </MDTypography>
-            <MDTypography variant="caption" color="white" fontWeight="light">
-              Viewers: {streamDetails.connectedClients}
-            </MDTypography>
+            {streamDetails && (
+              <>
+                <MDTypography
+                  variant="caption"
+                  color="white"
+                  fontWeight="light"
+                  sx={{ display: "block", mt: 0.5 }}
+                >
+                  {streamDetails.encryptionType}
+                </MDTypography>
+                <MDTypography
+                  variant="caption"
+                  color="white"
+                  fontWeight="light"
+                  sx={{ display: "block" }}
+                >
+                  Viewers: {streamDetails.connectedClients}
+                </MDTypography>
+              </>
+            )}
           </MDBox>
         ) : (
-          // If FALSE (stream is unsecure), display only a single, small badge.
           <MDBox
             sx={{
               position: "absolute",
-              bottom: "8px", // Positioned in the corner
-              right: "8px", // Positioned in the corner
+              bottom: "8px",
+              right: "8px",
               zIndex: 2,
             }}
           >
-            <MDBadge badgeContent="Unsecure" color="error" variant="gradient" size="xs" container />
+            <MDBadge badgeContent="Unsecure" color="error" variant="gradient" size="sm" container />
           </MDBox>
         ))}
+      {/* --- END RESOLVED BLOCK --- */}
 
-      <canvas
-        ref={videoCanvasRef}
+      <video
+        ref={videoPlayerRef}
+        autoPlay
+        muted
+        playsInline
+        controls={false}
         style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }}
       />
 

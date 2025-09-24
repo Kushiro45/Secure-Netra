@@ -1,6 +1,7 @@
 // frontend/src/layouts/dashboard/index.js
 
 import { useState, useEffect, useCallback } from "react";
+import apiClient from "apiClient";
 import Grid from "@mui/material/Grid";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
@@ -29,15 +30,9 @@ function Dashboard() {
 
   const { showNotification, fetchSecurityAlerts } = useNotification();
 
-  const getToken = () => localStorage.getItem("authToken");
-
   const fetchCameras = useCallback(async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/cameras", {
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
-      if (!response.ok) throw new Error("Failed to fetch cameras.");
-      const data = await response.json();
+      const data = await apiClient("/api/cameras");
       setCameras(data);
     } catch (error) {
       console.error("Error fetching cameras:", error);
@@ -58,15 +53,13 @@ function Dashboard() {
 
   const handleAddCamera = async () => {
     if (newCameraName && newCameraUrl) {
-      const newCamera = { id: Date.now(), name: newCameraName, rtspUrl: newCameraUrl };
+      const newCameraData = { name: newCameraName, rtspUrl: newCameraUrl };
       try {
-        const response = await fetch("http://localhost:5000/api/cameras", {
+        const addedCamera = await apiClient("/api/cameras", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
-          body: JSON.stringify(newCamera),
+          body: JSON.stringify(newCameraData),
         });
-        if (!response.ok) throw new Error("Failed to add camera.");
-        setCameras((prevCameras) => [...prevCameras, newCamera]);
+        setCameras((prevCameras) => [...prevCameras, addedCamera]);
         showNotification({
           color: "success",
           icon: "add_to_queue",
@@ -89,12 +82,14 @@ function Dashboard() {
   const handleRemoveCamera = useCallback(
     async (id) => {
       const cameraToRemove = cameras.find((c) => c.id === id);
+      if (!cameraToRemove) {
+        console.error("Attempted to remove a camera that does not exist in the state.");
+        return;
+      }
       try {
-        const response = await fetch(`http://localhost:5000/api/cameras/${id}`, {
+        await apiClient(`/api/cameras/${id}`, {
           method: "DELETE",
-          headers: { Authorization: `Bearer ${getToken()}` },
         });
-        if (!response.ok) throw new Error("Failed to remove camera.");
         setCameras((prevCameras) => prevCameras.filter((camera) => camera.id !== id));
         showNotification({
           color: "info",
@@ -158,7 +153,10 @@ function Dashboard() {
               <Icon fontSize="large">close</Icon>
             </IconButton>
             <MDBox sx={{ width: "100%", height: "100%", maxWidth: "1600px" }}>
-              <CameraView camera={fullscreenCamera} onRemove={handleRemoveFromFullscreen} />
+              <CameraView
+                camera={fullscreenCamera}
+                onRemove={() => handleRemoveFromFullscreen(fullscreenCamera.id)}
+              />
             </MDBox>
           </MDBox>
         ) : (
@@ -174,27 +172,18 @@ function Dashboard() {
               </Button>
             </MDBox>
             <Grid container spacing={3}>
-              {cameras.length > 0 ? (
-                cameras.map((camera) => (
-                  <Grid item xs={12} md={6} lg={4} key={camera.id}>
-                    <MDBox onClick={() => setFullscreenCamera(camera)} sx={{ cursor: "pointer" }}>
-                      <CameraView camera={camera} onRemove={handleRemoveCamera} />
-                    </MDBox>
-                  </Grid>
-                ))
-              ) : (
-                <Grid item xs={12}>
-                  <MDTypography
-                    variant="button"
-                    color="text"
-                    fontWeight="light"
-                    textAlign="center"
-                    width="100%"
-                  >
-                    No cameras added yet. Click &apos;Add Camera&apos; to get started.
-                  </MDTypography>
+              {cameras.map((camera) => (
+                <Grid item xs={12} md={6} lg={4} key={camera.id}>
+                  <MDBox onClick={() => setFullscreenCamera(camera)} sx={{ cursor: "pointer" }}>
+                    {/* ================================================================= */}
+                    {/* THE FIX IS HERE: We pass an arrow function to onRemove */}
+                    {/* This ensures that when the button inside CameraView is clicked, */}
+                    {/* it calls our function with the correct camera.id from this loop. */}
+                    <CameraView camera={camera} onRemove={() => handleRemoveCamera(camera.id)} />
+                    {/* ================================================================= */}
+                  </MDBox>
                 </Grid>
-              )}
+              ))}
             </Grid>
             <MDBox mt={4.5}>
               <Grid container spacing={3}>
