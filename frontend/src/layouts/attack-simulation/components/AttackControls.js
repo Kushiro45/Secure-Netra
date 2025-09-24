@@ -6,6 +6,11 @@ import MDTypography from "components/MDTypography";
 import MDButton from "components/MDButton";
 import MDSnackbar from "components/MDSnackbar";
 
+// --- START: IMPORT THE CENTRALIZED API CLIENT ---
+// This ensures all API calls are consistent, secure, and use the HTTPS endpoint from your .env file.
+import apiClient from "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/frontend/src/apiClient.js"; // Note: Adjust this path if your apiClient.js is located elsewhere
+// --- END: IMPORT THE CENTRALIZED API CLIENT ---
+
 const attackScenarios = [
   {
     category: "Credential & Access Attacks",
@@ -80,31 +85,32 @@ function AttackControls({ onAttackSimulated }) {
   const openSnackbar = (color, message) => setSnackbar({ open: true, color, message });
   const closeSnackbar = () => setSnackbar({ ...snackbar, open: false });
 
+  // --- REFACTORED to use apiClient for a secure, clean HTTPS request ---
   const handleSimulateAttack = async (attackKey) => {
     setLoadingAttack(attackKey);
-    const token = localStorage.getItem("authToken");
     try {
-      const response = await fetch("http://localhost:5000/api/simulate/attack", {
+      // Replaced the manual 'fetch' with our smart apiClient.
+      // It automatically handles the HTTPS URL, authentication token, headers, and error checking.
+      const data = await apiClient("/api/simulate/attack", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify({ type: attackKey }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Simulation failed.");
+
+      // All existing success logic is preserved.
       openSnackbar("success", data.message);
       onAttackSimulated();
     } catch (error) {
+      // All existing error handling is preserved.
       console.error(`Error simulating ${attackKey}:`, error);
       openSnackbar("error", `Error: ${error.message}`);
     } finally {
+      // All existing state cleanup is preserved.
       setLoadingAttack(null);
     }
   };
 
   return (
+    // The component's JSX (visual structure) is completely unchanged.
     <>
       <Card>
         <MDBox p={2}>
@@ -151,5 +157,6 @@ function AttackControls({ onAttackSimulated }) {
     </>
   );
 }
+
 AttackControls.propTypes = { onAttackSimulated: PropTypes.func.isRequired };
 export default AttackControls;

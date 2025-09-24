@@ -63,5 +63,75 @@
     "ip": "162.243.103.246",
     "reason": "Threat Intelligence Feed: Feodo Tracker Botnet C2",
     "timestamp": "2025-09-24T19:22:01.655Z"
+  },
+  {
+    "ip": "158.51.124.56",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-24T19:54:57.468Z"
+  },
+  {
+    "ip": "55.14.108.43",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-24T19:59:09.240Z"
+  },
+  {
+    "ip": "97.17.32.34",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-24T20:16:26.753Z"
+  },
+  {
+    "ip": "224.71.142.23",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-24T20:16:28.043Z"
+  },
+  {
+    "ip": "249.220.185.165",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-24T20:16:28.080Z"
+  },
+  {
+    "ip": "160.66.203.144",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-24T20:16:28.121Z"
+  },
+  {
+    "ip": "242.51.163.26",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-24T20:16:29.554Z"
+  },
+  {
+    "ip": "64.200.168.181",
+    "reason": "Automatic block: Port scan detected.",
+    "timestamp": "2025-09-24T20:16:34.712Z"
+  },
+  {
+    "ip": "66.254.77.138",
+    "reason": "Threat Intel: Known C2 Server",
+    "timestamp": "2025-09-24T20:16:36.231Z"
+  },
+  {
+    "ip": "83.147.77.31",
+    "reason": "Auto-block: Log tampering attempt.",
+    "timestamp": "2025-09-24T20:16:37.536Z"
+  },
+  {
+    "ip": "254.73.127.43",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-24T20:42:05.308Z"
+  },
+  {
+    "ip": "68.143.123.121",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-24T20:42:07.012Z"
+  },
+  {
+    "ip": "40.238.187.30",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-24T20:47:14.459Z"
+  },
+  {
+    "ip": "184.228.102.140",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-24T20:47:15.737Z"
   }
 ]

@@ -91,5 +91,41 @@
       "ip": "::1"
     },
     "timestamp": "2025-09-24T19:30:11.173Z"
+  },
+  {
+    "id": 11,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "62.37.23.132"
+    },
+    "timestamp": "2025-09-24T20:16:48.686Z"
+  },
+  {
+    "id": 12,
+    "userId": 1,
+    "action": "THREAT_INTEL_INTERVAL_UPDATED",
+    "details": {
+      "newIntervalHours": 1
+    },
+    "timestamp": "2025-09-24T20:16:58.747Z"
+  },
+  {
+    "id": 13,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-24T20:19:04.729Z"
+  },
+  {
+    "id": 14,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-24T20:29:20.489Z"
   }
 ]

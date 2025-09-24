@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
-import apiClient from "apiClient";
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -23,7 +22,13 @@ import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 import Footer from "examples/Footer";
 
+// --- START: IMPORT THE CENTRALIZED API CLIENT ---
+// This will be used for the initial secure HTTPS fetch.
+import apiClient from "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/frontend/src/apiClient.js"; // Note: Adjust path if your apiClient.js is located elsewhere
+// --- END: IMPORT THE CENTRALIZED API CLIENT ---
+
 // This is the component that renders the table of alerts.
+// It is a "dumb" component that just displays data and is UNCHANGED.
 function SecurityAlertsPanel({ alerts }) {
   const getBadgeColor = (level) => {
     switch (level) {
@@ -57,7 +62,6 @@ function SecurityAlertsPanel({ alerts }) {
                 <TableCell>{new Date(alert.timestamp).toLocaleString()}</TableCell>
                 <TableCell>{alert.type}</TableCell>
                 <TableCell>
-                  {/* Check for the specific 'Honeypot' type first */}
                   {alert.type === "Honeypot Triggered" && typeof alert.details === "object" ? (
                     <MDBox sx={{ fontSize: "0.875rem" }}>
                       <MDTypography variant="inherit" color="error" fontWeight="bold">
@@ -69,8 +73,7 @@ function SecurityAlertsPanel({ alerts }) {
                     </MDBox>
                   ) : alert.details?.attemptedUsername ? (
                     `Attempted Login for User: ${alert.details.attemptedUsername}`
-                  ) : // Finally, fall back to rendering simple string details
-                  typeof alert.details === "string" ? (
+                  ) : typeof alert.details === "string" ? (
                     alert.details
                   ) : (
                     JSON.stringify(alert.details)
@@ -106,14 +109,15 @@ SecurityAlertsPanel.propTypes = {
   alerts: PropTypes.arrayOf(PropTypes.object).isRequired,
 };
 
-// This is the main page component that fetches data and handles the WebSocket connection.
+// This is the main page component where the logic has been updated.
 function SecurityLog() {
   const [alerts, setAlerts] = useState([]);
 
   useEffect(() => {
+    // --- REFACTORED to use apiClient for the initial secure HTTPS fetch ---
     const fetchInitialAlerts = async () => {
       try {
-        const { data } = await apiClient("/api/alerts");
+        const data = await apiClient("/api/alerts");
         setAlerts(data);
       } catch (error) {
         console.error("Failed to fetch initial alerts:", error);
@@ -121,20 +125,27 @@ function SecurityLog() {
     };
     fetchInitialAlerts();
 
-    const ws = new WebSocket("ws://localhost:9998");
-    ws.onopen = () => console.log("Alerts WebSocket connected on Security Log page.");
-    ws.onclose = () => console.log("Alerts WebSocket disconnected.");
+    // --- REFACTORED to use a configurable WSS (Secure WebSocket) URL ---
+    // Read the secure WebSocket URL from environment variables, with a fallback.
+    const wsUrl = process.env.REACT_APP_WS_URL || "wss://localhost:9998";
+    const ws = new WebSocket(wsUrl);
+
+    // All WebSocket event handling logic is preserved.
+    ws.onopen = () => console.log("Secure Alerts WebSocket connected on Security Log page.");
+    ws.onclose = () => console.log("Secure Alerts WebSocket disconnected.");
     ws.onmessage = (event) => {
       const newAlert = JSON.parse(event.data);
-      // Prepend the new alert to the existing list
+      // The logic to prepend new alerts is preserved.
       setAlerts((prevAlerts) => [newAlert, ...prevAlerts]);
     };
 
+    // The cleanup function is preserved.
     return () => {
       ws.close();
     };
   }, []);
 
+  // The component's JSX (visual structure) is completely unchanged.
   return (
     <DashboardLayout>
       <DashboardNavbar />

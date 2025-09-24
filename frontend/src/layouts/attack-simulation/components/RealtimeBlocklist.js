@@ -1,5 +1,3 @@
-// frontend/src/layouts/attack-simulation/components/RealtimeBlocklist.js
-
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import {
@@ -23,7 +21,12 @@ import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDButton from "components/MDButton";
 
-// A small, reusable component to display a single piece of IP info
+// --- START: IMPORT THE CENTRALIZED API CLIENT ---
+// This ensures all API calls are consistent, secure, and use the HTTPS endpoint.
+import apiClient from "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/frontend/src/apiClient.js"; // Note: Adjust path if your apiClient.js is located elsewhere
+// --- END: IMPORT THE CENTRALIZED API CLIENT ---
+
+// A small, reusable component to display a single piece of IP info (Unchanged)
 function InfoPair({ label, value }) {
   return (
     <Grid item xs={12} sm={6}>
@@ -44,29 +47,28 @@ function RealtimeBlocklist({ refreshTrigger }) {
   const [blockedIps, setBlockedIps] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // State for the IP info modal
+  // State for the IP info modal (Unchanged)
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedIp, setSelectedIp] = useState(null);
   const [ipInfo, setIpInfo] = useState(null);
   const [isModalLoading, setIsModalLoading] = useState(false);
 
+  // --- REFACTORED to use apiClient for a secure, clean HTTPS request ---
   const handleIpClick = async (ip) => {
     setSelectedIp(ip);
     setModalOpen(true);
     setIsModalLoading(true);
-    const token = localStorage.getItem("authToken");
     try {
-      const response = await fetch(`http://localhost:5000/api/ip-info/${encodeURIComponent(ip)}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (response.ok) {
-        setIpInfo(await response.json());
-      } else {
-        setIpInfo({ error: "Could not fetch IP details." });
-      }
+      // Replaced the manual 'fetch' with our smart apiClient.
+      // It handles the HTTPS URL, auth token, and error checking automatically.
+      // The dynamic part of the URL with encodeURIComponent is preserved.
+      const data = await apiClient(`/api/ip-info/${encodeURIComponent(ip)}`);
+      setIpInfo(data);
     } catch (error) {
-      setIpInfo({ error: "Server connection error." });
+      // The existing error handling logic is preserved.
+      setIpInfo({ error: error.message || "Server connection error." });
     } finally {
+      // The existing loading state logic is preserved.
       setIsModalLoading(false);
     }
   };
@@ -78,17 +80,14 @@ function RealtimeBlocklist({ refreshTrigger }) {
   };
 
   useEffect(() => {
+    // --- REFACTORED to use apiClient for a secure, clean HTTPS request ---
     const fetchBlocklist = async () => {
       setIsLoading(true);
-      const token = localStorage.getItem("authToken");
       try {
-        const response = await fetch("http://localhost:5000/api/blocklist", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setBlockedIps(data.slice(0, 15));
-        }
+        // Replaced the manual 'fetch' with our smart apiClient.
+        const data = await apiClient("/api/blocklist");
+        // The component's specific logic (slicing) is fully preserved.
+        setBlockedIps(data.slice(0, 15));
       } catch (error) {
         console.error("Failed to fetch blocklist for dashboard:", error);
       } finally {
@@ -96,8 +95,9 @@ function RealtimeBlocklist({ refreshTrigger }) {
       }
     };
     fetchBlocklist();
-  }, [refreshTrigger]);
+  }, [refreshTrigger]); // The dependency on refreshTrigger is preserved.
 
+  // The component's JSX (visual structure) is completely unchanged.
   return (
     <>
       <Card>

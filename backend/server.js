@@ -664,10 +664,23 @@ app.put("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res
     }
 });
 
+// =================================================================
+// START: HTTPS-ENFORCED AND CONFIGURABLE STREAM DETAILS ENDPOINT
+// =================================================================
+const mediamtxCert = fs.readFileSync(path.join(__dirname, "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/mediamtx/server.crt"));
+const httpsAgent = new https.Agent({
+    ca: mediamtxCert,
+});
+
 app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
   const { cameraPath } = req.params;
+  const mediamtxApiUrl = process.env.MEDIAMTX_API_URL || 'https://localhost:9997'; // Fallback
+
   try {
-    const apiResponse = await fetch(`http://localhost:9997/v3/paths/get/${cameraPath}`);
+    const apiResponse = await fetch(`${mediamtxApiUrl}/v3/paths/get/${cameraPath}`, {
+      agent: httpsAgent, // Use the custom agent to trust our self-signed certificate
+    });
+    
     if (apiResponse.status === 404) {
       return res.json({
         status: "inactive",
@@ -701,6 +714,9 @@ app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
     res.status(500).json({ message: "Failed to fetch stream details from server" });
   }
 });
+// =================================================================
+// END: HTTPS-ENFORCED AND CONFIGURABLE STREAM DETAILS ENDPOINT
+// =================================================================
 
 app.get("/api/alerts", authMiddleware, async (req, res) => {
   const allAlerts = await alertsService.getAlerts();

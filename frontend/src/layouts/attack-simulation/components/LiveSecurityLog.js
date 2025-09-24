@@ -15,31 +15,39 @@ import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDBadge from "components/MDBadge";
 
+// --- START: IMPORT THE CENTRALIZED API CLIENT ---
+// This ensures the API call is secure (HTTPS) and handles authentication automatically.
+import apiClient from "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/frontend/src/apiClient.js"; // Note: Adjust this path if your apiClient.js is located elsewhere
+// --- END: IMPORT THE CENTRALIZED API CLIENT ---
+
 function LiveSecurityLog({ onAlertClick, refreshTrigger }) {
   const [alerts, setAlerts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // --- REFACTORED to use apiClient for a secure, clean HTTPS request ---
     const fetchAlerts = async () => {
       setIsLoading(true);
-      const token = localStorage.getItem("authToken");
       try {
-        const response = await fetch("http://localhost:5000/api/alerts", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setAlerts(data.slice(0, 15));
-        }
+        // Replaced the manual 'fetch' with our smart apiClient.
+        // It automatically handles the HTTPS URL, auth token, headers, and error checking.
+        const data = await apiClient("/api/alerts");
+
+        // The component's specific logic (slicing the array) is fully preserved.
+        setAlerts(data.slice(0, 15));
       } catch (error) {
+        // The existing error handling is preserved.
         console.error("Failed to fetch alerts for dashboard:", error);
       } finally {
+        // The existing loading state logic is preserved.
         setIsLoading(false);
       }
     };
-    fetchAlerts();
-  }, [refreshTrigger]);
 
+    fetchAlerts();
+  }, [refreshTrigger]); // The dependency on refreshTrigger is preserved.
+
+  // All of the component's rendering logic below is completely unchanged.
   const getBadgeColor = (level) => {
     switch (level) {
       case "Critical":
@@ -52,9 +60,11 @@ function LiveSecurityLog({ onAlertClick, refreshTrigger }) {
         return "light";
     }
   };
+
   const handleRowClick = (alert) => {
     if (alert.mitreTechniqueId) onAlertClick(alert.mitreTechniqueId);
   };
+
   const renderDetails = (alert) => {
     if (typeof alert.details === "string") return alert.details;
     if (alert.details?.message)
@@ -90,10 +100,26 @@ function LiveSecurityLog({ onAlertClick, refreshTrigger }) {
                     sx={{
                       cursor: alert.mitreTechniqueId ? "pointer" : "default",
                       "&:hover": {
-                    backgroundColor: alert.mitreTechniqueId ? "rgba(0, 0, 0, 0.04)" : "transparent" } }}>
-                    <TableCell><MDTypography variant="caption" color="text" fontWeight="medium">{alert.type}</MDTypography></TableCell>
+                        backgroundColor: alert.mitreTechniqueId
+                          ? "rgba(0, 0, 0, 0.04)"
+                          : "transparent",
+                      },
+                    }}
+                  >
+                    <TableCell>
+                      <MDTypography variant="caption" color="text" fontWeight="medium">
+                        {alert.type}
+                      </MDTypography>
+                    </TableCell>
                     <TableCell>{renderDetails(alert)}</TableCell>
-                    <TableCell><MDBadge badgeContent={alert.threatLevel} color={getBadgeColor(alert.threatLevel)} variant="gradient" size="sm" /></TableCell>
+                    <TableCell>
+                      <MDBadge
+                        badgeContent={alert.threatLevel}
+                        color={getBadgeColor(alert.threatLevel)}
+                        variant="gradient"
+                        size="sm"
+                      />
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -104,5 +130,10 @@ function LiveSecurityLog({ onAlertClick, refreshTrigger }) {
     </Card>
   );
 }
-LiveSecurityLog.propTypes = { onAlertClick: PropTypes.func.isRequired, refreshTrigger: PropTypes.number.isRequired };
+
+LiveSecurityLog.propTypes = {
+  onAlertClick: PropTypes.func.isRequired,
+  refreshTrigger: PropTypes.number.isRequired,
+};
+
 export default LiveSecurityLog;

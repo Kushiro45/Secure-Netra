@@ -1,11 +1,14 @@
-// frontend/src/layouts/threatlibrary/components/ThreatIntelSettings/index.js
-
 import React, { useState, useEffect } from "react";
 import { Card, Select, MenuItem } from "@mui/material";
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDButton from "components/MDButton";
 import MDSnackbar from "components/MDSnackbar";
+
+// --- START: IMPORT THE CENTRALIZED API CLIENT ---
+// This ensures all API calls are consistent, secure, and use the HTTPS endpoint.
+import apiClient from "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/frontend/src/apiClient.js"; // Note: Adjust this path if your apiClient.js is located elsewhere
+// --- END: IMPORT THE CENTRALIZED API CLIENT ---
 
 function ThreatIntelSettings() {
   const [interval, setInterval] = useState(4);
@@ -17,18 +20,17 @@ function ThreatIntelSettings() {
   const closeSnackbar = () => setSnackbar({ ...snackbar, open: false });
 
   useEffect(() => {
+    // --- REFACTORED to use apiClient for a secure GET request ---
     const fetchSettings = async () => {
-      // THIS IS THE CORRECTED KEY
-      const token = localStorage.getItem("authToken");
       try {
-        const response = await fetch("http://localhost:5000/api/threat-intel/settings", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!response.ok) throw new Error("Failed to fetch settings");
-        const data = await response.json();
+        // Replaced manual fetch with our smart apiClient for a secure, authenticated request.
+        const data = await apiClient("/api/threat-intel/settings");
+
+        // All existing state-setting logic is preserved to ensure UI works correctly.
         setInterval(data.updateIntervalHours);
         setInitialInterval(data.updateIntervalHours);
       } catch (error) {
+        // Existing error handling is preserved.
         console.error("Error fetching threat intel settings:", error);
         openSnackbar({ color: "error", message: "Could not load threat intel settings." });
       }
@@ -36,28 +38,29 @@ function ThreatIntelSettings() {
     fetchSettings();
   }, []);
 
+  // --- REFACTORED to use apiClient for a secure PUT request ---
   const handleSave = async () => {
     setIsLoading(true);
-    // THIS IS THE CORRECTED KEY
-    const token = localStorage.getItem("authToken");
     try {
-      const response = await fetch("http://localhost:5000/api/threat-intel/settings", {
+      // Replaced manual fetch with our smart apiClient for a secure, authenticated request.
+      const data = await apiClient("/api/threat-intel/settings", {
         method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ updateIntervalHours: interval }),
       });
-      if (!response.ok) throw new Error("Failed to save settings");
-      const data = await response.json();
+      // This critical logic that keeps the "Save" button disabled after success is preserved.
       setInitialInterval(data.updateIntervalHours);
       openSnackbar({ color: "success", message: "Threat intelligence settings saved!" });
     } catch (error) {
+      // Existing error handling is preserved.
       console.error("Error saving threat intel settings:", error);
       openSnackbar({ color: "error", message: "Failed to save settings." });
     } finally {
+      // Existing loading state logic is preserved.
       setIsLoading(false);
     }
   };
 
+  // The component's JSX (visual structure) is completely unchanged.
   return (
     <Card>
       <MDBox p={3}>
