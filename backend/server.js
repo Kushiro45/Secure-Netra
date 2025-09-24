@@ -6,7 +6,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { spawn } = require("child_process");
 const path = require("path");
-const http = require("http"); // HTTPS: Still needed for the redirect server
+const http = require("http"); // HTTPS: Needed for the redirect server
 const https = require("https"); // HTTPS: Import the HTTPS module
 const fs = require("fs"); // HTTPS: Import the File System module to read certs
 require("dotenv").config();
@@ -21,10 +21,10 @@ const blocklistService = require("./blocklist-service");
 const ipInfoService = require("./ip-info-service");
 const threatIntelService = require("./threat-intel-service");
 const geofenceService = require("./geofence-service");
+const threatIntelSettingsService = require("./threat-intel-settings-service");
+const abuseIpDbService = require("./abuseipdb-service");
 
 const app = express();
-// HTTPS: The Express app is now passed to the https server, not the http one.
-// const server = http.createServer(app); // HTTPS: We are replacing this.
 
 // --- CORS CONFIGURATION for HTTPS ---
 // Define the list of allowed origins (your frontend URLs)
@@ -50,22 +50,116 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json());
 
-// ... (All your existing API routes and logic stay exactly the same) ...
-// ... from line 29 ("const simulationIPs = ...") to line 559 ("});")
-// ... I've omitted them here for brevity but they must remain in your file.
+// --- START: ADD OTP IN-MEMORY STORE AND HELPER ---
+const otpStore = new Map();
 
-const simulationIPs = [
-  "179.152.181.155", "139.59.46.176", "103.246.42.72", "103.187.147.214", "180.76.139.209",
-  "45.135.232.177", "193.70.87.152", "162.216.150.76", "152.32.247.71", "35.203.211.134",
-  "193.46.255.99", "125.21.59.218", "13.76.139.207", "198.55.98.125", "193.46.255.20",
-  "192.3.98.122", "45.140.17.124", "147.185.132.192", "158.51.124.56", "103.176.79.139",
-];
-const getRandomIp = () => simulationIPs[Math.floor(Math.random() * simulationIPs.length)];
+function generateOTP(userId) {
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const expiresAt = Date.now() + 5 * 60 * 1000; // OTP is valid for 5 minutes
+  otpStore.set(userId, { otp, expiresAt });
+  setTimeout(() => {
+    if (otpStore.has(userId) && otpStore.get(userId).otp === otp) {
+      otpStore.delete(userId);
+    }
+  }, 5 * 60 * 1000);
+  return otp;
+}
+// --- END: ADD OTP IN-MEMORY STORE AND HELPER ---
+
+// =================================================================
+// START: "ZERO TRUST" POLICY ENFORCEMENT POINT (PEP) - The Gatekeeper
+// =================================================================
+const gatekeeper = (req, res, next) => {
+  // Get the source IP address of the incoming request.
+  const sourceIp = req.ip;
+
+  // Use our new, highly-optimized function to check if the IP is on the blocklist.
+  if (blocklistService.isIpBlocked(sourceIp)) {
+    // If the IP is blocked:
+    // 1. Log the attempt for forensic analysis.
+    console.warn(`[GATEKEEPER] Denied blocked IP: ${sourceIp} for resource: ${req.method} ${req.originalUrl}`);
+    logService.addLog(null, "BLOCKED_IP_DENIED", { ip: sourceIp, resource: `${req.method} ${req.originalUrl}` });
+
+    // 2. Immediately terminate the request with a generic 403 Forbidden status.
+    return res.status(403).json({ message: "Forbidden" });
+  }
+
+  // If the IP is not blocked, allow the request to proceed.
+  next();
+};
+
+// Register the gatekeeper globally to run for every API call.
+app.use(gatekeeper);
+// =================================================================
+// END: "ZERO TRUST" POLICY ENFORCEMENT POINT (PEP)
+// =================================================================
+
+
+// =================================================================
+// START: UPGRADED ATTACKER IP GENERATION (USING ABUSEIPDB)
+// =================================================================
+function getNewAttackerIp() {
+  const maliciousIps = abuseIpDbService.getMaliciousIpCache();
+  if (maliciousIps.length === 0) {
+    return "1.2.3.4"; // Fallback
+  }
+
+  let attempts = 0;
+  while (attempts < 100) { // Safety break
+    const randomIndex = Math.floor(Math.random() * maliciousIps.length);
+    const ip = maliciousIps[randomIndex];
+    if (!blocklistService.isIpBlocked(ip)) {
+      return ip; // Found a fresh, malicious IP
+    }
+    attempts++;
+  }
+  // If all cached IPs are already blocked, generate a random one as a last resort.
+  return `${Math.floor(Math.random() * 255) + 1}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+}
+// =================================================================
+// END: UPGRADED ATTACKER IP GENERATION
+// =================================================================
+
 const JWT_SECRET = process.env.JWT_SECRET || "a_default_secret_for_dev";
 const activeStreams = {};
 let nextWsPort = 9999;
 const ffmpegExecutable = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
 const ffmpegPath = path.join(__dirname, ffmpegExecutable);
+
+// =================================================================
+// START: (REFACTORED) DYNAMIC SCHEDULING LOGIC
+// =================================================================
+let threatIntelIntervalId = null; // A handle to our timer
+
+/**
+ * Stops any existing timer and starts a new one with the provided interval.
+ * @param {number} hours - The interval in hours to check for new threat intel.
+ */
+function scheduleThreatIntelUpdates(hours) {
+  // Always clear the old timer before starting a new one.
+  if (threatIntelIntervalId) {
+    clearInterval(threatIntelIntervalId);
+  }
+
+  // Basic validation to prevent errors.
+  if (typeof hours !== 'number' || hours <= 0) {
+    console.error(`Invalid update interval: ${hours}. Threat intel updates are disabled.`);
+    return;
+  }
+
+  const intervalMs = hours * 60 * 60 * 1000;
+  console.log(`Scheduling threat intelligence updates to run every ${hours} hour(s).`);
+
+  // Run it once now.
+  threatIntelService.updateBlocklistFromFeeds();
+
+  // Then, set it to run on the new schedule.
+  threatIntelIntervalId = setInterval(threatIntelService.updateBlocklistFromFeeds, intervalMs);
+}
+// =================================================================
+// END: DYNAMIC SCHEDULING LOGIC
+// =================================================================
+
 
 function startStream(rtspUrl, wsPort, username) {
   const WebSocket = require("ws");
@@ -96,36 +190,134 @@ function startStream(rtspUrl, wsPort, username) {
   });
 }
 
+// --- START: REPLACEMENT FOR /api/login ---
 app.post("/api/login", async (req, res) => {
   try {
     const { username, password } = req.body;
     const sourceIp = req.ip;
+    const userAgent = req.headers["user-agent"]; // Get the User-Agent
     const country = await ipInfoService.getCountryForIp(sourceIp);
+
+    // --- PRESERVED FEATURE: Geofencing ---
     if (!geofenceService.isCountryAllowed(country)) {
       await alertsService.generateGeofenceAlert(sourceIp, username, country);
       await logService.addLog(null, "LOGIN_FAIL_GEOFENCE", { ip: sourceIp, country, attemptedUser: username });
       return res.status(403).json({ message: `Access denied. Logins from ${country} are not permitted.` });
     }
+
     const user = await userService.findUserByUsername(username);
+
+    // --- PRESERVED FEATURE: Failed Login & Brute-Force Trigger ---
     if (!user || !(await bcrypt.compare(password, user.password))) {
       await alertsService.generateFailedLoginAlert(sourceIp, username);
       await logService.addLog(null, "LOGIN_FAIL", { ip: sourceIp, attemptedUser: username });
       return res.status(400).json({ message: "Invalid credentials" });
     }
-    await alertsService.generateSuccessfulLoginAlert(req, user.username);
-    await logService.addLog(user.id, "LOGIN_SUCCESS", { ip: sourceIp });
-    const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, {
-      expiresIn: "8h",
-    });
-    res.json({
-      message: "Login successful",
-      token,
-      user: { id: user.id, username: user.username, role: user.role },
-    });
+
+    // --- NEW FEATURE: Context-Aware Logic ---
+    const isFirstLogin = !user.lastLoginIp || !user.lastLoginUserAgent;
+    const contextMatch = user.lastLoginIp === sourceIp && user.lastLoginUserAgent === userAgent;
+
+    if (isFirstLogin || contextMatch) {
+      // If context is fine, proceed with normal login
+      await userService.updateUserLoginContext(user.id, sourceIp, userAgent);
+      await alertsService.generateSuccessfulLoginAlert(req, user.username);
+      await logService.addLog(user.id, "LOGIN_SUCCESS", { ip: sourceIp });
+      const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, { expiresIn: "8h" });
+      res.json({ message: "Login successful", token, user: { id: user.id, username: user.username, role: user.role } });
+    } else {
+      // If context mismatch, trigger OTP step-up
+      const otp = generateOTP(user.id);
+      console.log(`\n\n--- OTP FOR ${user.username}: ${otp} ---\n\n`); // For demo
+      await logService.addLog(user.id, "LOGIN_STEP_UP_REQUIRED", { ip: sourceIp, userAgent });
+      const stepUpToken = jwt.sign({ id: user.id, type: 'step-up' }, JWT_SECRET, { expiresIn: "5m" });
+      res.status(200).json({
+        stepUpRequired: true,
+        message: "Verification required. An OTP has been sent.",
+        stepUpToken: stepUpToken,
+      });
+    }
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 });
+// --- END: REPLACEMENT FOR /api/login ---
+
+// --- START: ADD THIS NEW ENDPOINT ---
+app.post("/api/login/step-up", async (req, res) => {
+  try {
+    const { stepUpToken, otp } = req.body;
+    const sourceIp = req.ip;
+    const userAgent = req.headers["user-agent"];
+
+    if (!stepUpToken || !otp) {
+      return res.status(400).json({ message: "Token and OTP are required." });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(stepUpToken, JWT_SECRET);
+      if (decoded.type !== 'step-up') throw new Error("Invalid token type");
+    } catch (err) {
+      return res.status(401).json({ message: "Invalid or expired verification session." });
+    }
+
+    const storedOtpData = otpStore.get(decoded.id);
+
+    if (!storedOtpData || storedOtpData.expiresAt < Date.now() || storedOtpData.otp !== otp) {
+      await logService.addLog(decoded.id, "LOGIN_STEP_UP_FAIL", { ip: sourceIp });
+      return res.status(401).json({ message: "OTP is incorrect or has expired." });
+    }
+
+    // If OTP is correct:
+    otpStore.delete(decoded.id); // Clean up used OTP
+    await userService.updateUserLoginContext(decoded.id, sourceIp, userAgent);
+    const user = await userService.findUserById(decoded.id);
+    await alertsService.generateSuccessfulLoginAlert(req, user.username);
+    await logService.addLog(user.id, "LOGIN_STEP_UP_SUCCESS", { ip: sourceIp });
+    const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, { expiresIn: "8h" });
+    res.json({ message: "Verification successful", token, user: { id: user.id, username: user.username, role: user.role } });
+
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+// --- END: ADD THIS NEW ENDPOINT ---
+
+// --- START: ADD THIS NEW ENDPOINT FOR RESENDING OTP ---
+app.post("/api/login/resend-otp", async (req, res) => {
+  try {
+    const { stepUpToken } = req.body;
+
+    if (!stepUpToken) {
+      return res.status(400).json({ message: "Verification token is required." });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(stepUpToken, JWT_SECRET);
+      if (decoded.type !== 'step-up') throw new Error("Invalid token type");
+    } catch (err) {
+      return res.status(401).json({ message: "Invalid or expired verification session." });
+    }
+
+    const user = await userService.findUserById(decoded.id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    const newOtp = generateOTP(user.id);
+    console.log(`\n\n--- (RESEND) NEW OTP FOR ${user.username}: ${newOtp} ---\n\n`);
+
+    await logService.addLog(user.id, "OTP_RESENT", { ip: req.ip });
+
+    res.status(200).json({ message: "A new OTP has been sent." });
+
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+// --- END: ADD THIS NEW ENDPOINT ---
 
 app.get("/api/geofence", authMiddleware, adminOnly, async (req, res) => {
   try {
@@ -295,58 +487,93 @@ app.get("/api/ip-info/:ip", authMiddleware, adminOnly, async (req, res) => {
   }
 });
 
+// =================================================================
+// EXPANDED ATTACK SIMULATION ENDPOINT
+// =================================================================
 app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => {
   const { type } = req.body;
-  const fakeUsername = "root";
-  try {
-    switch (type) {
-      case "brute-force": {
-        const ip = getRandomIp();
-        console.log(`--- SIMULATION: Starting brute-force attack from IP ${ip} ---`);
-        for (let i = 0; i < 5; i++) {
-          await alertsService.generateFailedLoginAlert(ip, fakeUsername);
-        }
-        console.log(`--- SIMULATION: Brute-force finished. IP ${ip} should now be blocked. ---`);
-        return res.json({ message: `Brute-force simulation from ${ip} completed.` });
-      }
-      case "credential-stuffing": {
-        const ips = new Set();
-        while (ips.size < 3) {
-          ips.add(getRandomIp());
-        }
-        const uniqueIps = [...ips];
+  if (!type) return res.status(400).json({ message: "Simulation type is required." });
 
-        console.log(`--- SIMULATION: Starting credential stuffing attack from IPs: ${uniqueIps.join(", ")} ---`);
-        for (const ip of uniqueIps) {
-          for (let i = 0; i < 5; i++) {
-            await alertsService.generateFailedLoginAlert(ip, `user${i}`);
-          }
+  try {
+    // Use our new function to get a fresh IP for every attack
+    const ip = getNewAttackerIp();
+
+    switch (type) {
+      case "brute-force":
+        for (let i = 0; i < 5; i++) {
+          await alertsService.generateFailedLoginAlert(ip, "admin");
+        }
+        break;
+
+      case "credential-stuffing":
+        const ips = [getNewAttackerIp(), getNewAttackerIp(), getNewAttackerIp()];
+        const users = ["root", "guest", "user1"];
+        for (const attackIp of ips) {
+          await alertsService.generateFailedLoginAlert(attackIp, users[Math.floor(Math.random() * users.length)]);
           await blocklistService.blockIP({
-            ip,
-            reason: "Automatic block: Credential stuffing detected.",
+              ip: attackIp,
+              reason: "Automatic block: Credential stuffing.",
           });
         }
-        console.log(`--- SIMULATION: Credential stuffing finished. IPs should be blocked. ---`);
-        return res.json({ message: "Credential stuffing simulation completed." });
-      }
-      case "geofence-violation": {
-        const ip = getRandomIp();
-        const country = await ipInfoService.getCountryForIp(ip);
-        console.log(`--- SIMULATION: Starting Geofence Violation from ${country} (IP: ${ip}) ---`);
-        await alertsService.generateGeofenceAlert(ip, "testuser", country);
-        await logService.addLog(null, "SIM_GEOFENCE_VIOLATION", { ip, country, attemptedUser: "testuser" });
-        await blocklistService.blockIP({
-          ip,
-          reason: `Auto-block: Geofence Violation (${country})`,
-        });
-        console.log(`--- SIMULATION: Geofence Violation finished. Alert generated and IP blocked. ---`);
-        return res.json({ message: `Geofence Violation simulation from ${country} completed.` });
-      }
+        break;
+
+      case "sql-injection":
+        const payload = "' OR '1'='1' --";
+        await alertsService.generateSqlInjectionAlert(ip, payload);
+        await blocklistService.blockIP({ ip, reason: "Automatic block: SQL Injection attempt." });
+        break;
+
+      case "insider-threat":
+        await alertsService.generatePrivilegeEscalationAlert("testuser", ip, "GET /api/users");
+        break;
+
+      case "geofence-violation":
+        const geoIp = "81.24.0.1"; // Static IP from Romania
+        await alertsService.generateGeofenceAlert(geoIp, "testuser", "Romania");
+        await blocklistService.blockIP({ ip: geoIp, reason: "Auto-block: Geofence Violation." });
+        break;
+
+      case "port-scan":
+        const ports = [21, 22, 23, 80, 443, 3306, 3389, 8080];
+        await alertsService.generatePortScanAlert(ip, ports);
+        await blocklistService.blockIP({ ip, reason: "Automatic block: Port scan detected." });
+        break;
+
+      case "known-c2":
+        const knownBadIp = getNewAttackerIp();
+        await blocklistService.blockIP({ ip: knownBadIp, reason: "Threat Intel: Known C2 Server" });
+        await alertsService.generateKnownThreatAlert(knownBadIp, "GET /api/cameras");
+        break;
+
+      case "log-tampering":
+        const endpoint = "/api/logs/clear-all";
+        await alertsService.generateLogTamperAlert(ip, endpoint);
+        await blocklistService.blockIP({ ip, reason: "Auto-block: Log tampering attempt." });
+        break;
+
+      case "camera-tampering":
+        const cameras = await cameraService.getCameras();
+        if (cameras.length === 0) return res.status(404).json({ message: "No cameras available." });
+        const cameraToTamper = cameras[0];
+        await alertsService.generateCameraTamperAlert(cameraToTamper.name, ip);
+        await cameraHealthService.updateCameraStatus(cameraToTamper.id, "Anomalous");
+        break;
+
+      case "data-exfiltration":
+        await alertsService.generateDataExfiltrationAlert(ip, "5.2 GB");
+        await blocklistService.blockIP({ ip, reason: "Auto-block: Data Exfiltration Anomaly." });
+        break;
+
       default:
         return res.status(400).json({ message: "Invalid simulation type." });
     }
+
+    await new Promise(resolve => setTimeout(resolve, 100));
+
+    res.json({ message: `Simulation '${type}' completed successfully.` });
   } catch (error) {
-    res.status(500).json({ message: "Error running simulation", error: error.message });
+    console.error(`Error running simulation '${type}':`, error);
+    res.status(500).json({ message: "Server error during simulation.", error: error.message });
   }
 });
 
@@ -397,18 +624,50 @@ app.get("/api/threat-intel/techniques/:tactic", authMiddleware, adminOnly, (req,
   }
 });
 
-app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
-  // The frontend will provide the camera's unique path (like "cam1" or "cam2") in the URL.
-  const { cameraPath } = req.params;
-
+app.get("/api/threat-intel/technique/:techniqueId", authMiddleware, (req, res) => {
   try {
-    // MediaMTX has a built-in API server, which runs on port 9997 by default.
-    // We will query its "/v3/paths/get/" endpoint to get live data.
-    const apiResponse = await fetch(`http://localhost:9997/v3/paths/get/${cameraPath}`);
+    const { techniqueId } = req.params;
+    const technique = threatIntelService.getTechniqueById(techniqueId);
+    if (!technique) {
+      return res.status(404).json({ message: "Technique not found." });
+    }
+    res.json(technique);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching technique details." });
+  }
+});
 
-    // If a stream is not currently active (i.e., no one is viewing it and it was
-    // set to run on demand), the MediaMTX API will correctly return a 404 Not Found.
-    // We'll treat this as an "inactive" state.
+
+app.get("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res) => {
+    try {
+        const settings = await threatIntelSettingsService.getSettings();
+        res.json(settings);
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching threat intelligence settings." });
+    }
+});
+
+app.put("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res) => {
+    try {
+        const { updateIntervalHours } = req.body;
+        if (typeof updateIntervalHours !== 'number' || updateIntervalHours <= 0) {
+            return res.status(400).json({ message: "Invalid update interval provided." });
+        }
+        const updatedSettings = await threatIntelSettingsService.updateSettings({ updateIntervalHours });
+        
+        scheduleThreatIntelUpdates(updatedSettings.updateIntervalHours);
+
+        await logService.addLog(req.user.id, "THREAT_INTEL_INTERVAL_UPDATED", { newIntervalHours: updatedSettings.updateIntervalHours });
+        res.json(updatedSettings);
+    } catch (error) {
+        res.status(500).json({ message: "Error updating threat intelligence settings." });
+    }
+});
+
+app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
+  const { cameraPath } = req.params;
+  try {
+    const apiResponse = await fetch(`http://localhost:9997/v3/paths/get/${cameraPath}`);
     if (apiResponse.status === 404) {
       return res.json({
         status: "inactive",
@@ -417,32 +676,19 @@ app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
         isSecure: false,
       });
     }
-    
-    // If we get any other error, we should report it.
     if (!apiResponse.ok) {
       throw new Error(`MediaMTX API responded with status: ${apiResponse.status}`);
     }
-
-    // If the request was successful, we parse the JSON response from MediaMTX.
     const streamData = await apiResponse.json();
-    
-    // Now we'll process the technical data from MediaMTX into a simple format.
     let encryptionType = "Unsecure (RTSP/WS)";
     let isSecure = false;
-
-    // We check how the source (the FFmpeg command) is connected to MediaMTX.
     if (streamData.source && streamData.source.type === "rtspSession") {
-      // The MediaMTX API helpfully tells us if the transport is "tls" (secure).
       if (streamData.source.transport === "tls") {
         encryptionType = "Secure (RTSPS)";
         isSecure = true;
       }
     }
-    
-    // The "readerCount" property tells us how many clients are currently watching the stream.
     const connectedClients = streamData.readerCount || 0;
-
-    // Finally, we send our clean, simple object back to the frontend.
     res.json({
       status: "active",
       connectedClients,
@@ -566,7 +812,7 @@ app.get("/api/cameras/status", authMiddleware, async (req, res) => {
 });
 
 // =================================================================
-// START: HONEYPOT ENDPOINTS
+// START: HONEYPOT ENDPOINTS (ACTIVE DEFENSE UPGRADE)
 // =================================================================
 const honeypotEndpoints = [
   "/api/system/export-config-full",
@@ -576,12 +822,12 @@ const honeypotEndpoints = [
 
 honeypotEndpoints.forEach(path => {
   app.all(path, async (req, res) => {
-    // 1. Log the intrusion attempt using our new alert service function.
+    const attackerIp = req.ip;
     await alertsService.generateHoneypotAlert(req);
-
-    // 2. Respond with a fake but plausible error message to the attacker.
-    //    We don't want to give them a 404, as that just says the page
-    //    doesn't exist. A 403 Forbidden is much more enticing.
+    await blocklistService.blockIP({
+      ip: attackerIp,
+      reason: `Automatic block: Honeypot endpoint (${req.originalUrl}) triggered.`,
+    });
     res.status(403).json({
       error: "Forbidden",
       message: "You do not have the required administrative privileges to access this resource."
@@ -593,24 +839,38 @@ honeypotEndpoints.forEach(path => {
 // =================================================================
 
 
-// HTTPS: Define ports for HTTP and HTTPS
+// =================================================================
+// START: HTTPS SERVER SETUP
+// =================================================================
+
+// Define ports for HTTP and HTTPS
 const HTTP_PORT = process.env.PORT || 5000;
 const HTTPS_PORT = process.env.HTTPS_PORT || 8443;
 
-// HTTPS: SSL/TLS certificate options
+// SSL/TLS certificate options
 const options = {
   key: fs.readFileSync(path.join(__dirname, "../mediamtx/server.key")),
   cert: fs.readFileSync(path.join(__dirname, "../mediamtx/server.crt")),
 };
 
-// HTTPS: Create the secure HTTPS server
+// Create the secure HTTPS server
 const httpsServer = https.createServer(options, app);
 
-httpsServer.listen(HTTPS_PORT, () => {
+httpsServer.listen(HTTPS_PORT, async () => {
   console.log(`✅ HTTPS Server is running on port ${HTTPS_PORT}`);
+  
+  // Initialize dynamic background tasks
+  try {
+    const settings = await threatIntelSettingsService.getSettings();
+    scheduleThreatIntelUpdates(settings.updateIntervalHours);
+  } catch (error) {
+    console.error("Failed to initialize threat intelligence scheduler, using default:", error);
+    // Fallback to a default interval if settings can't be loaded
+    scheduleThreatIntelUpdates(4); 
+  }
 });
 
-// HTTPS: Create an insecure HTTP server that redirects to HTTPS
+// Create an insecure HTTP server that redirects to HTTPS
 const httpServer = http.createServer((req, res) => {
   res.writeHead(301, { Location: `https://localhost:${HTTPS_PORT}${req.url}` });
   res.end();
@@ -619,3 +879,6 @@ const httpServer = http.createServer((req, res) => {
 httpServer.listen(HTTP_PORT, () => {
   console.log(`ℹ️ HTTP server is running on port ${HTTP_PORT} and will redirect to HTTPS.`);
 });
+// =================================================================
+// END: HTTPS SERVER SETUP
+// =================================================================

@@ -24,7 +24,7 @@ function CameraView({ camera, onRemove }) {
     if (!cameraPath) return;
 
     try {
-      const data = await apiClient(`/api/stream-details/${cameraPath}`);
+      const { data } = await apiClient(`/api/stream-details/${cameraPath}`);
       setStreamDetails(data);
     } catch (err) {
       console.error("Error fetching stream details:", err);
@@ -36,6 +36,7 @@ function CameraView({ camera, onRemove }) {
     setIsLoading(true);
     setError(null);
     setIsOnline(false);
+    setStreamDetails(null); // Reset details on camera change
 
     const hlsUrl = `${process.env.REACT_APP_MTX_HLS_URL}/${camera.name}/index.m3u8`;
     const videoElement = videoPlayerRef.current;
@@ -82,12 +83,20 @@ function CameraView({ camera, onRemove }) {
       setIsLoading(false);
     }
 
+    // Set up an interval to periodically refresh stream details
+    const intervalId = setInterval(() => {
+      if (isOnline) {
+        fetchStreamDetails();
+      }
+    }, 10000); // Refresh every 10 seconds
+
     return () => {
       if (hlsPlayer) {
         hlsPlayer.destroy();
       }
+      clearInterval(intervalId); // Clear the interval on cleanup
     };
-  }, [camera.name]);
+  }, [camera.name, isOnline]); // Re-run effect if isOnline changes to set/clear interval
 
   return (
     <MDBox
@@ -171,11 +180,7 @@ function CameraView({ camera, onRemove }) {
         </MDTypography>
       </MDBox>
 
-      {/* ================================================================= */}
-      {/* THE ONLY CHANGE IS THE CONDITION IN THIS BLOCK */}
-      {/* It now checks camera.rtspUrl instead of streamDetails.isSecure */}
-      {/* The rest of the component is identical to your original code */}
-      {/* ================================================================= */}
+      {/* --- RESOLVED CONFLICT BLOCK --- */}
       {isOnline &&
         (camera.rtspUrl.startsWith("rtsps://") ? (
           <MDBox
@@ -184,9 +189,31 @@ function CameraView({ camera, onRemove }) {
               bottom: "8px",
               right: "8px",
               zIndex: 2,
+              textAlign: "right",
+              px: "8px",
             }}
           >
             <MDBadge badgeContent="Secure" color="success" variant="gradient" size="sm" container />
+            {streamDetails && (
+              <>
+                <MDTypography
+                  variant="caption"
+                  color="white"
+                  fontWeight="light"
+                  sx={{ display: "block", mt: 0.5 }}
+                >
+                  {streamDetails.encryptionType}
+                </MDTypography>
+                <MDTypography
+                  variant="caption"
+                  color="white"
+                  fontWeight="light"
+                  sx={{ display: "block" }}
+                >
+                  Viewers: {streamDetails.connectedClients}
+                </MDTypography>
+              </>
+            )}
           </MDBox>
         ) : (
           <MDBox
@@ -197,9 +224,10 @@ function CameraView({ camera, onRemove }) {
               zIndex: 2,
             }}
           >
-            <MDBadge badgeContent="Unsecure" color="error" variant="gradient" size="xs" container />
+            <MDBadge badgeContent="Unsecure" color="error" variant="gradient" size="sm" container />
           </MDBox>
         ))}
+      {/* --- END RESOLVED BLOCK --- */}
 
       <video
         ref={videoPlayerRef}
