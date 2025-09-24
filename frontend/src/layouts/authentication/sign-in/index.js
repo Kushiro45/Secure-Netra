@@ -14,6 +14,10 @@ import MDButton from "components/MDButton";
 // Authentication layout components
 import BasicLayout from "layouts/authentication/components/BasicLayout";
 
+// --- START: IMPORT THE CENTRALIZED API CLIENT ---
+import apiClient from "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/frontend/src/apiClient.js";
+// --- END: IMPORT THE CENTRALIZED API CLIENT ---
+
 // --- IMPORT THE NOTIFICATION HOOK ---
 import { useNotification } from "context/NotificationContext";
 
@@ -27,24 +31,23 @@ function Basic() {
   const [stepUpToken, setStepUpToken] = useState("");
   const [otp, setOtp] = useState("");
   const [cooldown, setCooldown] = useState(0);
-  const [error, setError] = useState("");
-  // --- START: NEW FUNCTION (Cooldown Timer) ---
+  // The 'error' state was removed as it was unused; notifications handle all error feedback.
+
+  const navigate = useNavigate();
+  const { showNotification } = useNotification();
+
   useEffect(() => {
     let timer;
     if (cooldown > 0) {
       timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
     }
-    // This is a cleanup function that React runs to prevent memory leaks
     return () => clearTimeout(timer);
   }, [cooldown]);
-  // --- END: NEW FUNCTION ---
-  const navigate = useNavigate();
-  const { showNotification } = useNotification();
+
   const handleSetRememberMe = () => setRememberMe(!rememberMe);
 
-  // --- START: REPLACEMENT CODE ---
+  // --- REFACTORED to use apiClient ---
   const handleSignIn = async () => {
-    setError("");
     if (!username || !password) {
       showNotification({
         color: "warning",
@@ -55,19 +58,12 @@ function Basic() {
       return;
     }
     try {
-      // --- HTTPS FIX: Read the secure API URL from your .env file ---
-      const apiUrl = process.env.REACT_APP_API_URL;
-      const response = await fetch(`${apiUrl}/api/login`, {
+      // Replaced fetch with apiClient for secure, centralized requests
+      const data = await apiClient("/api/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "An unknown error occurred.");
-      }
 
-      // --- NEW LOGIC: Check for OTP step ---
       if (data.stepUpRequired) {
         setStepUpRequired(true);
         setStepUpToken(data.stepUpToken);
@@ -98,9 +94,8 @@ function Basic() {
       });
     }
   };
-  // --- END: REPLACEMENT CODE ---```
 
-  // --- START: NEW FUNCTION ---
+  // --- REFACTORED to use apiClient ---
   const handleStepUpVerification = async () => {
     if (!otp) {
       showNotification({
@@ -112,15 +107,12 @@ function Basic() {
       return;
     }
     try {
-      const response = await fetch("http://localhost:5000/api/login/step-up", {
+      // Replaced hardcoded HTTP fetch with apiClient
+      const data = await apiClient("/api/login/step-up", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ stepUpToken, otp }),
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "OTP Verification Failed.");
-      }
+
       localStorage.setItem("authToken", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
       showNotification({
@@ -140,23 +132,17 @@ function Basic() {
       });
     }
   };
-  // --- END: NEW FUNCTION ---
 
-  // --- START: NEW FUNCTION (Resend OTP Handler) ---
+  // --- REFACTORED to use apiClient ---
   const handleResendOtp = async () => {
-    if (cooldown > 0) return; // Don't do anything if on cooldown
+    if (cooldown > 0) return;
 
     try {
-      const response = await fetch("http://localhost:5000/api/login/resend-otp", {
+      // Replaced hardcoded HTTP fetch with apiClient
+      await apiClient("/api/login/resend-otp", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stepUpToken }), // Send the same stepUpToken
+        body: JSON.stringify({ stepUpToken }),
       });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to resend OTP.");
-      }
 
       showNotification({
         color: "success",
@@ -165,7 +151,7 @@ function Basic() {
         content: "A new OTP has been generated. Please check the console.",
       });
 
-      setCooldown(60); // Start a 60-second cooldown timer
+      setCooldown(60);
     } catch (err) {
       console.error("Resend OTP failed:", err);
       showNotification({
@@ -176,7 +162,6 @@ function Basic() {
       });
     }
   };
-  // --- END: NEW FUNCTION ---
 
   return (
     <BasicLayout image={bgImage}>
@@ -198,7 +183,7 @@ function Basic() {
         </MDBox>
         <MDBox pt={4} pb={3} px={3}>
           {!stepUpRequired ? (
-            // --- FORM 1: STANDARD LOGIN ---
+            // --- FORM 1: STANDARD LOGIN (Unchanged) ---
             <MDBox component="form" role="form">
               <MDBox mb={2}>
                 <MDInput
@@ -237,7 +222,7 @@ function Basic() {
               </MDBox>
             </MDBox>
           ) : (
-            // --- FORM 2: OTP VERIFICATION ---
+            // --- FORM 2: OTP VERIFICATION (Unchanged) ---
             <MDBox component="form" role="form">
               <MDTypography variant="h5" fontWeight="medium" color="info" mt={1}>
                 Verification Required
@@ -278,7 +263,7 @@ function Basic() {
                     fontWeight="medium"
                     textGradient
                     onClick={(e) => {
-                      e.preventDefault(); // Prevent page refresh
+                      e.preventDefault();
                       handleResendOtp();
                     }}
                   >
