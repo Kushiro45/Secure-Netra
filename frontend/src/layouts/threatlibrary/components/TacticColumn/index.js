@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
+import apiClient from "apiClient"; // IMPORTED
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -13,9 +14,6 @@ import MDTypography from "components/MDTypography";
 // Custom components
 import TechniqueCard from "../TechniqueCard";
 
-// NOTE: The hardcoded list of relevant techniques has been REMOVED from this file.
-// The starring logic is now fully dynamic.
-
 function TacticColumn({ tactic, searchQuery, onTechniqueClick, starredTechniques }) {
   const [techniques, setTechniques] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -23,22 +21,14 @@ function TacticColumn({ tactic, searchQuery, onTechniqueClick, starredTechniques
   useEffect(() => {
     const fetchTechniques = async () => {
       try {
-        const token = localStorage.getItem("authToken");
-        const response = await fetch(
-          `http://localhost:5000/api/threat-intel/techniques/${tactic.shortname}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        if (!response.ok) throw new Error("Failed to fetch techniques.");
-        const data = await response.json();
+        // REPLACED FETCH
+        const data = await apiClient(`/api/threat-intel/techniques/${tactic.shortname}`);
 
-        // MODIFIED: The sorting logic now uses the dynamic 'starredTechniques' list
-        // that is passed down from the main page.
         data.sort((a, b) => {
           const aIsStarred = starredTechniques.includes(a.id);
           const bIsStarred = starredTechniques.includes(b.id);
-          return bIsStarred - aIsStarred; // Sorts starred (true) before unstarred (false)
+          return bIsStarred - aIsStarred;
         });
-
         setTechniques(data);
       } catch (error) {
         console.error(`Error fetching techniques for ${tactic.name}:`, error);
@@ -48,7 +38,6 @@ function TacticColumn({ tactic, searchQuery, onTechniqueClick, starredTechniques
     };
 
     fetchTechniques();
-    // Re-run this effect if the list of starred techniques changes
   }, [tactic, starredTechniques]);
 
   const filteredTechniques = () => {
@@ -87,7 +76,6 @@ function TacticColumn({ tactic, searchQuery, onTechniqueClick, starredTechniques
             <TechniqueCard
               key={tech.id}
               technique={tech}
-              // MODIFIED: 'isStarred' is now determined by checking the dynamic list
               isStarred={starredTechniques.includes(tech.id)}
               onClick={() => onTechniqueClick(tech)}
             />
@@ -105,7 +93,6 @@ TacticColumn.propTypes = {
   }).isRequired,
   searchQuery: PropTypes.string.isRequired,
   onTechniqueClick: PropTypes.func.isRequired,
-  // NEW: Expects an array of starred technique IDs from the parent page
   starredTechniques: PropTypes.arrayOf(PropTypes.string).isRequired,
 };
 

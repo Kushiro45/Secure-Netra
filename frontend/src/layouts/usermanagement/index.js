@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import apiClient from "apiClient"; // IMPORTED
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -59,16 +60,27 @@ function UserManagement() {
     setNewUser((prev) => ({ ...prev, [name]: value }));
   };
 
+  const fetchUsers = useCallback(async () => {
+    try {
+      // REPLACED FETCH
+      const data = await apiClient("/api/users");
+      setUsers(data);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
   const handleAddUser = async () => {
     try {
-      const token = localStorage.getItem("authToken");
-      const response = await fetch("http://localhost:5000/api/users", {
+      // REPLACED FETCH
+      const addedUser = await apiClient("/api/users", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(newUser),
       });
-      if (!response.ok) throw new Error("Failed to add user.");
-      const addedUser = await response.json();
       setUsers((prevUsers) => [...prevUsers, addedUser]);
       setSnackbar({
         open: true,
@@ -87,12 +99,10 @@ function UserManagement() {
       return;
     }
     try {
-      const token = localStorage.getItem("authToken");
-      const response = await fetch(`http://localhost:5000/api/users/${userId}`, {
+      // REPLACED FETCH
+      await apiClient(`/api/users/${userId}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
-      if (!response.ok) throw new Error("Failed to delete user.");
       setUsers((prevUsers) => prevUsers.filter((user) => user.id !== userId));
       setSnackbar({
         open: true,
@@ -119,25 +129,18 @@ function UserManagement() {
   };
 
   const handlePasswordResetSubmit = async () => {
-    // 1. Validation Check: Stop if passwords are empty or don't match.
     if (newPassword !== retypeNewPassword || !newPassword) {
       setPasswordError("Passwords do not match or are empty.");
       return;
     }
 
-    // 2. Clear any previous errors and proceed with the API call.
     setPasswordError("");
     try {
-      const token = localStorage.getItem("authToken");
-      const response = await fetch(
-        `http://localhost:5000/api/users/${selectedUser.id}/reset-password`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ newPassword }), // Only the new password needs to be sent
-        }
-      );
-      if (!response.ok) throw new Error("Failed to reset password.");
+      // REPLACED FETCH
+      await apiClient(`/api/users/${selectedUser.id}/reset-password`, {
+        method: "PUT",
+        body: JSON.stringify({ newPassword }),
+      });
       setSnackbar({
         open: true,
         color: "success",
@@ -155,12 +158,8 @@ function UserManagement() {
     setLogsModalOpen(true);
     setIsLoadingLogs(true);
     try {
-      const token = localStorage.getItem("authToken");
-      const response = await fetch(`http://localhost:5000/api/users/${user.id}/logs`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) throw new Error("Failed to fetch logs.");
-      const data = await response.json();
+      // REPLACED FETCH
+      const data = await apiClient(`/api/users/${user.id}/logs`);
       setUserLogs(data);
     } catch (error) {
       console.error("Error fetching user logs:", error);
@@ -191,17 +190,11 @@ function UserManagement() {
   const handleRoleChangeSubmit = async () => {
     if (!selectedUser || !newRole) return;
     try {
-      const token = localStorage.getItem("authToken");
-      const response = await fetch(`http://localhost:5000/api/users/${selectedUser.id}/role`, {
+      // REPLACED FETCH
+      const updatedUser = await apiClient(`/api/users/${selectedUser.id}/role`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ newRole }),
       });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to change role.");
-      }
-      const updatedUser = await response.json();
       setUsers((prevUsers) =>
         prevUsers.map((user) => (user.id === updatedUser.id ? updatedUser : user))
       );
@@ -230,31 +223,12 @@ function UserManagement() {
   );
 
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const token = localStorage.getItem("authToken");
-        if (!token) return;
-        const response = await fetch("http://localhost:5000/api/users", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!response.ok) throw new Error("Failed to fetch users.");
-        const data = await response.json();
-        setUsers(data);
-      } catch (error) {
-        console.error("Error fetching users:", error);
-      }
-    };
-    fetchUsers();
-  }, []);
-
-  useEffect(() => {
-    // This effect runs ONLY when the user types in either of the password fields.
     if (newPassword && retypeNewPassword && newPassword !== retypeNewPassword) {
       setPasswordError("Passwords do not match.");
     } else {
-      setPasswordError(""); // Clear the error if they match or are empty
+      setPasswordError("");
     }
-  }, [newPassword, retypeNewPassword]); // The dependency array ensures it only runs when these values change.
+  }, [newPassword, retypeNewPassword]);
 
   return (
     <DashboardLayout>

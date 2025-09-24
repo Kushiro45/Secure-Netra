@@ -2,10 +2,130 @@
   {
     "id": 1,
     "userId": 1,
-    "action": "VIEW_STREAM",
+    "action": "LOGIN_SUCCESS",
     "details": {
-      "rtspUrl": "rtsp://localhost:8554/cam2"
+      "ip": "::1"
     },
-    "timestamp": "2025-09-21T08:50:54.673Z"
+    "timestamp": "2025-09-24T17:54:31.492Z"
+  },
+  {
+    "id": 2,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-24T19:02:06.894Z"
+  },
+  {
+    "id": 3,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "162.243.103.246"
+    },
+    "timestamp": "2025-09-24T19:02:41.781Z"
+  },
+  {
+    "id": 4,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-24T19:03:14.294Z"
+  },
+  {
+    "id": 5,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_REQUIRED",
+    "details": {
+      "ip": "::1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    },
+    "timestamp": "2025-09-24T19:03:50.565Z"
+  },
+  {
+    "id": 6,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_REQUIRED",
+    "details": {
+      "ip": "::1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    },
+    "timestamp": "2025-09-24T19:29:34.034Z"
+  },
+  {
+    "id": 7,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-24T19:29:43.381Z"
+  },
+  {
+    "id": 8,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_REQUIRED",
+    "details": {
+      "ip": "::1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0"
+    },
+    "timestamp": "2025-09-24T19:30:00.197Z"
+  },
+  {
+    "id": 9,
+    "userId": 1,
+    "action": "OTP_RESENT",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-24T19:30:02.051Z"
+  },
+  {
+    "id": 10,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-24T19:30:11.173Z"
+  },
+  {
+    "id": 11,
+    "userId": 1,
+    "action": "IP_UNBLOCKED",
+    "details": {
+      "unblockedIp": "62.37.23.132"
+    },
+    "timestamp": "2025-09-24T20:16:48.686Z"
+  },
+  {
+    "id": 12,
+    "userId": 1,
+    "action": "THREAT_INTEL_INTERVAL_UPDATED",
+    "details": {
+      "newIntervalHours": 1
+    },
+    "timestamp": "2025-09-24T20:16:58.747Z"
+  },
+  {
+    "id": 13,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-24T20:19:04.729Z"
+  },
+  {
+    "id": 14,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-24T20:29:20.489Z"
   }
 ]

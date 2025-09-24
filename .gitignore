@@ -4,3 +4,7 @@
 
 # Log files
 *.log
+
+# Ignore large media files used for local testing
+mediamtx/cctv.mp4
+mediamtx/test.mp4

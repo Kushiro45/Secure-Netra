@@ -22,6 +22,9 @@ const readUsers = async () => {
           password: hashedPassword,
           role: "Admin",
           createdAt: new Date().toISOString(),
+          // --- NEW: Add context fields for the default admin ---
+          lastLoginIp: null,
+          lastLoginUserAgent: null,
         },
       ];
       await writeUsers(defaultUsers);
@@ -65,13 +68,28 @@ const userService = {
       password: hashedPassword,
       role,
       createdAt: new Date().toISOString(),
+      // --- NEW: Add context fields for new users ---
+      lastLoginIp: null,
+      lastLoginUserAgent: null,
     };
     users.push(newUser);
     await writeUsers(users);
     return newUser;
   },
 
+  // --- NEW: This function will update the user's context upon a successful login ---
+  async updateUserLoginContext(userId, ip, userAgent) {
+    const users = await readUsers();
+    const userIndex = users.findIndex((u) => u.id === userId);
+    if (userIndex !== -1) {
+      users[userIndex].lastLoginIp = ip;
+      users[userIndex].lastLoginUserAgent = userAgent;
+      await writeUsers(users);
+    }
+  },
+
   async removeUser(id) {
+    // ... (This function remains unchanged)
     let users = await readUsers();
     const userIndex = users.findIndex((u) => u.id === id);
     if (userIndex === -1) {
@@ -84,6 +102,7 @@ const userService = {
   },
 
   async resetPassword(userId, newPassword) {
+    // ... (This function remains unchanged)
     const users = await readUsers();
     const userIndex = users.findIndex((u) => u.id === userId);
     if (userIndex === -1) {
@@ -96,6 +115,7 @@ const userService = {
   },
 
   async changeUserRole(userId, newRole) {
+    // ... (This function remains unchanged)
     const users = await readUsers();
     const userIndex = users.findIndex((u) => u.id === userId);
     if (userIndex === -1) {

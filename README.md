@@ -5,7 +5,7 @@
     Status: 🚧 In Active Development 🚧
 
 Project Overview
-
+```
 This is the repository for our hackathon project, "Harden the Grid: Cyber Defense for CCTV Infrastructure."
 
 The goal is to build a centralized security platform for monitoring and protecting networked CCTV systems. We are implementing a defense-in-depth strategy that includes real-time threat detection, automated response, and secure access control, all managed through a user-friendly dashboard.
@@ -36,3 +36,4 @@ Key Dev Notes
     Configuration: Camera stream sources are configured in mediamtx/mediamtx.yml.
 
     Mock Database: All data is stored in .json files in the /backend directory. You can edit these directly to reset or modify application state.
+

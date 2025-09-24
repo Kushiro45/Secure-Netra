@@ -1,0 +1,13 @@
+# The base URL for your secure backend API server
+REACT_APP_API_URL=
+# The base URL for your secure MediaMTX WebRTC streams (now on port 8889)
+REACT_APP_MTX_WEBRTC_URL=
+# The base URL for your secure MediaMTX HLS streams (now on port 8888)
+REACT_APP_MTX_HLS_URL=
+
+# These settings force the dev server to use your trusted certificate
+HTTPS=true
+SSL_CRT_FILE=
+SSL_KEY_FILE=
+
+REACT_APP_WS_URL=wss://localhost:9998

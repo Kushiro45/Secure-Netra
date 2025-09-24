@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import apiClient from "apiClient"; // IMPORTED
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -28,6 +29,7 @@ import Footer from "examples/Footer";
 // Custom components
 import TacticColumn from "./components/TacticColumn";
 import DescriptionParser from "./components/DescriptionParser";
+import ThreatIntelSettings from "./components/ThreatIntelSettings";
 
 // This is our curated list of TACTICS to display as columns.
 const RELEVANT_TACTICS = [
@@ -70,12 +72,8 @@ function ThreatLibrary() {
   useEffect(() => {
     const fetchTactics = async () => {
       try {
-        const token = localStorage.getItem("authToken");
-        const response = await fetch("http://localhost:5000/api/threat-intel/tactics", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!response.ok) throw new Error("Failed to fetch tactics.");
-        const allTactics = await response.json();
+        // REPLACED FETCH
+        const allTactics = await apiClient("/api/threat-intel/tactics");
         const filteredTactics = allTactics.filter((t) => RELEVANT_TACTICS.includes(t.shortname));
         setTactics(filteredTactics);
       } catch (error) {
@@ -88,6 +86,8 @@ function ThreatLibrary() {
   }, []);
 
   const handleOpenModal = (technique) => {
+    //added line for checks
+    console.log("Selected Technique for Modal:", technique);
     setSelectedTechnique(technique);
     setModalOpen(true);
   };
@@ -101,61 +101,71 @@ function ThreatLibrary() {
     <DashboardLayout>
       <DashboardNavbar />
       <MDBox pt={6} pb={3}>
-        <Card>
-          <MDBox
-            mx={2}
-            mt={-3}
-            py={2}
-            px={2}
-            variant="gradient"
-            bgColor="dark"
-            borderRadius="lg"
-            coloredShadow="dark"
-          >
-            <MDTypography variant="h6" color="white">
-              MITRE ATT&CK Threat Matrix
-            </MDTypography>
-            <MDBox mt={2}>
-              <TextField
-                label="Search Techniques..."
-                variant="outlined"
-                size="small"
-                fullWidth
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                sx={{
-                  backgroundColor: "white",
-                  borderRadius: "0.5rem",
-                  "& .MuiOutlinedInput-root": {
-                    "& fieldset": { borderColor: "transparent" },
-                    "&:hover fieldset": { borderColor: "transparent" },
-                    "&.Mui-focused fieldset": { borderColor: "info.main" },
-                  },
-                }}
-              />
-            </MDBox>
-          </MDBox>
-          <MDBox p={2}>
-            {isLoading ? (
-              <MDBox display="flex" justifyContent="center" alignItems="center" py={5}>
-                <CircularProgress color="info" />
-                <MDTypography ml={2}>Loading MITRE ATT&CK Framework...</MDTypography>
-              </MDBox>
-            ) : (
-              <Grid container spacing={0} sx={{ overflowX: "auto", flexWrap: "nowrap", pb: 2 }}>
-                {tactics.map((tactic) => (
-                  <TacticColumn
-                    key={tactic.shortname}
-                    tactic={tactic}
-                    searchQuery={searchQuery}
-                    onTechniqueClick={handleOpenModal}
-                    starredTechniques={starredTechniques}
+        <Grid container spacing={3}>
+          {/* MITRE ATT&CK Card */}
+          <Grid item xs={12}>
+            <Card>
+              <MDBox
+                mx={2}
+                mt={-3}
+                py={2}
+                px={2}
+                variant="gradient"
+                bgColor="dark"
+                borderRadius="lg"
+                coloredShadow="dark"
+              >
+                <MDTypography variant="h6" color="white">
+                  MITRE ATT&CK Threat Matrix
+                </MDTypography>
+                <MDBox mt={2}>
+                  <TextField
+                    label="Search Techniques..."
+                    variant="outlined"
+                    size="small"
+                    fullWidth
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{
+                      backgroundColor: "white",
+                      borderRadius: "0.5rem",
+                      "& .MuiOutlinedInput-root": {
+                        "& fieldset": { borderColor: "transparent" },
+                        "&:hover fieldset": { borderColor: "transparent" },
+                        "&.Mui-focused fieldset": { borderColor: "info.main" },
+                      },
+                    }}
                   />
-                ))}
-              </Grid>
-            )}
-          </MDBox>
-        </Card>
+                </MDBox>
+              </MDBox>
+              <MDBox p={2}>
+                {isLoading ? (
+                  <MDBox display="flex" justifyContent="center" alignItems="center" py={5}>
+                    <CircularProgress color="info" />
+                    <MDTypography ml={2}>Loading MITRE ATT&CK Framework...</MDTypography>
+                  </MDBox>
+                ) : (
+                  <Grid container spacing={0} sx={{ overflowX: "auto", flexWrap: "nowrap", pb: 2 }}>
+                    {tactics.map((tactic) => (
+                      <TacticColumn
+                        key={tactic.shortname}
+                        tactic={tactic}
+                        searchQuery={searchQuery}
+                        onTechniqueClick={handleOpenModal}
+                        starredTechniques={starredTechniques}
+                      />
+                    ))}
+                  </Grid>
+                )}
+              </MDBox>
+            </Card>
+          </Grid>
+
+          {/* Threat Intelligence Settings Card */}
+          <Grid item xs={12}>
+            <ThreatIntelSettings />
+          </Grid>
+        </Grid>
       </MDBox>
       <Footer />
 
