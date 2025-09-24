@@ -125,8 +125,8 @@
     "timestamp": "2025-09-19T16:57:59.304Z"
   },
   {
-    "ip": "::1",
-    "reason": "Automatic block: Honeypot endpoint (/api/system/export-config-full) triggered.",
-    "timestamp": "2025-09-21T16:58:15.251Z"
+    "ip": "162.243.103.246",
+    "reason": "Threat Intelligence Feed: Feodo Tracker Botnet C2",
+    "timestamp": "2025-09-24T17:15:39.977Z"
   }
 ]

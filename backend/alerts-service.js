@@ -209,11 +209,10 @@ async function generateDataExfiltrationAlert(destinationIp, dataAmount) {
 async function generateCameraOnlineAlert(cameraName) {
   await createAndBroadcastAlert({
     timestamp: new Date().toISOString(),
-    type: "Data Exfiltration Anomaly",
-    sourceIp: "Internal System", // The source is internal
-    threatLevel: "Critical",
-    details: `Unusual data transfer: ${dataAmount} sent to untrusted IP ${destinationIp}.`,
-    mitreTechniqueId: "T1041", // Exfiltration Over C2 Channel
+    type: "Camera Online",
+    sourceIp: "Internal System",
+    threatLevel: "Low",
+    details: `Camera '${cameraName}' has come back online.`,
   });
 }
 // =================================================================
