@@ -167,6 +167,19 @@ async function generateLogTamperAlert(sourceIp, endpoint) {
   });
 }
 
+async function generateDataExfiltrationAlert(destinationIp, dataAmount) {
+  await createAndBroadcastAlert({
+    timestamp: new Date().toISOString(),
+    type: "Data Exfiltration Anomaly",
+    sourceIp: "Internal System",
+    threatLevel: "Critical",
+    details: `Unusual data transfer: ${dataAmount} sent to untrusted IP ${destinationIp}.`,
+    mitreTechniqueId: "T1041", // Exfiltration Over C2 Channel
+  });
+}
+
+// --- SYSTEM & CAMERA HEALTH ALERTS ---
+
 async function generateCameraTamperAlert(cameraName, sourceIp) {
   await createAndBroadcastAlert({
     timestamp: new Date().toISOString(),
@@ -190,6 +203,33 @@ async function generateDataExfiltrationAlert(destinationIp, dataAmount) {
 }
 
 // --- OTHER EXISTING FUNCTIONS ---
+// =================================================================
+// NEWLY ADDED FUNCTIONS FOR CAMERA HEALTH
+// =================================================================
+async function generateCameraOnlineAlert(cameraName) {
+  await createAndBroadcastAlert({
+    timestamp: new Date().toISOString(),
+    type: "Data Exfiltration Anomaly",
+    sourceIp: "Internal System", // The source is internal
+    threatLevel: "Critical",
+    details: `Unusual data transfer: ${dataAmount} sent to untrusted IP ${destinationIp}.`,
+    mitreTechniqueId: "T1041", // Exfiltration Over C2 Channel
+  });
+}
+// =================================================================
+
+
+async function generateCameraOfflineAlert(cameraName) {
+  await createAndBroadcastAlert({
+    timestamp: new Date().toISOString(),
+    type: "Camera Offline",
+    sourceIp: "Internal System",
+    threatLevel: "High",
+    details: `Camera '${cameraName}' has gone offline or is unreachable.`,
+  });
+}
+
+
 async function generateSuccessfulLoginAlert(req, username) {
   await createAndBroadcastAlert({
     timestamp: new Date().toISOString(),
@@ -199,6 +239,7 @@ async function generateSuccessfulLoginAlert(req, username) {
     details: `User '${username}' logged in.`,
   });
 }
+
 async function generateStreamAccessedAlert(username, rtspUrl) {
   await createAndBroadcastAlert({
     timestamp: new Date().toISOString(),
@@ -208,6 +249,7 @@ async function generateStreamAccessedAlert(username, rtspUrl) {
     details: `User '${username}' started viewing stream: ${rtspUrl}`,
   });
 }
+
 async function generateStreamFailedAlert(rtspUrl, exitCode) {
   await createAndBroadcastAlert({
     timestamp: new Date().toISOString(),
@@ -265,6 +307,7 @@ async function getSecurityAlerts() {
   await db.read();
   return db.data.alerts.filter((a) => a.threatLevel === "High" || a.threatLevel === "Critical");
 }
+
 async function clearSecurityAlerts() {
   await db.read();
   db.data.alerts.forEach((alert) => {
@@ -272,6 +315,7 @@ async function clearSecurityAlerts() {
   });
   await db.write();
 }
+
 async function dismissSecurityAlert(alertId) {
   await db.read();
   const alert = db.data.alerts.find((a) => a.id === Number(alertId));
@@ -301,9 +345,13 @@ module.exports = {
   generateSuccessfulLoginAlert,
   generateStreamAccessedAlert,
   generateStreamFailedAlert,
+  // Honeypot Alert
+  generateHoneypotAlert,
   // Management
   getAlerts,
   getSecurityAlerts,
   clearSecurityAlerts,
   dismissSecurityAlert,
+  generateCameraOnlineAlert,
+  generateCameraOfflineAlert,
 };
