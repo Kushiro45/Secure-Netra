@@ -15,7 +15,7 @@ import MDButton from "components/MDButton";
 import BasicLayout from "layouts/authentication/components/BasicLayout";
 
 // --- START: IMPORT THE CENTRALIZED API CLIENT ---
-import apiClient from "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/frontend/src/apiClient.js";
+import apiClient from "apiClient.js";
 // --- END: IMPORT THE CENTRALIZED API CLIENT ---
 
 // --- IMPORT THE NOTIFICATION HOOK ---

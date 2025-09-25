@@ -28,75 +28,84 @@ function CameraView({ camera, onRemove }) {
       setStreamDetails(data);
     } catch (err) {
       console.error("Error fetching stream details:", err);
+      // Set a default error state for details if the fetch fails
       setStreamDetails({ connectedClients: "?", encryptionType: "Unknown", isSecure: false });
     }
   };
 
+  // --- EFFECT 1: Handles HLS Player Setup and Teardown ---
+  // This effect runs ONLY when the camera prop changes.
   useEffect(() => {
+    // Reset all states when the camera changes to ensure a clean start
     setIsLoading(true);
     setError(null);
     setIsOnline(false);
-    setStreamDetails(null); // Reset details on camera change
+    setStreamDetails(null);
 
     const hlsUrl = `${process.env.REACT_APP_MTX_HLS_URL}/${camera.name}/index.m3u8`;
     const videoElement = videoPlayerRef.current;
     let hlsPlayer;
 
-    if (!videoElement) {
-      return;
-    }
+    if (!videoElement) return;
+
+    // Define handlers once to attach/detach them
+    const onManifestParsed = () => {
+      videoElement.play().catch(() => console.error("Autoplay was prevented."));
+      setIsLoading(false);
+      setIsOnline(true);
+      fetchStreamDetails(); // Fetch details once right after connection
+    };
+
+    const onHlsError = (event, data) => {
+      if (data.fatal) {
+        setError(`Stream error: ${data.details}`);
+        setIsLoading(false);
+        setIsOnline(false);
+      }
+    };
+
+    const onNativeError = () => {
+      setError("Could not load the stream.");
+      setIsLoading(false);
+      setIsOnline(false);
+    };
 
     if (Hls.isSupported()) {
       hlsPlayer = new Hls();
       hlsPlayer.loadSource(hlsUrl);
       hlsPlayer.attachMedia(videoElement);
-
-      hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
-        videoElement.play().catch(() => console.error("Autoplay was prevented."));
-        setIsLoading(false);
-        setIsOnline(true);
-        fetchStreamDetails();
-      });
-
-      hlsPlayer.on(Hls.Events.ERROR, (event, data) => {
-        if (data.fatal) {
-          setError(`Stream error: ${data.details}`);
-          setIsLoading(false);
-          setIsOnline(false);
-        }
-      });
+      hlsPlayer.on(Hls.Events.MANIFEST_PARSED, onManifestParsed);
+      hlsPlayer.on(Hls.Events.ERROR, onHlsError);
     } else if (videoElement.canPlayType("application/vnd.apple.mpegurl")) {
       videoElement.src = hlsUrl;
-      videoElement.addEventListener("loadedmetadata", () => {
-        videoElement.play().catch(() => console.error("Autoplay was prevented."));
-        setIsLoading(false);
-        setIsOnline(true);
-        fetchStreamDetails();
-      });
-      videoElement.addEventListener("error", () => {
-        setError("Could not load the stream.");
-        setIsLoading(false);
-        setIsOnline(false);
-      });
+      videoElement.addEventListener("loadedmetadata", onManifestParsed);
+      videoElement.addEventListener("error", onNativeError);
     } else {
       setError("HLS is not supported in this browser.");
       setIsLoading(false);
     }
 
-    // Set up an interval to periodically refresh stream details
-    const intervalId = setInterval(() => {
-      if (isOnline) {
-        fetchStreamDetails();
-      }
-    }, 10000); // Refresh every 10 seconds
-
+    // Cleanup function: This is crucial to prevent memory leaks and errors.
     return () => {
       if (hlsPlayer) {
         hlsPlayer.destroy();
       }
-      clearInterval(intervalId); // Clear the interval on cleanup
+      // Also clean up native event listeners if they were used
+      videoElement.removeEventListener("loadedmetadata", onManifestParsed);
+      videoElement.removeEventListener("error", onNativeError);
+      videoElement.src = ""; // Clear the source
     };
-  }, [camera.name, isOnline]); // Re-run effect if isOnline changes to set/clear interval
+  }, [camera.name]); // This effect only depends on the camera name.
+
+  // --- EFFECT 2: Handles Polling for Stream Details ---
+  // This effect starts/stops the interval based on the online status.
+  useEffect(() => {
+    if (isOnline) {
+      const intervalId = setInterval(fetchStreamDetails, 10000); // Poll every 10 seconds
+      // The cleanup function for THIS effect clears the interval
+      return () => clearInterval(intervalId);
+    }
+  }, [isOnline, camera.name]); // Runs when online status or camera changes.
 
   return (
     <MDBox
@@ -112,6 +121,7 @@ function CameraView({ camera, onRemove }) {
         },
       }}
     >
+      {/* Online/Offline Badge */}
       <MDBox
         sx={{
           position: "absolute",
@@ -135,6 +145,7 @@ function CameraView({ camera, onRemove }) {
         </MDTypography>
       </MDBox>
 
+      {/* Delete Button */}
       <MDBox
         className="delete-button"
         sx={{
@@ -163,6 +174,7 @@ function CameraView({ camera, onRemove }) {
         </IconButton>
       </MDBox>
 
+      {/* Camera Name */}
       <MDBox
         sx={{
           position: "absolute",
@@ -180,7 +192,7 @@ function CameraView({ camera, onRemove }) {
         </MDTypography>
       </MDBox>
 
-      {/* --- RESOLVED CONFLICT BLOCK --- */}
+      {/* --- CORRECTED BADGE LOGIC RESTORED FROM YOUR ORIGINAL CODE --- */}
       {isOnline &&
         (camera.rtspUrl.startsWith("rtsps://") ? (
           <MDBox
@@ -194,6 +206,7 @@ function CameraView({ camera, onRemove }) {
             }}
           >
             <MDBadge badgeContent="Secure" color="success" variant="gradient" size="sm" container />
+            {/* The extra details now appear only when they are fetched */}
             {streamDetails && (
               <>
                 <MDTypography
@@ -222,13 +235,25 @@ function CameraView({ camera, onRemove }) {
               bottom: "8px",
               right: "8px",
               zIndex: 2,
+              textAlign: "right",
             }}
           >
             <MDBadge badgeContent="Unsecure" color="error" variant="gradient" size="sm" container />
+            {/* Unsecure streams can also show viewer count when available */}
+            {streamDetails && (
+              <MDTypography
+                variant="caption"
+                color="white"
+                fontWeight="light"
+                sx={{ display: "block", mt: 0.5 }}
+              >
+                Viewers: {streamDetails.connectedClients}
+              </MDTypography>
+            )}
           </MDBox>
         ))}
-      {/* --- END RESOLVED BLOCK --- */}
 
+      {/* Video Player Element */}
       <video
         ref={videoPlayerRef}
         autoPlay
@@ -238,6 +263,7 @@ function CameraView({ camera, onRemove }) {
         style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }}
       />
 
+      {/* Loading/Error Overlay */}
       {(isLoading || error) && (
         <MDBox
           display="flex"

@@ -25,6 +25,7 @@ import Footer from "examples/Footer";
 import ComplexStatisticsCard from "examples/Cards/StatisticsCards/ComplexStatisticsCard";
 
 // --- START: IMPORT THE CENTRALIZED API CLIENT ---
+// This will be used for the initial secure HTTPS fetch.
 import apiClient from "apiClient";
 // --- END: IMPORT THE CENTRALIZED API CLIENT ---
 
