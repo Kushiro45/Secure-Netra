@@ -23,6 +23,9 @@ authInternalUsers:
 # Global settings -> Control API
 api: true
 apiAddress: :9997
+apiEncryption: yes                  # <-- ADD THIS LINE
+apiServerKey: server.key            # <-- ADD THIS LINE
+apiServerCert: server.crt           # <-- ADD THIS LINE
 ###############################################
 # Global settings -> RTSP server
 rtsp: yes
@@ -65,10 +68,10 @@ pathDefaults:
 # Path settings
 paths:
   cam1:
-    runOnDemand: ffmpeg -re -stream_loop -1 -i "C:\Users\User\Downloads\IP-Emulator_camera\IP-Camera-Emulator-Standard-master\IP-Camera-Emulator-Standard-master\vid1.mp4" -c:v libx264 -b:v 1000k -an -f rtsp rtsp://localhost:8554/cam1
+    runOnDemand: ffmpeg -re -stream_loop -1 -i "cctv.mp4" -c:v libx264 -b:v 1000k -an -f rtsp rtsp://localhost:8554/cam1
     runOnDemandRestart: yes
   cam2:
-    runOnDemand: ffmpeg -re -stream_loop -1 -i "C:\Users\User\Downloads\IP-Emulator_camera\IP-Camera-Emulator-Standard-master\IP-Camera-Emulator-Standard-master\vid1.mp4" -c:v libx264 -b:v 1000k -an -f rtsp -rtsp_transport tcp rtsps://localhost:8322/cam2?transport=tcp
+    runOnDemand: ffmpeg -re -stream_loop -1 -i "test.mp4" -c:v libx264 -b:v 1000k -an -f rtsp -rtsp_transport tcp rtsps://localhost:8322/cam2?transport=tcp
 
     runOnDemandRestart: yes
   all_others:

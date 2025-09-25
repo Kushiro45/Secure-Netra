@@ -23,6 +23,7 @@ const threatIntelService = require("./threat-intel-service");
 const geofenceService = require("./geofence-service");
 const threatIntelSettingsService = require("./threat-intel-settings-service");
 const abuseIpDbService = require("./abuseipdb-service");
+const axios = require("axios");
 
 const app = express();
 
@@ -667,32 +668,28 @@ app.put("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res
 // =================================================================
 // START: HTTPS-ENFORCED AND CONFIGURABLE STREAM DETAILS ENDPOINT
 // =================================================================
-const mediamtxCert = fs.readFileSync(path.join(__dirname, "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/mediamtx/server.crt"));
+const mediamtxCert = fs.readFileSync(
+  path.join(__dirname, "..", "mediamtx", "server.crt")
+);
+
+// This httpsAgent is now guaranteed to be used by Axios
 const httpsAgent = new https.Agent({
     ca: mediamtxCert,
 });
 
 app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
   const { cameraPath } = req.params;
-  const mediamtxApiUrl = process.env.MEDIAMTX_API_URL || 'https://localhost:9997'; // Fallback
+  const mediamtxApiUrl = process.env.MEDIAMTX_API_URL || 'https://localhost:9997';
 
   try {
-    const apiResponse = await fetch(`${mediamtxApiUrl}/v3/paths/get/${cameraPath}`, {
-      agent: httpsAgent, // Use the custom agent to trust our self-signed certificate
+    // Using axios.get() which correctly uses the httpsAgent
+    const apiResponse = await axios.get(`${mediamtxApiUrl}/v3/paths/get/${cameraPath}`, {
+      httpsAgent: httpsAgent, // Note: the property is 'httpsAgent' for axios
     });
     
-    if (apiResponse.status === 404) {
-      return res.json({
-        status: "inactive",
-        connectedClients: 0,
-        encryptionType: "N/A",
-        isSecure: false,
-      });
-    }
-    if (!apiResponse.ok) {
-      throw new Error(`MediaMTX API responded with status: ${apiResponse.status}`);
-    }
-    const streamData = await apiResponse.json();
+    // The actual data is in the .data property of the response
+    const streamData = apiResponse.data;
+
     let encryptionType = "Unsecure (RTSP/WS)";
     let isSecure = false;
     if (streamData.source && streamData.source.type === "rtspSession") {
@@ -710,7 +707,18 @@ app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
     });
 
   } catch (error) {
-    console.error(`Failed to get stream details for path '${cameraPath}':`, error);
+    // Axios provides detailed error objects
+    if (error.response && error.response.status === 404) {
+      return res.json({
+        status: "inactive",
+        connectedClients: 0,
+        encryptionType: "N/A",
+        isSecure: false,
+      });
+    }
+
+    // The 'self-signed cert' error will no longer happen, but we keep this for other errors
+    console.error(`Failed to get stream details for path '${cameraPath}':`, error.message);
     res.status(500).json({ message: "Failed to fetch stream details from server" });
   }
 });

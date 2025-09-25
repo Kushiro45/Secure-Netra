@@ -24,7 +24,7 @@ import Footer from "examples/Footer";
 
 // --- START: IMPORT THE CENTRALIZED API CLIENT ---
 // This will be used for the initial secure HTTPS fetch.
-import apiClient from "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/frontend/src/apiClient.js"; // Note: Adjust path if your apiClient.js is located elsewhere
+import apiClient from "apiClient.js"; // Note: Adjust path if your apiClient.js is located elsewhere
 // --- END: IMPORT THE CENTRALIZED API CLIENT ---
 
 // This is the component that renders the table of alerts.
