@@ -23,7 +23,7 @@ authInternalUsers:
 # Global settings -> Control API
 api: true
 apiAddress: :9997
-apiEncryption: yes                  # <-- ADD THIS LINE
+apiEncryption: yes
 apiServerKey: server.key            # <-- ADD THIS LINE
 apiServerCert: server.crt           # <-- ADD THIS LINE
 ###############################################
