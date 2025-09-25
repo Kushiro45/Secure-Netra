@@ -667,7 +667,7 @@ app.put("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res
 // =================================================================
 // START: HTTPS-ENFORCED AND CONFIGURABLE STREAM DETAILS ENDPOINT
 // =================================================================
-const mediamtxCert = fs.readFileSync(path.join(__dirname, "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/mediamtx/server.crt"));
+const mediamtxCert = fs.readFileSync(path.join(__dirname, "../mediamtx/server.crt"));
 const httpsAgent = new https.Agent({
     ca: mediamtxCert,
 });

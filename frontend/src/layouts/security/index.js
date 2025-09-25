@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import PropTypes from "prop-types";
 
 // @mui material components
@@ -11,6 +11,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
+import Icon from "@mui/material/Icon";
 
 // Material Dashboard 2 React components
 import MDBox from "components/MDBox";
@@ -21,23 +22,27 @@ import MDBadge from "components/MDBadge";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 import Footer from "examples/Footer";
+import ComplexStatisticsCard from "examples/Cards/StatisticsCards/ComplexStatisticsCard";
 
 // --- START: IMPORT THE CENTRALIZED API CLIENT ---
-// This will be used for the initial secure HTTPS fetch.
-import apiClient from "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/frontend/src/apiClient.js"; // Note: Adjust path if your apiClient.js is located elsewhere
+import apiClient from "apiClient";
 // --- END: IMPORT THE CENTRALIZED API CLIENT ---
 
 // This is the component that renders the table of alerts.
 // It is a "dumb" component that just displays data and is UNCHANGED.
 function SecurityAlertsPanel({ alerts }) {
   const getBadgeColor = (level) => {
-    switch (level) {
-      case "High":
+    // Corrected to handle 'Critical' as well
+    const threat = level?.toLowerCase();
+    switch (threat) {
+      case "critical":
         return "error";
-      case "Medium":
+      case "high":
         return "warning";
-      case "Low":
+      case "medium":
         return "info";
+      case "low":
+        return "success";
       default:
         return "secondary";
     }
@@ -109,12 +114,12 @@ SecurityAlertsPanel.propTypes = {
   alerts: PropTypes.arrayOf(PropTypes.object).isRequired,
 };
 
-// This is the main page component where the logic has been updated.
+// This is the main page component where the new features are added.
 function SecurityLog() {
   const [alerts, setAlerts] = useState([]);
 
+  // YOUR ORIGINAL useEffect for fetching data and connecting to WebSocket is PRESERVED
   useEffect(() => {
-    // --- REFACTORED to use apiClient for the initial secure HTTPS fetch ---
     const fetchInitialAlerts = async () => {
       try {
         const data = await apiClient("/api/alerts");
@@ -125,31 +130,126 @@ function SecurityLog() {
     };
     fetchInitialAlerts();
 
-    // --- REFACTORED to use a configurable WSS (Secure WebSocket) URL ---
-    // Read the secure WebSocket URL from environment variables, with a fallback.
     const wsUrl = process.env.REACT_APP_WS_URL || "wss://localhost:9998";
     const ws = new WebSocket(wsUrl);
 
-    // All WebSocket event handling logic is preserved.
     ws.onopen = () => console.log("Secure Alerts WebSocket connected on Security Log page.");
     ws.onclose = () => console.log("Secure Alerts WebSocket disconnected.");
     ws.onmessage = (event) => {
       const newAlert = JSON.parse(event.data);
-      // The logic to prepend new alerts is preserved.
       setAlerts((prevAlerts) => [newAlert, ...prevAlerts]);
     };
 
-    // The cleanup function is preserved.
     return () => {
       ws.close();
     };
   }, []);
 
-  // The component's JSX (visual structure) is completely unchanged.
+  // =================================================================
+  // START: NEW ALERT COUNTING LOGIC (FIXED)
+  // This logic now correctly uses your 'alerts' state and 'threatLevel' property.
+  // =================================================================
+  const alertCounts = useMemo(() => {
+    const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+    alerts.forEach((alert) => {
+      // Use the 'threatLevel' property from your data
+      switch (alert.threatLevel?.toLowerCase()) {
+        case "critical":
+          counts.critical += 1;
+          break;
+        case "high":
+          counts.high += 1;
+          break;
+        case "medium":
+          counts.medium += 1;
+          break;
+        case "low":
+          counts.low += 1;
+          break;
+        default:
+          break;
+      }
+    });
+    return counts;
+  }, [alerts]); // CRITICAL FIX: This now re-runs whenever the `alerts` state changes.
+  // =================================================================
+  // END: NEW ALERT COUNTING LOGIC (FIXED)
+  // =================================================================
+
   return (
     <DashboardLayout>
       <DashboardNavbar />
       <MDBox pt={6} pb={3}>
+        {/* ================================================================= */}
+        {/* START: NEW WAZUH-STYLE ALERT SUMMARY BOXES                     */}
+        {/* ================================================================= */}
+        <Grid container spacing={3} mb={3}>
+          <Grid item xs={12} md={6} lg={3}>
+            <MDBox mb={1.5}>
+              <ComplexStatisticsCard
+                color="error"
+                icon="dangerous"
+                title="Critical Alerts"
+                count={alertCounts.critical}
+                percentage={{
+                  color: "secondary",
+                  amount: "",
+                  label: "Immediate attention required",
+                }}
+              />
+            </MDBox>
+          </Grid>
+          <Grid item xs={12} md={6} lg={3}>
+            <MDBox mb={1.5}>
+              <ComplexStatisticsCard
+                color="warning"
+                icon="warning"
+                title="High Alerts"
+                count={alertCounts.high}
+                percentage={{
+                  color: "secondary",
+                  amount: "",
+                  label: "High-priority events",
+                }}
+              />
+            </MDBox>
+          </Grid>
+          <Grid item xs={12} md={6} lg={3}>
+            <MDBox mb={1.5}>
+              <ComplexStatisticsCard
+                color="info"
+                icon="info"
+                title="Medium Alerts"
+                count={alertCounts.medium}
+                percentage={{
+                  color: "secondary",
+                  amount: "",
+                  label: "Informational security events",
+                }}
+              />
+            </MDBox>
+          </Grid>
+          <Grid item xs={12} md={6} lg={3}>
+            <MDBox mb={1.5}>
+              <ComplexStatisticsCard
+                color="success"
+                icon="check_circle"
+                title="Low Alerts"
+                count={alertCounts.low}
+                percentage={{
+                  color: "secondary",
+                  amount: "",
+                  label: "Low-priority notifications",
+                }}
+              />
+            </MDBox>
+          </Grid>
+        </Grid>
+        {/* ================================================================= */}
+        {/* END: NEW WAZUH-STYLE ALERT SUMMARY BOXES                       */}
+        {/* ================================================================= */}
+
+        {/* YOUR ORIGINAL LIVE SECURITY LOG TABLE - UNCHANGED */}
         <Grid container spacing={6}>
           <Grid item xs={12}>
             <Card>
