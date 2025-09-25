@@ -7,7 +7,7 @@ import MDSnackbar from "components/MDSnackbar";
 
 // --- START: IMPORT THE CENTRALIZED API CLIENT ---
 // This ensures all API calls are consistent, secure, and use the HTTPS endpoint.
-import apiClient from "C:/Users/User/Downloads/project/testing2/Cyber-Challenge-CCTV-Cyber-Warriors/frontend/src/apiClient.js"; // Note: Adjust this path if your apiClient.js is located elsewhere
+import apiClient from "apiClient.js"; // Note: Adjust this path if your apiClient.js is located elsewhere
 // --- END: IMPORT THE CENTRALIZED API CLIENT ---
 
 function ThreatIntelSettings() {

@@ -133,5 +133,80 @@
     "ip": "184.228.102.140",
     "reason": "Automatic block: Brute-force attempt detected.",
     "timestamp": "2025-09-24T20:47:15.737Z"
+  },
+  {
+    "ip": "23.21.254.157",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-25T14:25:06.358Z"
+  },
+  {
+    "ip": "180.188.205.38",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-25T14:25:21.339Z"
+  },
+  {
+    "ip": "14.234.34.40",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-25T14:25:21.763Z"
+  },
+  {
+    "ip": "69.170.99.121",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-25T14:25:21.777Z"
+  },
+  {
+    "ip": "96.89.74.225",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-25T14:25:21.792Z"
+  },
+  {
+    "ip": "187.163.49.213",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-25T14:25:22.654Z"
+  },
+  {
+    "ip": "188.74.222.132",
+    "reason": "Automatic block: Port scan detected.",
+    "timestamp": "2025-09-25T14:25:25.894Z"
+  },
+  {
+    "ip": "253.176.96.195",
+    "reason": "Threat Intel: Known C2 Server",
+    "timestamp": "2025-09-25T14:25:26.619Z"
+  },
+  {
+    "ip": "22.179.8.86",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-25T14:34:17.959Z"
+  },
+  {
+    "ip": "58.116.198.210",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-25T14:34:20.063Z"
+  },
+  {
+    "ip": "173.132.102.42",
+    "reason": "Automatic block: Port scan detected.",
+    "timestamp": "2025-09-25T14:34:22.511Z"
+  },
+  {
+    "ip": "173.137.110.23",
+    "reason": "Threat Intel: Known C2 Server",
+    "timestamp": "2025-09-25T14:34:23.042Z"
+  },
+  {
+    "ip": "226.57.182.91",
+    "reason": "Auto-block: Log tampering attempt.",
+    "timestamp": "2025-09-25T14:34:23.666Z"
+  },
+  {
+    "ip": "160.244.227.109",
+    "reason": "Auto-block: Data Exfiltration Anomaly.",
+    "timestamp": "2025-09-25T14:34:24.586Z"
+  },
+  {
+    "ip": "36.124.146.107",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-25T14:36:24.064Z"
   }
 ]
