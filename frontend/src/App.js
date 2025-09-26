@@ -38,9 +38,10 @@ import { useMaterialUIController, setMiniSidenav } from "context";
 // --- IMPORT THE NOTIFICATION PROVIDER ---
 import { NotificationProvider } from "context/NotificationContext";
 
-// Images
-import brandWhite from "assets/images/logo-ct.png";
-import brandDark from "assets/images/logo-ct-dark.png";
+// --- MODIFICATION 1: IMPORT YOUR NEW LOGO ---
+// Import your new rectangular logo and remove the old ones.
+// Make sure the filename 'full-logo.png' matches your actual logo file.
+import myFullLogo from "assets/images/logo.png";
 
 export default function App() {
   const [controller, dispatch] = useMaterialUIController();
@@ -122,10 +123,10 @@ export default function App() {
           <CssBaseline />
           {layout === "dashboard" && (
             <>
+              {/* --- MODIFICATION 2: UPDATE SIDENAV PROPS (FOR RTL) --- */}
               <Sidenav
                 color={sidenavColor}
-                brand={(transparentSidenav && !darkMode) || whiteSidenav ? brandDark : brandWhite}
-                brandName="Material Dashboard 2"
+                logo={myFullLogo} // Use the new 'logo' prop
                 routes={sidenavRoutes}
                 onMouseEnter={handleOnMouseEnter}
                 onMouseLeave={handleOnMouseLeave}
@@ -146,10 +147,10 @@ export default function App() {
         <CssBaseline />
         {layout === "dashboard" && (
           <>
+            {/* --- MODIFICATION 2: UPDATE SIDENAV PROPS (FOR LTR) --- */}
             <Sidenav
               color={sidenavColor}
-              brand={(transparentSidenav && !darkMode) || whiteSidenav ? brandDark : brandWhite}
-              brandName="Material Dashboard 2"
+              logo={myFullLogo} // Use the new 'logo' prop
               routes={sidenavRoutes}
               onMouseEnter={handleOnMouseEnter}
               onMouseLeave={handleOnMouseLeave}

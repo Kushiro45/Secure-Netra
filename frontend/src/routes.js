@@ -5,18 +5,17 @@
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 */
 
+// --- MODIFIED IMPORTS: Removed Billing, Notifications, Profile, and Tables ---
 import Dashboard from "layouts/dashboard";
-import Tables from "layouts/tables";
-import Billing from "layouts/billing";
-import Notifications from "layouts/notifications";
-import Profile from "layouts/profile";
 import SignIn from "layouts/authentication/sign-in";
 import SignUp from "layouts/authentication/sign-up";
 import Security from "layouts/security";
+import Analytics from "layouts/analytics"; // Analytics import is present
 import UserManagement from "layouts/usermanagement";
 import Blocklist from "layouts/blocklist";
-import ThreatLibrary from "layouts/threatlibrary"; // NEW: Import the new Threat Library component
+import ThreatLibrary from "layouts/threatlibrary";
 import AttackSimulation from "layouts/attack-simulation";
+
 import Icon from "@mui/material/Icon";
 import ProtectedRoute from "components/ProtectedRoute";
 
@@ -34,6 +33,16 @@ const routes = [
         route: "/dashboard",
         component: <Dashboard />,
       },
+      // --- NEW ANALYTICS ROUTE ADDED HERE ---
+      {
+        type: "collapse",
+        name: "Analytics",
+        key: "analytics",
+        icon: <Icon fontSize="small">analytics</Icon>,
+        route: "/analytics",
+        component: <Analytics />,
+      },
+      // --- END OF NEW ROUTE ---
       {
         type: "collapse",
         name: "Security Log",
@@ -42,23 +51,13 @@ const routes = [
         route: "/security",
         component: <Security />,
       },
-      // --- ADD THIS NEW ROUTE OBJECT ---
       {
         type: "collapse",
         name: "Attack Simulation",
         key: "attack-simulation",
-        icon: <Icon fontSize="small">flare</Icon>, // A "flare" or "explosion" icon for attacks
+        icon: <Icon fontSize="small">flare</Icon>,
         route: "/attack-simulation",
         component: <AttackSimulation />,
-      },
-      // --- END OF NEW ROUTE OBJECT ---
-      {
-        type: "collapse",
-        name: "Tables",
-        key: "tables",
-        icon: <Icon fontSize="small">table_view</Icon>,
-        route: "/tables",
-        component: <Tables />,
       },
       {
         type: "collapse",
@@ -76,38 +75,13 @@ const routes = [
         route: "/blocklist",
         component: <Blocklist />,
       },
-      // NEW: Add the Threat Library route for admins
       {
         type: "collapse",
         name: "Threat Library",
         key: "threat-library",
-        icon: <Icon fontSize="small">school</Icon>, // An icon representing knowledge/learning
+        icon: <Icon fontSize="small">school</Icon>,
         route: "/threat-library",
         component: <ThreatLibrary />,
-      },
-      {
-        type: "collapse",
-        name: "Billing",
-        key: "billing",
-        icon: <Icon fontSize="small">receipt_long</Icon>,
-        route: "/billing",
-        component: <Billing />,
-      },
-      {
-        type: "collapse",
-        name: "Notifications",
-        key: "notifications",
-        icon: <Icon fontSize="small">notifications</Icon>,
-        route: "/notifications",
-        component: <Notifications />,
-      },
-      {
-        type: "collapse",
-        name: "Profile",
-        key: "profile",
-        icon: <Icon fontSize="small">person</Icon>,
-        route: "/profile",
-        component: <Profile />,
       },
     ],
   },
