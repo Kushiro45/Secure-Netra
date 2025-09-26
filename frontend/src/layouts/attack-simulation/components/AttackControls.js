@@ -1,15 +1,6 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
-import {
-  Card,
-  Grid,
-  Tabs,
-  Tab,
-  Icon,
-  CircularProgress,
-  Fade,
-  Box,
-} from "@mui/material";
+import { Card, Grid, Tabs, Tab, Icon, CircularProgress, Fade, Box } from "@mui/material";
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDButton from "components/MDButton";
@@ -140,13 +131,23 @@ function AttackCard({ attack, onSimulate, isSimulatingGlobal }) {
             <Fade in={cardState !== "idle"} timeout={300}>
               <MDBox>
                 {cardState === "loading" && <CircularProgress color="info" />}
-                {cardState === "success" && <Icon color="success" sx={{ fontSize: "3rem !important" }}>check_circle</Icon>}
-                {cardState === "error" && <Icon color="error" sx={{ fontSize: "3rem !important" }}>error</Icon>}
-                <MDTypography variant="h6" mt={2} textTransform="capitalize">{cardState}...</MDTypography>
+                {cardState === "success" && (
+                  <Icon color="success" sx={{ fontSize: "3rem !important" }}>
+                    check_circle
+                  </Icon>
+                )}
+                {cardState === "error" && (
+                  <Icon color="error" sx={{ fontSize: "3rem !important" }}>
+                    error
+                  </Icon>
+                )}
+                <MDTypography variant="h6" mt={2} textTransform="capitalize">
+                  {cardState}...
+                </MDTypography>
               </MDBox>
             </Fade>
           </Box>
-          
+
           <Box
             sx={{
               visibility: cardState === "idle" ? "visible" : "hidden",
@@ -158,7 +159,9 @@ function AttackCard({ attack, onSimulate, isSimulatingGlobal }) {
           >
             <Box>
               <MDBox>
-                <Icon fontSize="large" color="info">{attack.icon}</Icon>
+                <Icon fontSize="large" color="info">
+                  {attack.icon}
+                </Icon>
               </MDBox>
               <MDTypography variant="h6" fontWeight="medium" mt={2}>
                 {attack.name}

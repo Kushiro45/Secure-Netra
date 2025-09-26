@@ -241,7 +241,9 @@ function CameraDetail() {
                     <ListItemButton
                       key={rec}
                       onClick={() => handleRecordingClick(rec)}
-                      selected={!isLive && selectedVideoUrl?.endsWith(URL.createObjectURL(new Blob()))} // Basic selection logic
+                      selected={
+                        !isLive && selectedVideoUrl?.endsWith(URL.createObjectURL(new Blob()))
+                      } // Basic selection logic
                     >
                       <ListItemIcon>
                         <Icon>movie</Icon>

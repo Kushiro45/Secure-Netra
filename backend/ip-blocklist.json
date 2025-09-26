@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "ip": "198.55.98.125",
+    "reason": "Honeypot triggered (/api/cameras/all/root-access).",
+    "timestamp": "2025-09-26T22:05:03.459Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "137.184.9.29",
+    "reason": "Threat Intelligence Feed: Feodo Tracker Botnet C2",
+    "timestamp": "2025-09-26T22:05:35.512Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "162.243.103.246",
+    "reason": "Threat Intelligence Feed: Feodo Tracker Botnet C2",
+    "timestamp": "2025-09-26T22:05:35.514Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "79.194.143.100",
+    "reason": "Threat Intelligence Feed: Feodo Tracker Botnet C2",
+    "timestamp": "2025-09-26T22:05:35.519Z",
+    "expiresAt": null
+  }
+]

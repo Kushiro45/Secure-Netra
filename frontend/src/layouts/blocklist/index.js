@@ -116,9 +116,7 @@ function Blocklist() {
         body: JSON.stringify({ duration }),
       });
 
-      setBlockedIPs((prev) =>
-        prev.map((entry) => (entry.ip === ip ? updatedEntry : entry))
-      );
+      setBlockedIPs((prev) => prev.map((entry) => (entry.ip === ip ? updatedEntry : entry)));
       showSnackbar(`Timeout for ${ip} successfully set.`, "success");
     } catch (error) {
       console.error("Error setting IP timeout:", error);
@@ -151,9 +149,7 @@ function Blocklist() {
     const intervalId = setInterval(() => {
       setBlockedIPs((prevIPs) => {
         const now = new Date();
-        const activeIPs = prevIPs.filter(
-          (ip) => !ip.expiresAt || new Date(ip.expiresAt) > now
-        );
+        const activeIPs = prevIPs.filter((ip) => !ip.expiresAt || new Date(ip.expiresAt) > now);
         if (activeIPs.length < prevIPs.length) {
           showSnackbar("An IP block has expired and was removed.", "info");
           return activeIPs;
@@ -248,20 +244,13 @@ function Blocklist() {
 
   const tableData = useMemo(
     () =>
-      blocklistTableData(
-        blockedIPs,
-        handleUnblockIP,
-        handleOpenInfoModal,
-        handleOpenTimeoutModal
-      ),
+      blocklistTableData(blockedIPs, handleUnblockIP, handleOpenInfoModal, handleOpenTimeoutModal),
     [blockedIPs]
   );
 
   // --- CALCULATIONS FOR INFO CARDS ---
   const totalBlocked = blockedIPs.length;
-  const manualBlocks = blockedIPs.filter((ip) =>
-    ip.reason.toLowerCase().includes("manual")
-  ).length;
+  const manualBlocks = blockedIPs.filter((ip) => ip.reason.toLowerCase().includes("manual")).length;
   const autoBlocks = totalBlocked - manualBlocks;
   const geofenceStatus = geofenceSettings.enabled ? "Active" : "Disabled";
   const geofenceCount = geofenceSettings.countries.length;
@@ -362,9 +351,7 @@ function Blocklist() {
             {currentTab === 0 && (
               <MDBox>
                 <MDBox display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                  <MDTypography variant="h6">
-                    Blocked IP Addresses
-                  </MDTypography>
+                  <MDTypography variant="h6">Blocked IP Addresses</MDTypography>
                   <MDBox>
                     <MDButton
                       variant="gradient"
@@ -399,10 +386,7 @@ function Blocklist() {
                   <>
                     <MDBox display="flex" alignItems="center" justifyContent="space-between" mb={2}>
                       <MDTypography variant="h6">Enable Geofence</MDTypography>
-                      <Switch
-                        checked={geofenceSettings.enabled}
-                        onChange={handleGeofenceToggle}
-                      />
+                      <Switch checked={geofenceSettings.enabled} onChange={handleGeofenceToggle} />
                     </MDBox>
                     <MDTypography variant="body2" color="text" mb={2}>
                       When enabled, login attempts can be filtered by country.
@@ -411,11 +395,7 @@ function Blocklist() {
                     <MDBox mt={2}>
                       <FormControl component="fieldset">
                         <FormLabel component="legend">Policy Mode</FormLabel>
-                        <RadioGroup
-                          row
-                          value={geofenceSettings.mode}
-                          onChange={handleModeChange}
-                        >
+                        <RadioGroup row value={geofenceSettings.mode} onChange={handleModeChange}>
                           <FormControlLabel
                             value="deny"
                             control={<Radio />}
@@ -513,12 +493,7 @@ function Blocklist() {
       </Dialog>
 
       {/* IP Timeout Modal */}
-      <Dialog
-        open={timeoutModalOpen}
-        onClose={handleCloseTimeoutModal}
-        fullWidth
-        maxWidth="xs"
-      >
+      <Dialog open={timeoutModalOpen} onClose={handleCloseTimeoutModal} fullWidth maxWidth="xs">
         <DialogTitle>Set Block Duration for {timeoutTarget.ip}</DialogTitle>
         <DialogContent>
           <FormControl component="fieldset" sx={{ mt: 2 }}>

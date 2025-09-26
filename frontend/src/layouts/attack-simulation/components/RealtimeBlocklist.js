@@ -103,7 +103,10 @@ function RealtimeBlocklist({ refreshTrigger }) {
           </Tooltip>
         </MDBox>
         <MDBox p={2}>
-          <TableContainer component={Paper} sx={{ boxShadow: "none", maxHeight: 400, overflowY: "auto" }}>
+          <TableContainer
+            component={Paper}
+            sx={{ boxShadow: "none", maxHeight: 400, overflowY: "auto" }}
+          >
             {isLoading ? (
               <MDBox display="flex" justifyContent="center" py={5}>
                 <CircularProgress />

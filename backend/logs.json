@@ -403,5 +403,53 @@
       "action": "All IPs unblocked"
     },
     "timestamp": "2025-09-26T21:43:55.187Z"
+  },
+  {
+    "id": 43,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "type": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-26T22:01:28.687Z",
+    "sourceIp": "::1"
+  },
+  {
+    "id": 44,
+    "userId": 1,
+    "action": "BLOCKLIST_CLEARED",
+    "type": "BLOCKLIST_CLEARED",
+    "details": {
+      "action": "All IPs unblocked"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-26T22:04:55.561Z",
+    "sourceIp": null
+  },
+  {
+    "id": 45,
+    "userId": 1,
+    "action": "THREAT_INTEL_INTERVAL_UPDATED",
+    "type": "THREAT_INTEL_INTERVAL_UPDATED",
+    "details": {
+      "newIntervalHours": 2
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-26T22:05:34.663Z",
+    "sourceIp": null
+  },
+  {
+    "id": 46,
+    "userId": 1,
+    "action": "THREAT_INTEL_INTERVAL_UPDATED",
+    "type": "THREAT_INTEL_INTERVAL_UPDATED",
+    "details": {
+      "newIntervalHours": 1
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-26T22:05:36.590Z",
+    "sourceIp": null
   }
 ]
