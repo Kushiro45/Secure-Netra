@@ -464,6 +464,26 @@ app.post("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
   }
 });
 
+// --- START: NEW ENDPOINT TO CLEAR THE ENTIRE BLOCKLIST ---
+app.delete("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    // This function will be created in the next step
+    await blocklistService.clearBlocklist(); 
+    
+    // Log the action for auditing purposes
+    await logService.addLog(req.user.id, "BLOCKLIST_CLEARED", {
+      action: "All IPs unblocked",
+    });
+    
+    // Respond with a "204 No Content" success status
+    res.status(204).send();
+  } catch (error) {
+    console.error("Error clearing blocklist:", error);
+    res.status(500).json({ message: "Error clearing the blocklist", error: error.message });
+  }
+});
+// --- END: NEW ENDPOINT ---
+
 app.delete("/api/blocklist/:ip", authMiddleware, adminOnly, async (req, res) => {
   try {
     const ipToUnblock = decodeURIComponent(req.params.ip);

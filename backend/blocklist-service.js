@@ -215,6 +215,14 @@ const blocklistService = {
 
     console.log(`IP ${ip} was not found on the blocklist.`);
     return false;
+
+    
+  },
+  
+  async clearBlocklist() {
+    // This function will overwrite the existing file with an empty array.
+    await writeBlocklist([]);
+    console.log("Blocklist has been cleared.");
   },
 };
 

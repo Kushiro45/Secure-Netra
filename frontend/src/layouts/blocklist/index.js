@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import apiClient from "apiClient";
 
 // @mui material components
-import Grid from "@mui/material/Grid";
+import Grid from "@mui/material/Grid"; // <-- ADD THIS LINE
 import Card from "@mui/material/Card";
 import Icon from "@mui/material/Icon";
 import Dialog from "@mui/material/Dialog";
@@ -23,19 +23,19 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
 
-
 // Material Dashboard 2 React components
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDButton from "components/MDButton";
 import MDSnackbar from "components/MDSnackbar";
-import MDBadge from "components/MDBadge"; // <-- ADD THIS LINE
+import MDBadge from "components/MDBadge";
 
 // Material Dashboard 2 React example components
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 import Footer from "examples/Footer";
 import DataTable from "examples/Tables/DataTable";
+import ComplexStatisticsCard from "examples/Cards/StatisticsCards/ComplexStatisticsCard"; // <-- ADD THIS LINE
 
 // Data
 import blocklistTableData from "layouts/blocklist/data/blocklistTableData";
@@ -193,6 +193,23 @@ function Blocklist() {
     }
   };
 
+  const handleClearBlocklist = async () => {
+    if (
+      !window.confirm(
+        "Are you sure you want to unblock all IP addresses? This action cannot be undone."
+      )
+    )
+      return;
+    try {
+      await apiClient("/api/blocklist", { method: "DELETE" });
+      setBlockedIPs([]);
+      showSnackbar("All IP addresses have been unblocked.", "success");
+    } catch (error) {
+      console.error("Error clearing blocklist:", error);
+      showSnackbar("Failed to clear blocklist.", "error");
+    }
+  };
+
   const handleSaveChanges = async () => {
     setIsSaving(true);
     try {
@@ -240,10 +257,86 @@ function Blocklist() {
     [blockedIPs]
   );
 
+  // --- CALCULATIONS FOR INFO CARDS ---
+  const totalBlocked = blockedIPs.length;
+  const manualBlocks = blockedIPs.filter((ip) =>
+    ip.reason.toLowerCase().includes("manual")
+  ).length;
+  const autoBlocks = totalBlocked - manualBlocks;
+  const geofenceStatus = geofenceSettings.enabled ? "Active" : "Disabled";
+  const geofenceCount = geofenceSettings.countries.length;
+
   return (
     <DashboardLayout>
       <DashboardNavbar />
       <MDBox pt={6} pb={3}>
+        {/* --- ADDED INFO CARDS GRID --- */}
+        <MDBox mb={3}>
+          <Grid container spacing={3}>
+            <Grid item xs={12} md={6} lg={3}>
+              <MDBox mb={1.5}>
+                <ComplexStatisticsCard
+                  color="dark"
+                  icon="shield"
+                  title="Total Blocked"
+                  count={totalBlocked}
+                  percentage={{
+                    color: "secondary",
+                    amount: "",
+                    label: "All blocked IP addresses",
+                  }}
+                />
+              </MDBox>
+            </Grid>
+            <Grid item xs={12} md={6} lg={3}>
+              <MDBox mb={1.5}>
+                <ComplexStatisticsCard
+                  color="warning"
+                  icon="auto_awesome"
+                  title="Automatic Blocks"
+                  count={autoBlocks}
+                  percentage={{
+                    color: "secondary",
+                    amount: "",
+                    label: "Blocked by system rules",
+                  }}
+                />
+              </MDBox>
+            </Grid>
+            <Grid item xs={12} md={6} lg={3}>
+              <MDBox mb={1.5}>
+                <ComplexStatisticsCard
+                  color="info"
+                  icon="person_add"
+                  title="Manual Blocks"
+                  count={manualBlocks}
+                  percentage={{
+                    color: "secondary",
+                    amount: "",
+                    label: "Blocked by an administrator",
+                  }}
+                />
+              </MDBox>
+            </Grid>
+            <Grid item xs={12} md={6} lg={3}>
+              <MDBox mb={1.5}>
+                <ComplexStatisticsCard
+                  color={geofenceSettings.enabled ? "success" : "secondary"}
+                  icon="public"
+                  title="Geofence Policy"
+                  count={geofenceStatus}
+                  percentage={{
+                    color: "secondary",
+                    amount: `${geofenceCount} countries`,
+                    label: `in ${geofenceSettings.mode} mode`,
+                  }}
+                />
+              </MDBox>
+            </Grid>
+          </Grid>
+        </MDBox>
+
+        {/* --- ORIGINAL CARD WITH TABLE --- */}
         <Card>
           {/* Header */}
           <MDBox
@@ -252,9 +345,9 @@ function Blocklist() {
             py={2}
             px={2}
             variant="gradient"
-            bgColor="error"
+            bgColor="info"
             borderRadius="lg"
-            coloredShadow="error"
+            coloredShadow="info"
           >
             <MDTypography variant="h6" color="white">
               Network Security Controls
@@ -270,11 +363,21 @@ function Blocklist() {
               <MDBox>
                 <MDBox display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                   <MDTypography variant="h6">
-                    Blocked IP Addresses ({tableData.rows.length} Total)
+                    Blocked IP Addresses
                   </MDTypography>
-                  <MDButton variant="gradient" color="dark" onClick={handleOpenBlockModal}>
-                    <Icon>add_moderator</Icon> Manually Block IP
-                  </MDButton>
+                  <MDBox>
+                    <MDButton
+                      variant="gradient"
+                      color="error"
+                      onClick={handleClearBlocklist}
+                      style={{ marginRight: "10px" }}
+                    >
+                      <Icon>delete_sweep</Icon> Clear Blocklist
+                    </MDButton>
+                    <MDButton variant="gradient" color="dark" onClick={handleOpenBlockModal}>
+                      <Icon>add_moderator</Icon> Manually Block IP
+                    </MDButton>
+                  </MDBox>
                 </MDBox>
                 <DataTable
                   table={tableData}
@@ -443,7 +546,7 @@ function Blocklist() {
       </Dialog>
 
       {/* Info Modal */}
-       <Dialog open={infoModalOpen} onClose={handleCloseInfoModal} fullWidth maxWidth="sm">
+      <Dialog open={infoModalOpen} onClose={handleCloseInfoModal} fullWidth maxWidth="sm">
         <DialogTitle>Threat Intelligence Report</DialogTitle>
         <DialogContent dividers>
           {isLoadingIpInfo ? (

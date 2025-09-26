@@ -385,5 +385,23 @@
       "mode": "allow"
     },
     "timestamp": "2025-09-26T20:51:52.377Z"
+  },
+  {
+    "id": 41,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-26T21:30:16.118Z"
+  },
+  {
+    "id": 42,
+    "userId": 1,
+    "action": "BLOCKLIST_CLEARED",
+    "details": {
+      "action": "All IPs unblocked"
+    },
+    "timestamp": "2025-09-26T21:43:55.187Z"
   }
 ]
