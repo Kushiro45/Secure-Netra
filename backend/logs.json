@@ -127,5 +127,50 @@
       "ip": "::1"
     },
     "timestamp": "2025-09-24T20:29:20.489Z"
+  },
+  {
+    "id": 15,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-26T04:55:21.729Z"
+  },
+  {
+    "id": 16,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-26T04:56:36.816Z"
+  },
+  {
+    "id": 17,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-26T06:17:46.410Z"
+  },
+  {
+    "id": 18,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-26T06:48:13.442Z"
+  },
+  {
+    "id": 19,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-26T08:23:06.035Z"
   }
 ]

@@ -553,11 +553,25 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
         break;
 
       case "camera-tampering":
-        const cameras = await cameraService.getCameras();
-        if (cameras.length === 0) return res.status(404).json({ message: "No cameras available." });
-        const cameraToTamper = cameras[0];
-        await alertsService.generateCameraTamperAlert(cameraToTamper.name, ip);
-        await cameraHealthService.updateCameraStatus(cameraToTamper.id, "Anomalous");
+        // This simulation now triggers one of the honeypot endpoints.
+        const honeypotUrl = "/api/cameras/all/root-access";
+        // The 'ip' variable is the unique malicious IP already generated for this simulation.
+        const mockReq = {
+          ip: ip,
+          originalUrl: honeypotUrl,
+          method: 'GET',
+          headers: {
+            'user-agent': 'Simulated Attacker/5.0'
+          }
+        };
+        
+        // 1. Generate the same alert that a real honeypot would, using the mock request.
+        await alertsService.generateHoneypotAlert(mockReq);
+        // 2. Block the simulated attacker's IP with a clear, descriptive reason.
+        await blocklistService.blockIP({
+          ip: ip,
+          reason: `Honeypot triggered (${honeypotUrl}).`
+        });
         break;
 
       case "data-exfiltration":

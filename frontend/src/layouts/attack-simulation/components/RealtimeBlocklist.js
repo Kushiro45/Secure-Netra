@@ -105,7 +105,7 @@ function RealtimeBlocklist({ refreshTrigger }) {
           <MDTypography variant="h6">Real-time Blocklist (Most Recent)</MDTypography>
         </MDBox>
         <MDBox p={2}>
-          <TableContainer component={Paper} sx={{ boxShadow: "none" }}>
+          <TableContainer component={Paper} sx={{ boxShadow: "none", maxHeight: 400, overflowY: "auto" }}>
             {isLoading ? (
               <MDBox display="flex" justifyContent="center" py={5}>
                 <CircularProgress />
