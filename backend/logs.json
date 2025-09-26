@@ -172,5 +172,23 @@
       "ip": "::1"
     },
     "timestamp": "2025-09-26T08:23:06.035Z"
+  },
+  {
+    "id": 20,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-26T14:45:09.294Z"
+  },
+  {
+    "id": 21,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "timestamp": "2025-09-26T15:45:58.587Z"
   }
 ]
