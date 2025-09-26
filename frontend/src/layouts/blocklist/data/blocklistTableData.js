@@ -1,13 +1,25 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react/function-component-definition */
 
+// @mui material components
+import Icon from "@mui/material/Icon";
+import Tooltip from "@mui/material/Tooltip";
+import IconButton from "@mui/material/IconButton";
+
 // Material Dashboard 2 React components
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
-import Icon from "@mui/material/Icon";
+import MDBadge from "components/MDBadge";
 
-export default function data(blockedIPs, handleUnblockIP, handleOpenInfoModal) {
+// The function signature is updated to accept the new timeout handler
+export default function data(
+  blockedIPs,
+  handleUnblockIP,
+  handleOpenInfoModal,
+  handleOpenTimeoutModal
+) {
   const rows = blockedIPs.map((entry) => ({
+    // ip_address column is unchanged
     ip_address: (
       <MDBox
         onClick={() => handleOpenInfoModal(entry.ip)}
@@ -18,29 +30,49 @@ export default function data(blockedIPs, handleUnblockIP, handleOpenInfoModal) {
         </MDTypography>
       </MDBox>
     ),
+
+    // reason column is unchanged
     reason: (
       <MDTypography variant="caption" color="text" fontWeight="medium">
         {entry.reason}
       </MDTypography>
     ),
+
+    // date_blocked column is UPDATED to show expiration status
     date_blocked: (
-      <MDTypography variant="caption" color="text" fontWeight="medium">
-        {new Date(entry.timestamp).toLocaleString()}
-      </MDTypography>
-    ),
-    action: (
-      <MDBox
-        display="flex"
-        alignItems="center"
-        sx={{ cursor: "pointer" }}
-        onClick={() => handleUnblockIP(entry.ip)}
-      >
-        <Icon fontSize="small" color="success">
-          verified_user
-        </Icon>
-        <MDTypography variant="caption" color="success" fontWeight="medium" ml={0.5}>
-          Unblock
+      <MDBox display="flex" flexDirection="column">
+        <MDTypography variant="caption" color="text" fontWeight="regular">
+          {new Date(entry.timestamp).toLocaleString()}
         </MDTypography>
+        {entry.expiresAt ? (
+          <MDTypography variant="caption" color="warning.main" fontWeight="medium">
+            Expires: {new Date(entry.expiresAt).toLocaleString()}
+          </MDTypography>
+        ) : (
+          <MDBadge
+            badgeContent="Permanent"
+            color="secondary"
+            variant="gradient"
+            size="xs"
+            container
+          />
+        )}
+      </MDBox>
+    ),
+
+    // action column is COMPLETELY REPLACED with new icon buttons
+    action: (
+      <MDBox display="flex" alignItems="center" justifyContent="center">
+        <Tooltip title="Set Timeout" placement="top">
+          <IconButton onClick={() => handleOpenTimeoutModal(entry.ip)} size="small" color="info">
+            <Icon>timer</Icon>
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Unblock IP" placement="top">
+          <IconButton onClick={() => handleUnblockIP(entry.ip)} size="small" sx={{ ml: 1 }}>
+            <Icon color="success">verified_user</Icon>
+          </IconButton>
+        </Tooltip>
       </MDBox>
     ),
   }));

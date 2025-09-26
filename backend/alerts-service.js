@@ -178,6 +178,16 @@ async function generateDataExfiltrationAlert(destinationIp, dataAmount) {
   });
 }
 
+async function generateSystemEventAlert(type, details, threatLevel) {
+  await createAndBroadcastAlert({
+    timestamp: new Date().toISOString(),
+    type: type, // e.g., "IP Block Expired"
+    sourceIp: "System", // The source is the system itself
+    threatLevel: threatLevel, // e.g., "Low", "Medium"
+    details: details, // e.g., "IP address x.x.x.x was automatically unblocked..."
+  });
+}
+
 // --- SYSTEM & CAMERA HEALTH ALERTS ---
 
 async function generateCameraTamperAlert(cameraName, sourceIp) {
@@ -374,5 +384,6 @@ module.exports = {
   generateCameraOnlineAlert,
   generateCameraOfflineAlert,
   generateCameraRemovedAlert,
-  generateCameraAddedAlert
+  generateCameraAddedAlert,
+  generateSystemEventAlert
 };

@@ -1,7 +1,5 @@
-// frontend/src/layouts/blocklist/index.js
-
 import React, { useState, useEffect, useMemo } from "react";
-import apiClient from "apiClient"; // IMPORTED
+import apiClient from "apiClient";
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -19,19 +17,19 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Divider from "@mui/material/Divider";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
 
+
 // Material Dashboard 2 React components
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDButton from "components/MDButton";
 import MDSnackbar from "components/MDSnackbar";
+import MDBadge from "components/MDBadge"; // <-- ADD THIS LINE
 
 // Material Dashboard 2 React example components
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
@@ -44,6 +42,7 @@ import blocklistTableData from "layouts/blocklist/data/blocklistTableData";
 import { countries } from "./countries";
 
 function Blocklist() {
+  // --- UNMODIFIED STATE ---
   const [blockedIPs, setBlockedIPs] = useState([]);
   const [geofenceSettings, setGeofenceSettings] = useState({
     enabled: false,
@@ -56,34 +55,29 @@ function Blocklist() {
   const [newBlock, setNewBlock] = useState({ ip: "", reason: "Manual block by admin." });
   const [notificationQueue, setNotificationQueue] = useState([]);
   const [currentTab, setCurrentTab] = useState(0);
-  const [simulationMenu, setSimulationMenu] = useState(null);
   const [infoModalOpen, setInfoModalOpen] = useState(false);
   const [selectedIpInfo, setSelectedIpInfo] = useState(null);
   const [isLoadingIpInfo, setIsLoadingIpInfo] = useState(false);
 
+  // --- NEW STATE FOR TIMEOUT MODAL ---
+  const [timeoutModalOpen, setTimeoutModalOpen] = useState(false);
+  const [timeoutTarget, setTimeoutTarget] = useState({ ip: null, duration: "permanent" });
+
+  // --- UNMODIFIED FUNCTIONS ---
   const showSnackbar = (message, color) => {
     setNotificationQueue((prev) => [...prev, { message, color, key: new Date().getTime() }]);
   };
-
-  const handleCloseSnackbar = () => {
-    setNotificationQueue((prev) => prev.slice(1));
-  };
-
-  const openSimulationMenu = (event) => setSimulationMenu(event.currentTarget);
-  const closeSimulationMenu = () => setSimulationMenu(null);
+  const handleCloseSnackbar = () => setNotificationQueue((prev) => prev.slice(1));
   const handleOpenBlockModal = () => setBlockModalOpen(true);
   const handleCloseBlockModal = () => setBlockModalOpen(false);
   const handleTabChange = (event, newValue) => setCurrentTab(newValue);
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setNewBlock((prev) => ({ ...prev, [name]: value }));
   };
-
   const handleGeofenceToggle = (event) => {
     setGeofenceSettings({ ...geofenceSettings, enabled: event.target.checked });
   };
-
   const handleCountryChange = (event, value) => {
     const newCountries =
       geofenceSettings.mode === "allow"
@@ -91,7 +85,6 @@ function Blocklist() {
         : value;
     setGeofenceSettings({ ...geofenceSettings, countries: newCountries });
   };
-
   const handleModeChange = (event) => {
     const newMode = event.target.value;
     const currentCountries = geofenceSettings.countries;
@@ -99,14 +92,46 @@ function Blocklist() {
       newMode === "allow"
         ? Array.from(new Set(["Private Network", ...currentCountries]))
         : currentCountries.filter((c) => c !== "Private Network");
-
     setGeofenceSettings({ ...geofenceSettings, mode: newMode, countries: newCountries });
   };
 
+  // --- NEW FUNCTIONS FOR TIMEOUT MODAL ---
+  const handleOpenTimeoutModal = (ip) => {
+    setTimeoutTarget({ ip, duration: "permanent" });
+    setTimeoutModalOpen(true);
+  };
+  const handleCloseTimeoutModal = () => {
+    setTimeoutModalOpen(false);
+    setTimeoutTarget({ ip: null, duration: "permanent" });
+  };
+  const handleDurationChange = (event) => {
+    setTimeoutTarget((prev) => ({ ...prev, duration: event.target.value }));
+  };
+  const handleSetTimeout = async () => {
+    const { ip, duration } = timeoutTarget;
+    try {
+      const encodedIp = encodeURIComponent(ip);
+      const updatedEntry = await apiClient(`/api/blocklist/${encodedIp}/timeout`, {
+        method: "PUT",
+        body: JSON.stringify({ duration }),
+      });
+
+      setBlockedIPs((prev) =>
+        prev.map((entry) => (entry.ip === ip ? updatedEntry : entry))
+      );
+      showSnackbar(`Timeout for ${ip} successfully set.`, "success");
+    } catch (error) {
+      console.error("Error setting IP timeout:", error);
+      showSnackbar(`Failed to set timeout: ${error.message}`, "error");
+    } finally {
+      handleCloseTimeoutModal();
+    }
+  };
+
+  // --- UNMODIFIED useEffect and API Calls ---
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        // REPLACED FETCH
         const [blocklistData, geofenceData] = await Promise.all([
           apiClient("/api/blocklist"),
           apiClient("/api/geofence"),
@@ -122,9 +147,26 @@ function Blocklist() {
     fetchInitialData();
   }, []);
 
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      setBlockedIPs((prevIPs) => {
+        const now = new Date();
+        const activeIPs = prevIPs.filter(
+          (ip) => !ip.expiresAt || new Date(ip.expiresAt) > now
+        );
+        if (activeIPs.length < prevIPs.length) {
+          showSnackbar("An IP block has expired and was removed.", "info");
+          return activeIPs;
+        }
+        return prevIPs;
+      });
+    }, 5000);
+
+    return () => clearInterval(intervalId);
+  }, [showSnackbar]);
+
   const handleBlockIP = async () => {
     try {
-      // REPLACED FETCH
       const newBlockedIp = await apiClient("/api/blocklist", {
         method: "POST",
         body: JSON.stringify(newBlock),
@@ -142,10 +184,7 @@ function Blocklist() {
     if (!window.confirm(`Are you sure you want to unblock the IP "${ipToUnblock}"?`)) return;
     try {
       const encodedIp = encodeURIComponent(ipToUnblock);
-      // REPLACED FETCH
-      await apiClient(`/api/blocklist/${encodedIp}`, {
-        method: "DELETE",
-      });
+      await apiClient(`/api/blocklist/${encodedIp}`, { method: "DELETE" });
       setBlockedIPs((prev) => prev.filter((entry) => entry.ip !== ipToUnblock));
       showSnackbar(`IP ${ipToUnblock} unblocked.`, "success");
     } catch (error) {
@@ -157,7 +196,6 @@ function Blocklist() {
   const handleSaveChanges = async () => {
     setIsSaving(true);
     try {
-      // REPLACED FETCH
       await apiClient("/api/geofence", {
         method: "PUT",
         body: JSON.stringify(geofenceSettings),
@@ -171,31 +209,11 @@ function Blocklist() {
     }
   };
 
-  const handleSimulateAttack = async (type) => {
-    closeSimulationMenu();
-    showSnackbar(`Running ${type.replace("-", " ")} simulation...`, "info");
-    try {
-      // REPLACED FETCH
-      const data = await apiClient("/api/simulate/attack", {
-        method: "POST",
-        body: JSON.stringify({ type }),
-      });
-      showSnackbar(data.message, "success");
-      // REPLACED FETCH
-      const blocklistData = await apiClient("/api/blocklist");
-      setBlockedIPs(blocklistData);
-    } catch (error) {
-      console.error("Error running simulation:", error);
-      showSnackbar("Simulation failed.", "error");
-    }
-  };
-
   const handleOpenInfoModal = async (ip) => {
     setInfoModalOpen(true);
     setIsLoadingIpInfo(true);
     try {
       const encodedIp = encodeURIComponent(ip);
-      // REPLACED FETCH
       const data = await apiClient(`/api/ip-info/${encodedIp}`);
       setSelectedIpInfo(data);
     } catch (error) {
@@ -212,29 +230,14 @@ function Blocklist() {
   };
 
   const tableData = useMemo(
-    () => blocklistTableData(blockedIPs, handleUnblockIP, handleOpenInfoModal),
+    () =>
+      blocklistTableData(
+        blockedIPs,
+        handleUnblockIP,
+        handleOpenInfoModal,
+        handleOpenTimeoutModal
+      ),
     [blockedIPs]
-  );
-
-  const renderSimulationMenu = (
-    <Menu anchorEl={simulationMenu} open={Boolean(simulationMenu)} onClose={closeSimulationMenu}>
-      <MenuItem onClick={() => handleSimulateAttack("brute-force")}>Simulate Brute-Force</MenuItem>
-      <MenuItem onClick={() => handleSimulateAttack("credential-stuffing")}>
-        Simulate Credential Stuffing
-      </MenuItem>
-      <MenuItem onClick={() => handleSimulateAttack("geofence-violation")}>
-        Simulate Geofence Violation
-      </MenuItem>
-      <Divider sx={{ my: 0.5 }} />
-      <MenuItem
-        onClick={() => {
-          closeSimulationMenu();
-          handleOpenBlockModal();
-        }}
-      >
-        Manually Block IP
-      </MenuItem>
-    </Menu>
   );
 
   return (
@@ -242,6 +245,7 @@ function Blocklist() {
       <DashboardNavbar />
       <MDBox pt={6} pb={3}>
         <Card>
+          {/* Header */}
           <MDBox
             mx={2}
             mt={-3}
@@ -260,6 +264,7 @@ function Blocklist() {
               <Tab label="Geofence Policy" />
             </Tabs>
           </MDBox>
+
           <MDBox p={3}>
             {currentTab === 0 && (
               <MDBox>
@@ -267,15 +272,9 @@ function Blocklist() {
                   <MDTypography variant="h6">
                     Blocked IP Addresses ({tableData.rows.length} Total)
                   </MDTypography>
-                  <MDButton
-                    variant="gradient"
-                    color="dark"
-                    onClick={openSimulationMenu}
-                    endIcon={<Icon>expand_more</Icon>}
-                  >
-                    Actions
+                  <MDButton variant="gradient" color="dark" onClick={handleOpenBlockModal}>
+                    <Icon>add_moderator</Icon> Manually Block IP
                   </MDButton>
-                  {renderSimulationMenu}
                 </MDBox>
                 <DataTable
                   table={tableData}
@@ -286,6 +285,7 @@ function Blocklist() {
                 />
               </MDBox>
             )}
+
             {currentTab === 1 && (
               <MDBox>
                 {isLoading ? (
@@ -296,7 +296,10 @@ function Blocklist() {
                   <>
                     <MDBox display="flex" alignItems="center" justifyContent="space-between" mb={2}>
                       <MDTypography variant="h6">Enable Geofence</MDTypography>
-                      <Switch checked={geofenceSettings.enabled} onChange={handleGeofenceToggle} />
+                      <Switch
+                        checked={geofenceSettings.enabled}
+                        onChange={handleGeofenceToggle}
+                      />
                     </MDBox>
                     <MDTypography variant="body2" color="text" mb={2}>
                       When enabled, login attempts can be filtered by country.
@@ -305,7 +308,11 @@ function Blocklist() {
                     <MDBox mt={2}>
                       <FormControl component="fieldset">
                         <FormLabel component="legend">Policy Mode</FormLabel>
-                        <RadioGroup row value={geofenceSettings.mode} onChange={handleModeChange}>
+                        <RadioGroup
+                          row
+                          value={geofenceSettings.mode}
+                          onChange={handleModeChange}
+                        >
                           <FormControlLabel
                             value="deny"
                             control={<Radio />}
@@ -365,6 +372,7 @@ function Blocklist() {
       </MDBox>
       <Footer />
 
+      {/* Manual Block Modal */}
       <Dialog open={blockModalOpen} onClose={handleCloseBlockModal}>
         <DialogTitle>Manually Block an IP Address</DialogTitle>
         <DialogContent>
@@ -401,7 +409,41 @@ function Blocklist() {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={infoModalOpen} onClose={handleCloseInfoModal} fullWidth maxWidth="sm">
+      {/* IP Timeout Modal */}
+      <Dialog
+        open={timeoutModalOpen}
+        onClose={handleCloseTimeoutModal}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle>Set Block Duration for {timeoutTarget.ip}</DialogTitle>
+        <DialogContent>
+          <FormControl component="fieldset" sx={{ mt: 2 }}>
+            <FormLabel component="legend">Timeout Duration</FormLabel>
+            <RadioGroup
+              name="duration-group"
+              value={timeoutTarget.duration}
+              onChange={handleDurationChange}
+            >
+              <FormControlLabel value="5m" control={<Radio />} label="5 Minutes" />
+              <FormControlLabel value="1h" control={<Radio />} label="1 Hour" />
+              <FormControlLabel value="24h" control={<Radio />} label="24 Hours" />
+              <FormControlLabel value="permanent" control={<Radio />} label="Permanent" />
+            </RadioGroup>
+          </FormControl>
+        </DialogContent>
+        <DialogActions>
+          <MDButton onClick={handleCloseTimeoutModal} color="secondary">
+            Cancel
+          </MDButton>
+          <MDButton onClick={handleSetTimeout} color="info">
+            Set Timeout
+          </MDButton>
+        </DialogActions>
+      </Dialog>
+
+      {/* Info Modal */}
+       <Dialog open={infoModalOpen} onClose={handleCloseInfoModal} fullWidth maxWidth="sm">
         <DialogTitle>Threat Intelligence Report</DialogTitle>
         <DialogContent dividers>
           {isLoadingIpInfo ? (
@@ -411,42 +453,66 @@ function Blocklist() {
           ) : selectedIpInfo ? (
             <MDBox>
               <MDTypography variant="h6">{selectedIpInfo.ipAddress}</MDTypography>
-              <Divider />
+              <MDTypography variant="body2" color="text" gutterBottom>
+                Full report from AbuseIPDB
+              </MDTypography>
+              <Divider sx={{ my: 1 }} />
+
               <MDBox display="flex" justifyContent="space-between" py={1}>
                 <MDTypography variant="body2">Country:</MDTypography>
                 <MDTypography variant="body2" fontWeight="medium">
                   {selectedIpInfo.countryName || "N/A"}
                 </MDTypography>
               </MDBox>
+
               <MDBox display="flex" justifyContent="space-between" py={1}>
-                <MDTypography variant="body2">ISP:</MDTypography>
-                <MDTypography variant="body2" fontWeight="medium">
-                  {selectedIpInfo.isp || "N/A"}
-                </MDTypography>
-              </MDBox>
-              <MDBox display="flex" justifyContent="space-between" py={1}>
-                <MDTypography variant="body2">Domain:</MDTypography>
-                <MDTypography variant="body2" fontWeight="medium">
-                  {selectedIpInfo.domain || "N/A"}
-                </MDTypography>
-              </MDBox>
-              <Divider />
-              <MDBox display="flex" justifyContent="space-between" py={1}>
-                <MDTypography variant="body2">Abuse Score:</MDTypography>
-                <Chip
-                  label={`${selectedIpInfo.abuseConfidenceScore}%`}
-                  color={selectedIpInfo.abuseConfidenceScore > 50 ? "error" : "success"}
+                <MDTypography variant="body2">Abuse Confidence Score:</MDTypography>
+                <MDBadge
+                  badgeContent={`${selectedIpInfo.abuseConfidenceScore}%`}
+                  color={
+                    selectedIpInfo.abuseConfidenceScore > 75
+                      ? "error"
+                      : selectedIpInfo.abuseConfidenceScore > 25
+                      ? "warning"
+                      : "success"
+                  }
+                  variant="gradient"
+                  container
                 />
               </MDBox>
+
               <MDBox display="flex" justifyContent="space-between" py={1}>
                 <MDTypography variant="body2">Total Reports:</MDTypography>
                 <MDTypography variant="body2" fontWeight="medium">
                   {selectedIpInfo.totalReports}
                 </MDTypography>
               </MDBox>
+
+              <MDBox display="flex" justifyContent="space-between" py={1}>
+                <MDTypography variant="body2">ISP:</MDTypography>
+                <MDTypography variant="body2" fontWeight="medium">
+                  {selectedIpInfo.isp || "N/A"}
+                </MDTypography>
+              </MDBox>
+
+              <MDBox display="flex" justifyContent="space-between" py={1}>
+                <MDTypography variant="body2">Domain:</MDTypography>
+                <MDTypography variant="body2" fontWeight="medium">
+                  {selectedIpInfo.domain || "N/A"}
+                </MDTypography>
+              </MDBox>
+
+              <MDBox display="flex" justifyContent="space-between" py={1}>
+                <MDTypography variant="body2">Last Reported:</MDTypography>
+                <MDTypography variant="body2" fontWeight="medium">
+                  {selectedIpInfo.lastReportedAt
+                    ? new Date(selectedIpInfo.lastReportedAt).toLocaleString()
+                    : "Never"}
+                </MDTypography>
+              </MDBox>
             </MDBox>
           ) : (
-            <MDTypography>No information available.</MDTypography>
+            <MDTypography>No information available. The lookup may have failed.</MDTypography>
           )}
         </DialogContent>
         <DialogActions>
@@ -456,6 +522,7 @@ function Blocklist() {
         </DialogActions>
       </Dialog>
 
+      {/* Snackbar queue */}
       {notificationQueue.length > 0 && (
         <MDSnackbar
           key={notificationQueue[0].key}
