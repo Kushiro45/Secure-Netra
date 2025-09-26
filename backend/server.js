@@ -52,6 +52,10 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json());
 
+// This tells Express to serve the video files from the directory you specified in mediamtx.yml
+const recordingsPath = path.join(__dirname, "..", "mediamtx", "mediamtx", "recordings");
+app.use("/recordings", authMiddleware, express.static(recordingsPath));
+
 // --- START: ADD OTP IN-MEMORY STORE AND HELPER ---
 const otpStore = new Map();
 
@@ -935,6 +939,42 @@ app.get("/api/cameras/status", authMiddleware, async (req, res) => {
     res.status(500).json({ message: "Failed to get camera statuses", error: error.message });
   }
 });
+
+// backend/index.js
+
+// ... other code ...
+
+// REVISED ENDPOINT: Get recordings for a specific camera by its ID
+app.get("/api/cameras/:id/recordings", authMiddleware, async (req, res) => {
+  try {
+    const cameraId = parseInt(req.params.id, 10);
+    const camera = await cameraService.getCameraById(cameraId);
+
+    if (!camera) {
+      return res.status(404).json({ message: "Camera not found" });
+    }
+
+    // --- THIS IS THE NEW, SMARTER LOGIC ---
+    // 1. Parse the full RTSP URL from the database.
+    const url = new URL(camera.rtspUrl);
+
+    // 2. Extract the pathname (e.g., "/cam1") and remove the leading slash.
+    const actualPath = url.pathname.substring(1);
+
+    // 3. Use this *correct* path to find the recordings.
+    const recordings = await cameraService.getRecordingsForCamera(actualPath);
+    // --- END OF NEW LOGIC ---
+
+    // Send the list of filenames back to the frontend
+    res.json(recordings);
+    
+  } catch (error) {
+    console.error(`Error fetching recordings for camera ID ${req.params.id}:`, error);
+    res.status(500).json({ message: "Failed to fetch recordings" });
+  }
+});
+
+// ... rest of the file
 
 // =================================================================
 // START: HONEYPOT ENDPOINTS (ACTIVE DEFENSE UPGRADE)

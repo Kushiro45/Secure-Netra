@@ -5,19 +5,25 @@
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 */
 
-// --- MODIFIED IMPORTS: Removed Billing, Notifications, Profile, and Tables ---
+// --- MODIFIED IMPORTS: Removed Tables, Billing, Notifications, and Profile ---
 import Dashboard from "layouts/dashboard";
 import SignIn from "layouts/authentication/sign-in";
 import SignUp from "layouts/authentication/sign-up";
 import Security from "layouts/security";
-import Analytics from "layouts/analytics"; // Analytics import is present
+import Analytics from "layouts/analytics";
 import UserManagement from "layouts/usermanagement";
 import Blocklist from "layouts/blocklist";
 import ThreatLibrary from "layouts/threatlibrary";
 import AttackSimulation from "layouts/attack-simulation";
 
+// @mui icons
 import Icon from "@mui/material/Icon";
+
+// Custom components
 import ProtectedRoute from "components/ProtectedRoute";
+
+// --- IMPORT THE NEW CAMERA DETAIL COMPONENT ---
+import CameraDetail from "layouts/cameradetail";
 
 const routes = [
   {
@@ -33,7 +39,6 @@ const routes = [
         route: "/dashboard",
         component: <Dashboard />,
       },
-      // --- NEW ANALYTICS ROUTE ADDED HERE ---
       {
         type: "collapse",
         name: "Analytics",
@@ -42,7 +47,6 @@ const routes = [
         route: "/analytics",
         component: <Analytics />,
       },
-      // --- END OF NEW ROUTE ---
       {
         type: "collapse",
         name: "Security Log",
@@ -82,6 +86,13 @@ const routes = [
         icon: <Icon fontSize="small">school</Icon>,
         route: "/threat-library",
         component: <ThreatLibrary />,
+      },
+      // --- ADDED THE NEW ROUTE FOR THE CAMERA DETAIL PAGE ---
+      // This route does not appear in the sidebar navigation.
+      {
+        key: "camera-detail",
+        route: "/camera/:id",
+        component: <CameraDetail />,
       },
     ],
   },
