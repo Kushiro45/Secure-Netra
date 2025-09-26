@@ -68,11 +68,21 @@ pathDefaults:
 # Path settings
 paths:
   cam1:
-    runOnDemand: ffmpeg -re -stream_loop -1 -i "cctv.mp4" -c:v libx264 -b:v 1000k -an -f rtsp rtsp://localhost:8554/cam1
+    runOnDemand: ffmpeg -re -stream_loop -1 -i "vid1.mp4" -c:v libx264 -b:v 1000k -an -f rtsp rtsp://localhost:8554/cam1
     runOnDemandRestart: yes
+  # This enables recording for any camera path that connects to the server
+    record: true
+    recordPath: mediamtx/recordings/%path/%Y-%m-%d_%H-%M-%S
+    recordFormat: fmp4 # Use fmp4 for better compatibility with web players
+    recordSegmentDuration: 5m # Create a new file every 5 minutes
   cam2:
-    runOnDemand: ffmpeg -re -stream_loop -1 -i "test.mp4" -c:v libx264 -b:v 1000k -an -f rtsp -rtsp_transport tcp rtsps://localhost:8322/cam2?transport=tcp
-
+    runOnDemand: ffmpeg -re -stream_loop -1 -i "vid1.mp4" -c:v libx264 -b:v 1000k -an -f rtsp -rtsp_transport tcp rtsps://localhost:8322/cam2?transport=tcp
     runOnDemandRestart: yes
+    # This enables recording for any camera path that connects to the server
+    record: true
+    recordPath: mediamtx/recordings/%path/%Y-%m-%d_%H-%M-%S
+    recordFormat: fmp4 # Use fmp4 for better compatibility with web players
+    recordSegmentDuration: 5m # Create a new file every 5 minutes
+
   all_others:
   

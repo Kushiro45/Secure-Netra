@@ -1,6 +1,7 @@
 // frontend/src/layouts/dashboard/index.js
 
 import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom"; // 1. IMPORT Link for navigation
 import apiClient from "apiClient";
 import Grid from "@mui/material/Grid";
 import Button from "@mui/material/Button";
@@ -11,8 +12,6 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import Icon from "@mui/material/Icon";
-import IconButton from "@mui/material/IconButton";
-import MDTypography from "components/MDTypography";
 import MDBox from "components/MDBox";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
@@ -26,7 +25,8 @@ function Dashboard() {
   const [open, setOpen] = useState(false);
   const [newCameraName, setNewCameraName] = useState("");
   const [newCameraUrl, setNewCameraUrl] = useState("");
-  const [fullscreenCamera, setFullscreenCamera] = useState(null);
+  // 2. REMOVED fullscreenCamera state, as we are navigating to a new page instead
+  // const [fullscreenCamera, setFullscreenCamera] = useState(null);
 
   const { showNotification, fetchSecurityAlerts } = useNotification();
 
@@ -81,6 +81,7 @@ function Dashboard() {
 
   const handleRemoveCamera = useCallback(
     async (id) => {
+      // Find the camera to get its name for the notification before deleting
       const cameraToRemove = cameras.find((c) => c.id === id);
       if (!cameraToRemove) {
         console.error("Attempted to remove a camera that does not exist in the state.");
@@ -90,7 +91,8 @@ function Dashboard() {
         await apiClient(`/api/cameras/${id}`, {
           method: "DELETE",
         });
-        setCameras((prevCameras) => prevCameras.filter((camera) => camera.id !== id));
+        // Refetch cameras from the server to ensure UI is perfectly in sync
+        fetchCameras();
         showNotification({
           color: "info",
           icon: "delete",
@@ -107,93 +109,45 @@ function Dashboard() {
         console.error("Error removing camera:", error);
       }
     },
-    [cameras, showNotification]
+    [cameras, showNotification, fetchCameras] // Added fetchCameras to dependency array
   );
 
-  const handleRemoveFromFullscreen = (id) => {
-    handleRemoveCamera(id);
-    setFullscreenCamera(null);
-  };
+  // 3. REMOVED handleRemoveFromFullscreen as it's no longer needed
 
   return (
     <DashboardLayout>
       <DashboardNavbar />
       <MDBox py={3}>
-        {fullscreenCamera ? (
-          <MDBox
-            sx={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: "100vw",
-              height: "100vh",
-              backgroundColor: "rgba(0, 0, 0, 0.9)",
-              zIndex: 1301,
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              p: 4,
-            }}
-          >
-            <IconButton
-              onClick={() => setFullscreenCamera(null)}
-              sx={{
-                position: "absolute",
-                top: "2rem",
-                right: "2rem",
-                color: "white",
-                backgroundColor: "rgba(255, 255, 255, 0.2)",
-                backdropFilter: "saturate(200%) blur(30px)",
-                "&:hover": {
-                  backgroundColor: "rgba(255, 255, 255, 0.3)",
-                },
-                zIndex: 10,
-              }}
+        {/* 4. REMOVED the entire fullscreenCamera ternary logic */}
+        <>
+          <MDBox mb={3} display="flex" justifyContent="flex-end">
+            <Button
+              variant="contained"
+              color="info"
+              startIcon={<Icon>add</Icon>}
+              onClick={handleOpen}
             >
-              <Icon fontSize="large">close</Icon>
-            </IconButton>
-            <MDBox sx={{ width: "100%", height: "100%", maxWidth: "1600px" }}>
-              <CameraView
-                camera={fullscreenCamera}
-                onRemove={() => handleRemoveFromFullscreen(fullscreenCamera.id)}
-              />
-            </MDBox>
+              Add Camera
+            </Button>
           </MDBox>
-        ) : (
-          <>
-            <MDBox mb={3} display="flex" justifyContent="flex-end">
-              <Button
-                variant="contained"
-                color="info"
-                startIcon={<Icon>add</Icon>}
-                onClick={handleOpen}
-              >
-                Add Camera
-              </Button>
-            </MDBox>
-            <Grid container spacing={3}>
-              {cameras.map((camera) => (
-                <Grid item xs={12} md={6} lg={4} key={camera.id}>
-                  <MDBox onClick={() => setFullscreenCamera(camera)} sx={{ cursor: "pointer" }}>
-                    {/* ================================================================= */}
-                    {/* THE FIX IS HERE: We pass an arrow function to onRemove */}
-                    {/* This ensures that when the button inside CameraView is clicked, */}
-                    {/* it calls our function with the correct camera.id from this loop. */}
-                    <CameraView camera={camera} onRemove={() => handleRemoveCamera(camera.id)} />
-                    {/* ================================================================= */}
-                  </MDBox>
-                </Grid>
-              ))}
-            </Grid>
-            <MDBox mt={4.5}>
-              <Grid container spacing={3}>
-                <Grid item xs={12}>
-                  <CameraHealth />
-                </Grid>
+          <Grid container spacing={3}>
+            {cameras.map((camera) => (
+              <Grid item xs={12} md={6} lg={4} key={camera.id}>
+                {/* 5. WRAPPED the CameraView in a Link component */}
+                <Link to={`/camera/${camera.id}`} style={{ textDecoration: "none" }}>
+                  <CameraView camera={camera} onRemove={() => handleRemoveCamera(camera.id)} />
+                </Link>
               </Grid>
-            </MDBox>
-          </>
-        )}
+            ))}
+          </Grid>
+          <MDBox mt={4.5}>
+            <Grid container spacing={3}>
+              <Grid item xs={12}>
+                <CameraHealth />
+              </Grid>
+            </Grid>
+          </MDBox>
+        </>
       </MDBox>
       <Dialog open={open} onClose={handleClose}>
         <DialogTitle>Add a New Camera</DialogTitle>

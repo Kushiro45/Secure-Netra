@@ -15,10 +15,13 @@ import SignUp from "layouts/authentication/sign-up";
 import Security from "layouts/security";
 import UserManagement from "layouts/usermanagement";
 import Blocklist from "layouts/blocklist";
-import ThreatLibrary from "layouts/threatlibrary"; // NEW: Import the new Threat Library component
+import ThreatLibrary from "layouts/threatlibrary";
 import AttackSimulation from "layouts/attack-simulation";
 import Icon from "@mui/material/Icon";
 import ProtectedRoute from "components/ProtectedRoute";
+
+// --- IMPORT THE NEW COMPONENT (we will create it in the next step) ---
+import CameraDetail from "layouts/cameradetail";
 
 const routes = [
   {
@@ -42,16 +45,14 @@ const routes = [
         route: "/security",
         component: <Security />,
       },
-      // --- ADD THIS NEW ROUTE OBJECT ---
       {
         type: "collapse",
         name: "Attack Simulation",
         key: "attack-simulation",
-        icon: <Icon fontSize="small">flare</Icon>, // A "flare" or "explosion" icon for attacks
+        icon: <Icon fontSize="small">flare</Icon>,
         route: "/attack-simulation",
         component: <AttackSimulation />,
       },
-      // --- END OF NEW ROUTE OBJECT ---
       {
         type: "collapse",
         name: "Tables",
@@ -76,12 +77,11 @@ const routes = [
         route: "/blocklist",
         component: <Blocklist />,
       },
-      // NEW: Add the Threat Library route for admins
       {
         type: "collapse",
         name: "Threat Library",
         key: "threat-library",
-        icon: <Icon fontSize="small">school</Icon>, // An icon representing knowledge/learning
+        icon: <Icon fontSize="small">school</Icon>,
         route: "/threat-library",
         component: <ThreatLibrary />,
       },
@@ -108,6 +108,12 @@ const routes = [
         icon: <Icon fontSize="small">person</Icon>,
         route: "/profile",
         component: <Profile />,
+      },
+      // --- ADD THE NEW ROUTE OBJECT FOR THE CAMERA DETAIL PAGE HERE ---
+      {
+        key: "camera-detail",
+        route: "/camera/:id",
+        component: <CameraDetail />,
       },
     ],
   },
