@@ -24,6 +24,7 @@ const geofenceService = require("./geofence-service");
 const threatIntelSettingsService = require("./threat-intel-settings-service");
 const abuseIpDbService = require("./abuseipdb-service");
 const axios = require("axios");
+const analyticsService = require("./analytics-service");
 
 const app = express();
 
@@ -196,6 +197,8 @@ function startStream(rtspUrl, wsPort, username) {
 }
 
 // --- START: REPLACEMENT FOR /api/login ---
+// In backend/server.js
+
 app.post("/api/login", async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -212,6 +215,12 @@ app.post("/api/login", async (req, res) => {
 
     const user = await userService.findUserByUsername(username);
 
+    // --- CHANGE #1: Block logins from inactive accounts ---
+    if (user && user.status === "inactive") {
+      await logService.addLog(user.id, "LOGIN_FAIL_INACTIVE", { ip: sourceIp });
+      return res.status(403).json({ message: "Your account has been disabled." });
+    }
+
     // --- PRESERVED FEATURE: Failed Login & Brute-Force Trigger ---
     if (!user || !(await bcrypt.compare(password, user.password))) {
       await alertsService.generateFailedLoginAlert(sourceIp, username);
@@ -225,6 +234,10 @@ app.post("/api/login", async (req, res) => {
 
     if (isFirstLogin || contextMatch) {
       // If context is fine, proceed with normal login
+      
+      // --- CHANGE #2: Update the last login timestamp ---
+      await userService.updateUserLastLogin(user.id);
+
       await userService.updateUserLoginContext(user.id, sourceIp, userAgent);
       await alertsService.generateSuccessfulLoginAlert(req, user.username);
       await logService.addLog(user.id, "LOGIN_SUCCESS", { ip: sourceIp });
@@ -247,6 +260,57 @@ app.post("/api/login", async (req, res) => {
   }
 });
 // --- END: REPLACEMENT FOR /api/login ---
+// In backend/server.js
+
+app.put("/api/users/:id/status", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const userIdToToggle = parseInt(req.params.id, 10);
+    
+    // Safety Check: Prevent an admin from deactivating their own account
+    if (req.user.id === userIdToToggle) {
+      return res.status(400).json({ message: "Admin cannot change their own status." });
+    }
+
+    const updatedUser = await userService.toggleUserStatus(userIdToToggle);
+    await logService.addLog(req.user.id, "TOGGLE_USER_STATUS", { 
+      toggledUser: updatedUser.username, 
+      newStatus: updatedUser.status 
+    });
+    res.json(updatedUser);
+  } catch (error) {
+    if (error.message.includes("not found")) {
+      return res.status(404).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Error toggling user status", error: error.message });
+  }
+});
+
+// In backend/server.js
+
+app.get("/api/logs/all-user-logs", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    // 1. Get all logs from the system
+    // We use a very large limit to ensure we get everything
+    const { logs } = await logService.getLogs({ limit: Number.MAX_SAFE_INTEGER });
+    
+    // 2. Get all users to map IDs to usernames
+    const users = await userService.getUsers();
+    const userMap = new Map(users.map(user => [user.id, user.username]));
+
+    // 3. Filter for logs that belong to a user and enrich them with the username
+    const enrichedLogs = logs
+      .filter(log => log.userId) // Only include logs that have a userId
+      .map(log => ({
+        ...log,
+        username: userMap.get(log.userId) || 'Unknown User' // Add username to each log
+      }));
+
+    res.json(enrichedLogs);
+  } catch (error) {
+    console.error("Error fetching all user logs:", error);
+    res.status(500).json({ message: "Failed to fetch all user logs." });
+  }
+});
 
 // --- START: ADD THIS NEW ENDPOINT ---
 app.post("/api/login/step-up", async (req, res) => {
@@ -359,11 +423,16 @@ app.get("/api/users", authMiddleware, adminOnly, async (req, res) => {
 
 app.post("/api/users", authMiddleware, adminOnly, async (req, res) => {
   try {
-    const { username, password, role } = req.body;
+    // FIX 1: Add 'email' to the destructuring
+    const { username, password, role, email } = req.body; 
+
     if (!username || !password || !role) {
       return res.status(400).json({ message: "Username, password, and role are required." });
     }
-    const newUser = await userService.addUser({ username, password, role });
+    
+    // FIX 2: Pass 'email' to the addUser service
+    const newUser = await userService.addUser({ username, password, role, email }); 
+
     await logService.addLog(req.user.id, "ADD_USER", {
       createdUser: newUser.username,
       assignedRole: newUser.role,
@@ -584,8 +653,15 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
 
 app.get("/api/logs", authMiddleware, adminOnly, async (req, res) => {
   try {
-    const logs = await logService.getLogs();
-    res.json(logs);
+    const options = {
+      page: parseInt(req.query.page, 10) || 0,
+      limit: parseInt(req.query.limit, 10) || 10,
+      query: req.query.query || "",
+      level: req.query.level || "All",
+      type: req.query.type || "All",
+    };
+    const result = await logService.getLogs(options);
+    res.json(result);
   } catch (error) {
     res.status(500).json({ message: "Error fetching logs", error: error.message });
   }
@@ -729,6 +805,31 @@ app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
 // =================================================================
 // END: HTTPS-ENFORCED AND CONFIGURABLE STREAM DETAILS ENDPOINT
 // =================================================================
+app.get("/api/analytics/dashboard", authMiddleware, async (req, res) => {
+  // ADD THIS LOG to be 100% sure the request is hitting the server
+  console.log("--- Received request for /api/analytics/dashboard ---");
+
+  try {
+    const data = await analyticsService.getDashboardData();
+    res.json(data);
+  } catch (error) {
+    // THIS CATCH BLOCK WILL EXECUTE AND SHOW US THE ERROR
+    console.error("--- ANALYTICS ENDPOINT CRASHED ---", error); // Makes the error stand out
+    res.status(500).json({ message: "Failed to retrieve analytics data.", error: error.message });
+  }
+});
+// Add this near your other routes in backend/server.js
+
+app.get("/api/analytics/attack-chain/:ip", authMiddleware, async (req, res) => {
+  try {
+    const { ip } = req.params;
+    const data = await analyticsService.getAttackChainForIp(ip);
+    res.json(data);
+  } catch (error) {
+    console.error(`Error fetching attack chain for IP ${req.params.ip}:`, error);
+    res.status(500).json({ message: "Failed to retrieve attack chain data." });
+  }
+});
 
 app.get("/api/alerts", authMiddleware, async (req, res) => {
   const allAlerts = await alertsService.getAlerts();
@@ -903,6 +1004,36 @@ honeypotEndpoints.forEach(path => {
 // =================================================================
 
 
+
+// GET /api/dashboard-stats - Provides key statistics for the HUD
+app.get('/api/dashboard-stats', async (req, res) => {
+  try {
+    // --- THIS IS THE FIX ---
+    // We call getLogs with a very high limit to get all logs, then destructure the 'logs' property.
+    const { logs: logsArray } = await logService.getLogs({ limit: Number.MAX_SAFE_INTEGER });
+
+    if (!Array.isArray(logsArray)) {
+        console.error("logService.getLogs() did not resolve to an array:", logsArray);
+        return res.json({ failedLogins24h: 0 });
+    }
+
+    const now = new Date();
+    const twentyFourHoursAgo = now.getTime() - (24 * 60 * 60 * 1000);
+
+    const failedLogins24h = logsArray.filter(log => {
+      const logTimestamp = new Date(log.timestamp).getTime();
+      return log.action === 'LOGIN_FAIL' && logTimestamp > twentyFourHoursAgo;
+    }).length;
+
+    res.json({
+      failedLogins24h: failedLogins24h,
+    });
+  } catch (error) {
+    console.error("Error fetching dashboard stats:", error);
+    res.status(500).json({ error: "Could not retrieve dashboard statistics" });
+  }
+});
+
 // =================================================================
 // START: HTTPS SERVER SETUP
 // =================================================================
@@ -941,7 +1072,7 @@ const httpServer = http.createServer((req, res) => {
 });
 
 httpServer.listen(HTTP_PORT, () => {
-  console.log(`ℹ️ HTTP server is running on port ${HTTP_PORT} and will redirect to HTTPS.`);
+  console.log(` HTTP server is running on port ${HTTP_PORT} and will redirect to HTTPS.`);
 });
 // =================================================================
 // END: HTTPS SERVER SETUP

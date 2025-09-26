@@ -65,8 +65,13 @@ const writeLogs = async (logs) => {
 // --- Service Functions (Exported) ---
 
 const logService = {
-  // Get all logs, enriched with username information
-  async getLogs() {
+  /**
+   * --- START: MODIFIED getLogs FUNCTION ---
+   * Now accepts options for filtering, searching, and pagination.
+   */
+  async getLogs(options = {}) {
+    const { page = 0, limit = 10, query = "", level = "All", type = "All" } = options;
+
     const logs = await readLogs();
     // For displaying in the admin panel, it's useful to see usernames.
     // We'll fetch all users once and map their usernames to the logs.
@@ -82,18 +87,48 @@ const logService = {
       username: log.userId ? userMap[log.userId] || "User Not Found" : "System/Anonymous",
     }));
 
-    // Return logs in reverse chronological order (newest first)
-    return enrichedLogs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    // 1. Apply Filtering
+    const lowerCaseQuery = query.toLowerCase();
+    const filteredLogs = enrichedLogs.filter((log) => {
+      // Ensure properties exist before calling toLowerCase on them
+      const threatLevel = log.threatLevel || "";
+      const logType = log.type || log.action || ""; // Fallback to action for older logs
+      const logDetails = (typeof log.details === 'string' ? log.details : JSON.stringify(log.details)) || "";
+      const sourceIp = log.sourceIp || "";
+      
+      const levelMatch = level === "All" || threatLevel.toLowerCase() === level.toLowerCase();
+      const typeMatch = type === "All" || logType.toLowerCase() === type.toLowerCase();
+      const queryMatch =
+        !query ||
+        logType.toLowerCase().includes(lowerCaseQuery) ||
+        logDetails.toLowerCase().includes(lowerCaseQuery) ||
+        sourceIp.toLowerCase().includes(lowerCaseQuery);
+
+      return levelMatch && typeMatch && queryMatch;
+    });
+
+    // 2. Sort by newest first
+    const sortedLogs = filteredLogs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+    // 3. Apply Pagination
+    const paginatedLogs = sortedLogs.slice(page * limit, (page + 1) * limit);
+
+    return {
+      logs: paginatedLogs,
+      totalCount: sortedLogs.length, // Total count of FILTERED items for pagination
+    };
   },
+  // --- END: MODIFIED getLogs FUNCTION ---
 
   // Get logs for a specific user ID
   async getLogsByUserId(userId) {
-    const allLogs = await this.getLogs(); // Reuse the enriched getLogs function
+    // Call getLogs without pagination limits to get all logs, then filter.
+    const { logs: allLogs } = await this.getLogs({ limit: Number.MAX_SAFE_INTEGER });
     return allLogs.filter((log) => log.userId === userId);
   },
 
-  // Add a new log entry
-  async addLog(userId, action, details = {}) {
+  // Add a new log entry, now with threatLevel support for consistency
+  async addLog(userId, action, details = {}, threatLevel = "Low") {
     const logs = await readLogs();
 
     // Find the highest current ID to generate a new one
@@ -102,9 +137,13 @@ const logService = {
     const newLog = {
       id: maxId + 1,
       userId: userId, // Can be null for system actions or failed logins
-      action: action, // e.g., 'LOGIN_SUCCESS', 'ADD_USER', 'VIEW_STREAM'
+      action: action, // e.g., 'LOGIN_SUCCESS', 'ADD_USER'
+      type: action, // We add 'type' to align with alert objects for easier filtering
       details: details, // e.g., { ip: '127.0.0.1', cameraName: 'Front Door' }
+      threatLevel: threatLevel, // Add threatLevel to all logs
       timestamp: new Date().toISOString(),
+      // sourceIp should ideally be passed in details if applicable
+      sourceIp: details.ip || null,
     };
 
     logs.push(newLog);

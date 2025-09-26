@@ -1,7 +1,8 @@
-// frontend/src/layouts/dashboard/components/CameraHealth/index.js
+// frontend/src/layouts/dashboard/components/CameraHealth/index.js (Complete File)
 
 import { useState, useEffect } from "react";
-import apiClient from "apiClient"; // IMPORTED
+import PropTypes from "prop-types";
+import apiClient from "apiClient";
 
 // @mui material components
 import Card from "@mui/material/Card";
@@ -14,27 +15,37 @@ import MDTypography from "components/MDTypography";
 import MDBadge from "components/MDBadge";
 import MDProgress from "components/MDProgress";
 
-function CameraHealth() {
+// --- NEW: Import the Sparkline component ---
+import Sparkline from "layouts/dashboard/components/Sparkline";
+
+function CameraHealth({ onHealthUpdate }) {
   const [cameras, setCameras] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchCameraStatus = async () => {
-    try {
-      // REPLACED FETCH
-      const data = await apiClient("/api/cameras/status");
-      setCameras(data);
-    } catch (error) {
-      console.error("Error fetching camera status:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const fetchCameraStatus = async () => {
+      try {
+        const data = await apiClient("/api/cameras/status");
+        setCameras(data);
+
+        if (onHealthUpdate) {
+          const onlineCount = data.filter((cam) => cam.status === "online").length;
+          onHealthUpdate(onlineCount);
+        }
+      } catch (error) {
+        console.error("Error fetching camera status:", error);
+        if (onHealthUpdate) {
+          onHealthUpdate(0);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchCameraStatus();
-    const intervalId = setInterval(fetchCameraStatus, 10000);
+    const intervalId = setInterval(fetchCameraStatus, 5000);
     return () => clearInterval(intervalId);
-  }, []);
+  }, [onHealthUpdate]);
 
   return (
     <Card>
@@ -50,7 +61,7 @@ function CameraHealth() {
               update
             </Icon>
             <MDTypography variant="button" fontWeight="light" color="text">
-              &nbsp;updating every 10 seconds
+              &nbsp;updating every 5 seconds
             </MDTypography>
           </MDBox>
         </MDBox>
@@ -100,11 +111,20 @@ function CameraHealth() {
                       {cam.uptime || "N/A"}
                     </MDTypography>
                   </TableCell>
+                  {/* --- MODIFIED: Ping Cell now includes the Sparkline --- */}
                   <TableCell align="right">
-                    <MDTypography variant="caption" color="text">
-                      {`${cam.responseTime} ms`}
-                    </MDTypography>
+                    <MDBox display="flex" alignItems="center" justifyContent="flex-end">
+                      <MDTypography variant="caption" color="text" sx={{ width: "60px" }}>
+                        {cam.responseTime ? `${cam.responseTime} ms` : "N/A"}
+                      </MDTypography>
+                      <MDBox sx={{ height: "25px", width: "80px", ml: 1 }}>
+                        {cam.pingHistory && cam.pingHistory.length > 1 ? (
+                          <Sparkline data={cam.pingHistory} />
+                        ) : null}
+                      </MDBox>
+                    </MDBox>
                   </TableCell>
+                  {/* --- END OF MODIFICATION --- */}
                 </TableRow>
               ))}
             </TableBody>
@@ -114,5 +134,9 @@ function CameraHealth() {
     </Card>
   );
 }
+
+CameraHealth.propTypes = {
+  onHealthUpdate: PropTypes.func,
+};
 
 export default CameraHealth;

@@ -9,15 +9,15 @@ import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import SidenavCollapse from "examples/Sidenav/SidenavCollapse";
 import SidenavRoot from "examples/Sidenav/SidenavRoot";
-import sidenavLogoLabel from "examples/Sidenav/styles/sidenav";
 import {
   useMaterialUIController,
   setMiniSidenav,
   setTransparentSidenav,
   setWhiteSidenav,
 } from "context";
+import OrganizerLogos from "./OrganizerLogos";
 
-function Sidenav({ color, brand, brandName, routes, ...rest }) {
+function Sidenav({ color, logo, routes, ...rest }) {
   const [controller, dispatch] = useMaterialUIController();
   const { miniSidenav, transparentSidenav, whiteSidenav, darkMode } = controller;
   const location = useLocation();
@@ -54,7 +54,6 @@ function Sidenav({ color, brand, brandName, routes, ...rest }) {
       }
     }
     const isAdmin = user && user.role === "Admin";
-    // MODIFIED: Add 'threat-library' to the list of admin-only routes.
     const adminOnlyRoutes = ["user-management", "blocklist-panel", "threat-library"];
 
     const processRoutes = (routeList) =>
@@ -62,11 +61,9 @@ function Sidenav({ color, brand, brandName, routes, ...rest }) {
         if (type === "protected" && children) {
           return processRoutes(children);
         }
-
         if (adminOnlyRoutes.includes(key) && !isAdmin) {
           return null;
         }
-
         if (type === "collapse") {
           return href ? (
             <Link
@@ -89,7 +86,6 @@ function Sidenav({ color, brand, brandName, routes, ...rest }) {
             </NavLink>
           );
         }
-
         if (type === "title") {
           return (
             <MDTypography
@@ -108,7 +104,6 @@ function Sidenav({ color, brand, brandName, routes, ...rest }) {
             </MDTypography>
           );
         }
-
         if (type === "divider") {
           return (
             <Divider
@@ -120,10 +115,8 @@ function Sidenav({ color, brand, brandName, routes, ...rest }) {
             />
           );
         }
-
         return null;
       });
-
     return processRoutes(routes);
   };
 
@@ -132,7 +125,9 @@ function Sidenav({ color, brand, brandName, routes, ...rest }) {
       {...rest}
       variant="permanent"
       ownerState={{ transparentSidenav, whiteSidenav, miniSidenav, darkMode }}
+      sx={{ display: "flex", flexDirection: "column", overflow: "hidden" }} // no scrollbars
     >
+      {/* 1. HEADER SECTION (Logo) */}
       <MDBox pt={3} pb={1} px={4} textAlign="center">
         <MDBox
           display={{ xs: "block", xl: "none" }}
@@ -148,37 +143,65 @@ function Sidenav({ color, brand, brandName, routes, ...rest }) {
           </MDTypography>
         </MDBox>
         <MDBox component={NavLink} to="/" display="flex" alignItems="center">
-          {brand && <MDBox component="img" src={brand} alt="Brand" width="2rem" />}
-          <MDBox
-            width={!brandName && "100%"}
-            sx={(theme) => sidenavLogoLabel(theme, { miniSidenav })}
-          >
-            <MDTypography component="h6" variant="button" fontWeight="medium" color={textColor}>
-              {brandName}
-            </MDTypography>
-          </MDBox>
+          {logo && (
+            <MDBox
+              component="img"
+              src={logo}
+              alt="Brand"
+              sx={{
+                width: "190px", // increase/decrease as you like
+                height: "auto",
+                mx: "auto", // centers the logo horizontally
+              }}
+            />
+          )}
         </MDBox>
       </MDBox>
+
       <Divider
         light={
           (!darkMode && !whiteSidenav && !transparentSidenav) ||
           (darkMode && !transparentSidenav && whiteSidenav)
         }
       />
-      <List>{renderRoutes()}</List>
+
+      {/* 2. MAIN CONTENT SECTION (Navigation Links) */}
+      <List sx={{ flexGrow: 0 }}>{renderRoutes()}</List>
+
+      {/* 3. FOOTER SECTION (Organizer Logos) */}
+      {!miniSidenav && (
+        <MDBox sx={{ flexShrink: 0, mt: 0 }}>
+          <Divider
+            light={
+              (!darkMode && !whiteSidenav && !transparentSidenav) ||
+              (darkMode && !transparentSidenav && whiteSidenav)
+            }
+          />
+          <MDBox
+            sx={{
+              backgroundColor: "transparent",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              paddingTop: "0px", // top padding in px
+              paddingBottom: "0px", // bottom padding in px
+            }}
+          >
+            <OrganizerLogos />
+          </MDBox>
+        </MDBox>
+      )}
     </SidenavRoot>
   );
 }
 
 Sidenav.defaultProps = {
   color: "info",
-  brand: "",
 };
 
 Sidenav.propTypes = {
   color: PropTypes.oneOf(["primary", "secondary", "info", "success", "warning", "error", "dark"]),
-  brand: PropTypes.string,
-  brandName: PropTypes.string.isRequired,
+  logo: PropTypes.string.isRequired,
   routes: PropTypes.arrayOf(PropTypes.object).isRequired,
 };
 

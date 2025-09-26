@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import apiClient from "apiClient"; // IMPORTED
+import apiClient from "apiClient";
 
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -7,18 +7,27 @@ import Card from "@mui/material/Card";
 import CircularProgress from "@mui/material/CircularProgress";
 import Divider from "@mui/material/Divider";
 import Link from "@mui/material/Link";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import Icon from "@mui/material/Icon";
 import IconButton from "@mui/material/IconButton";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import Accordion from "@mui/material/Accordion";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import Chip from "@mui/material/Chip";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 
 // Material Dashboard 2 React components
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
-import MDBadge from "components/MDBadge";
 import MDButton from "components/MDButton";
 
 // Material Dashboard 2 React example components
@@ -31,20 +40,16 @@ import TacticColumn from "./components/TacticColumn";
 import DescriptionParser from "./components/DescriptionParser";
 import ThreatIntelSettings from "./components/ThreatIntelSettings";
 
-// This is our curated list of TACTICS to display as columns.
 const RELEVANT_TACTICS = [
-  "initial-access",
-  "execution",
-  "persistence",
-  "privilege-escalation",
-  "defense-evasion",
   "credential-access",
+  "defense-evasion",
   "discovery",
-  "lateral-movement",
+  "execution",
   "impact",
+  "initial-access",
+  "lateral-movement",
 ];
 
-// NEW: Helper function to get starred techniques from localStorage.
 const getStarredTechniques = () => {
   const saved = localStorage.getItem("starredTechniques");
   return saved ? JSON.parse(saved) : [];
@@ -54,17 +59,15 @@ function ThreatLibrary() {
   const [tactics, setTactics] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedTechnique, setSelectedTechnique] = useState(null);
-
-  // NEW: State for the list of starred technique IDs. Initialize from localStorage.
+  const [activeTab, setActiveTab] = useState(0);
   const [starredTechniques, setStarredTechniques] = useState(getStarredTechniques);
 
-  // NEW: Function to toggle a technique's star status.
   const toggleStar = (techniqueId) => {
     const newStarred = starredTechniques.includes(techniqueId)
-      ? starredTechniques.filter((id) => id !== techniqueId) // Unstar it
-      : [...starredTechniques, techniqueId]; // Star it
+      ? starredTechniques.filter((id) => id !== techniqueId)
+      : [...starredTechniques, techniqueId];
     setStarredTechniques(newStarred);
     localStorage.setItem("starredTechniques", JSON.stringify(newStarred));
   };
@@ -72,9 +75,12 @@ function ThreatLibrary() {
   useEffect(() => {
     const fetchTactics = async () => {
       try {
-        // REPLACED FETCH
         const allTactics = await apiClient("/api/threat-intel/tactics");
-        const filteredTactics = allTactics.filter((t) => RELEVANT_TACTICS.includes(t.shortname));
+        const filteredTactics = allTactics
+          .filter((t) => RELEVANT_TACTICS.includes(t.shortname))
+          .sort(
+            (a, b) => RELEVANT_TACTICS.indexOf(a.shortname) - RELEVANT_TACTICS.indexOf(b.shortname)
+          );
         setTactics(filteredTactics);
       } catch (error) {
         console.error("Error fetching tactics:", error);
@@ -85,16 +91,19 @@ function ThreatLibrary() {
     fetchTactics();
   }, []);
 
-  const handleOpenModal = (technique) => {
-    //added line for checks
-    console.log("Selected Technique for Modal:", technique);
+  const handleOpenDialog = (technique) => {
     setSelectedTechnique(technique);
-    setModalOpen(true);
+    setDialogOpen(true);
+    setActiveTab(0);
   };
 
-  const handleCloseModal = () => {
-    setModalOpen(false);
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
     setSelectedTechnique(null);
+  };
+
+  const handleTabChange = (event, newValue) => {
+    setActiveTab(newValue);
   };
 
   return (
@@ -102,7 +111,6 @@ function ThreatLibrary() {
       <DashboardNavbar />
       <MDBox pt={6} pb={3}>
         <Grid container spacing={3}>
-          {/* MITRE ATT&CK Card */}
           <Grid item xs={12}>
             <Card>
               <MDBox
@@ -111,14 +119,15 @@ function ThreatLibrary() {
                 py={2}
                 px={2}
                 variant="gradient"
-                bgColor="dark"
+                bgColor="info"
                 borderRadius="lg"
-                coloredShadow="dark"
+                coloredShadow="info"
               >
                 <MDTypography variant="h6" color="white">
                   MITRE ATT&CK Threat Matrix
                 </MDTypography>
                 <MDBox mt={2}>
+                  {/* === FINAL POLISHED VERSION HERE === */}
                   <TextField
                     label="Search Techniques..."
                     variant="outlined"
@@ -127,12 +136,25 @@ function ThreatLibrary() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                      backgroundColor: "white",
-                      borderRadius: "0.5rem",
+                      // Style the input field itself (background, border, etc.)
                       "& .MuiOutlinedInput-root": {
+                        backgroundColor: "rgba(255, 255, 255, 0.95)",
+                        borderRadius: "0.5rem",
                         "& fieldset": { borderColor: "transparent" },
-                        "&:hover fieldset": { borderColor: "transparent" },
-                        "&.Mui-focused fieldset": { borderColor: "info.main" },
+                        "&:hover fieldset": { borderColor: "rgba(255, 255, 255, 0.7)" },
+                        "&.Mui-focused fieldset": { borderColor: "white" },
+                        "& .MuiInputBase-input": { color: "black" },
+                      },
+
+                      // Style the label in its default state (inside the input)
+                      "& .MuiInputLabel-root": {
+                        color: "white",
+                      },
+
+                      // Style the label ONLY when it's shrunk (moved up)
+                      "& .MuiInputLabel-shrink": {
+                        color: "rgba(255, 255, 255, 1)", // ✅ NEW COLOR for shrunk state
+                        transform: "translate(14px, -12px) scale(0.75)", // Keep the higher position
                       },
                     }}
                   />
@@ -145,13 +167,13 @@ function ThreatLibrary() {
                     <MDTypography ml={2}>Loading MITRE ATT&CK Framework...</MDTypography>
                   </MDBox>
                 ) : (
-                  <Grid container spacing={0} sx={{ overflowX: "auto", flexWrap: "nowrap", pb: 2 }}>
+                  <Grid container spacing={2} sx={{ overflowX: "auto", flexWrap: "nowrap", pb: 2 }}>
                     {tactics.map((tactic) => (
                       <TacticColumn
                         key={tactic.shortname}
                         tactic={tactic}
                         searchQuery={searchQuery}
-                        onTechniqueClick={handleOpenModal}
+                        onTechniqueClick={handleOpenDialog}
                         starredTechniques={starredTechniques}
                       />
                     ))}
@@ -160,8 +182,6 @@ function ThreatLibrary() {
               </MDBox>
             </Card>
           </Grid>
-
-          {/* Threat Intelligence Settings Card */}
           <Grid item xs={12}>
             <ThreatIntelSettings />
           </Grid>
@@ -170,72 +190,92 @@ function ThreatLibrary() {
       <Footer />
 
       {selectedTechnique && (
-        <Dialog open={modalOpen} onClose={handleCloseModal} fullWidth maxWidth="md">
-          <MDBox display="flex" justifyContent="space-between" alignItems="center">
-            <DialogTitle>{selectedTechnique.name}</DialogTitle>
-            <IconButton onClick={() => toggleStar(selectedTechnique.id)} sx={{ mr: 2 }}>
-              <Icon color={starredTechniques.includes(selectedTechnique.id) ? "info" : "disabled"}>
-                star
-              </Icon>
-            </IconButton>
-          </MDBox>
-          <DialogContent dividers>
-            <DescriptionParser text={selectedTechnique.description} />
-            <Link
-              href={selectedTechnique.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              sx={{ mt: 2, display: "inline-block" }}
-            >
-              <MDButton variant="outlined" color="info" size="small">
-                View on MITRE ATT&CK Website
-              </MDButton>
-            </Link>
-            <Divider sx={{ my: 2 }} />
-            <MDTypography variant="h6" fontSize="1rem" mb={1}>
-              Mitigations
-            </MDTypography>
-            {selectedTechnique.mitigations.map((m) => (
-              <MDBox key={m.name} mb={2}>
-                <MDTypography variant="subtitle2">{m.name}</MDTypography>
-                <DescriptionParser text={m.description} />
+        <Dialog open={dialogOpen} onClose={handleCloseDialog} fullWidth maxWidth="md">
+          <DialogTitle sx={{ p: 0 }}>
+            <MDBox p={2} display="flex" justifyContent="space-between" alignItems="center">
+              <MDBox>
+                <MDTypography variant="h5">{selectedTechnique.name}</MDTypography>
+                <MDTypography variant="subtitle2" color="textSecondary">
+                  {selectedTechnique.id}
+                </MDTypography>
               </MDBox>
-            ))}
-            <Divider sx={{ my: 2 }} />
-            <MDTypography variant="h6" fontSize="1rem" mb={1}>
-              Known Threat Groups
-            </MDTypography>
-            <MDBox display="flex" flexWrap="wrap">
-              {selectedTechnique.groups.map((g) => (
-                <MDBadge
-                  key={g.name}
-                  badgeContent={g.name}
-                  color="error"
-                  variant="gradient"
-                  size="sm"
-                  sx={{ mr: 1, mb: 1 }}
-                />
-              ))}
+              <IconButton onClick={() => toggleStar(selectedTechnique.id)}>
+                <Icon
+                  color={starredTechniques.includes(selectedTechnique.id) ? "info" : "disabled"}
+                >
+                  star
+                </Icon>
+              </IconButton>
             </MDBox>
-            <Divider sx={{ my: 2 }} />
-            <MDTypography variant="h6" fontSize="1rem" mb={1}>
-              Associated Software & Malware
-            </MDTypography>
-            <MDBox display="flex" flexWrap="wrap">
-              {selectedTechnique.software.map((s) => (
-                <MDBadge
-                  key={s.name}
-                  badgeContent={s.name}
-                  color="secondary"
-                  variant="gradient"
-                  size="sm"
-                  sx={{ mr: 1, mb: 1 }}
-                />
-              ))}
+          </DialogTitle>
+
+          <DialogContent dividers sx={{ p: 0 }}>
+            <Tabs value={activeTab} onChange={handleTabChange} variant="fullWidth">
+              <Tab icon={<InfoOutlinedIcon />} iconPosition="start" label="Overview" />
+              <Tab icon={<ShieldOutlinedIcon />} iconPosition="start" label="Mitigations" />
+              <Tab icon={<GroupsOutlinedIcon />} iconPosition="start" label="Groups & Software" />
+            </Tabs>
+            <Divider />
+            <MDBox p={2}>
+              {activeTab === 0 && (
+                <MDBox>
+                  <DescriptionParser text={selectedTechnique.description} />
+                  <Link
+                    href={selectedTechnique.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    sx={{ mt: 3, display: "inline-block" }}
+                  >
+                    <MDButton variant="outlined" color="info" size="small">
+                      View on MITRE ATT&CK Website
+                    </MDButton>
+                  </Link>
+                </MDBox>
+              )}
+
+              {activeTab === 1 && (
+                <MDBox>
+                  {selectedTechnique.mitigations.map((m) => (
+                    <Accordion key={m.name}>
+                      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                        <MDTypography variant="subtitle1" fontWeight="medium">
+                          {m.name}
+                        </MDTypography>
+                      </AccordionSummary>
+                      <AccordionDetails>
+                        <DescriptionParser text={m.description} />
+                      </AccordionDetails>
+                    </Accordion>
+                  ))}
+                </MDBox>
+              )}
+
+              {activeTab === 2 && (
+                <MDBox>
+                  <MDTypography variant="h6" fontSize="1rem" mb={1}>
+                    Known Threat Groups
+                  </MDTypography>
+                  <MDBox display="flex" flexWrap="wrap" gap={1}>
+                    {selectedTechnique.groups.map((g) => (
+                      <Chip key={g.name} label={g.name} color="error" />
+                    ))}
+                  </MDBox>
+                  <Divider sx={{ my: 2 }} />
+                  <MDTypography variant="h6" fontSize="1rem" mb={1}>
+                    Associated Software & Malware
+                  </MDTypography>
+                  <MDBox display="flex" flexWrap="wrap" gap={1}>
+                    {selectedTechnique.software.map((s) => (
+                      <Chip key={s.name} label={s.name} color="secondary" />
+                    ))}
+                  </MDBox>
+                </MDBox>
+              )}
             </MDBox>
           </DialogContent>
+
           <DialogActions>
-            <MDButton onClick={handleCloseModal} color="secondary">
+            <MDButton onClick={handleCloseDialog} color="secondary">
               Close
             </MDButton>
           </DialogActions>
