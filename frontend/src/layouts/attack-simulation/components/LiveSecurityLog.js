@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
+import { Link } from "react-router-dom"; // Import Link for navigation
 import {
   Card,
   Table,
@@ -10,44 +11,34 @@ import {
   TableRow,
   Paper,
   CircularProgress,
+  Icon, // Import Icon
+  IconButton, // Import IconButton
+  Tooltip, // Import Tooltip
 } from "@mui/material";
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDBadge from "components/MDBadge";
-
-// --- START: IMPORT THE CENTRALIZED API CLIENT ---
-// This ensures the API call is secure (HTTPS) and handles authentication automatically.
-import apiClient from "apiClient.js"; // Note: Adjust this path if your apiClient.js is located elsewhere
-// --- END: IMPORT THE CENTRALIZED API CLIENT ---
+import apiClient from "apiClient.js";
 
 function LiveSecurityLog({ onAlertClick, refreshTrigger }) {
   const [alerts, setAlerts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // --- REFACTORED to use apiClient for a secure, clean HTTPS request ---
     const fetchAlerts = async () => {
       setIsLoading(true);
       try {
-        // Replaced the manual 'fetch' with our smart apiClient.
-        // It automatically handles the HTTPS URL, auth token, headers, and error checking.
         const data = await apiClient("/api/alerts");
-
-        // The component's specific logic (slicing the array) is fully preserved.
         setAlerts(data.slice(0, 15));
       } catch (error) {
-        // The existing error handling is preserved.
         console.error("Failed to fetch alerts for dashboard:", error);
       } finally {
-        // The existing loading state logic is preserved.
         setIsLoading(false);
       }
     };
-
     fetchAlerts();
-  }, [refreshTrigger]); // The dependency on refreshTrigger is preserved.
+  }, [refreshTrigger]);
 
-  // All of the component's rendering logic below is completely unchanged.
   const getBadgeColor = (level) => {
     switch (level) {
       case "Critical":
@@ -73,12 +64,26 @@ function LiveSecurityLog({ onAlertClick, refreshTrigger }) {
   };
 
   return (
-    <Card>
-      <MDBox pt={2} px={2}>
+    <Card sx={{ height: "100%" }}>
+      {/*
+        =======================================================
+        === THE CHANGE IS HERE: Header is now a flexbox     ===
+        =======================================================
+        - justifyContent: "space-between" pushes the title and button to opposite ends.
+      */}
+      <MDBox pt={2} px={2} display="flex" justifyContent="space-between" alignItems="center">
         <MDTypography variant="h6">Live Security Log (Most Recent)</MDTypography>
+        <Tooltip title="Go to Full Security Log" placement="top">
+          <IconButton component={Link} to="/security" color="secondary" size="small">
+            <Icon>open_in_new</Icon>
+          </IconButton>
+        </Tooltip>
       </MDBox>
       <MDBox p={2}>
-        <TableContainer component={Paper} sx={{ boxShadow: "none" }}>
+        <TableContainer
+          component={Paper}
+          sx={{ boxShadow: "none", maxHeight: 400, overflowY: "auto" }}
+        >
           {isLoading ? (
             <MDBox display="flex" justifyContent="center" py={5}>
               <CircularProgress />

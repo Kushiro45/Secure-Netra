@@ -24,6 +24,7 @@ const geofenceService = require("./geofence-service");
 const threatIntelSettingsService = require("./threat-intel-settings-service");
 const abuseIpDbService = require("./abuseipdb-service");
 const axios = require("axios");
+const analyticsService = require("./analytics-service");
 
 const app = express();
 
@@ -50,6 +51,10 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.use(express.json());
+
+// This tells Express to serve the video files from the directory you specified in mediamtx.yml
+const recordingsPath = path.join(__dirname, "..", "mediamtx", "mediamtx", "recordings");
+app.use("/recordings", authMiddleware, express.static(recordingsPath));
 
 // --- START: ADD OTP IN-MEMORY STORE AND HELPER ---
 const otpStore = new Map();
@@ -192,6 +197,8 @@ function startStream(rtspUrl, wsPort, username) {
 }
 
 // --- START: REPLACEMENT FOR /api/login ---
+// In backend/server.js
+
 app.post("/api/login", async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -208,6 +215,12 @@ app.post("/api/login", async (req, res) => {
 
     const user = await userService.findUserByUsername(username);
 
+    // --- CHANGE #1: Block logins from inactive accounts ---
+    if (user && user.status === "inactive") {
+      await logService.addLog(user.id, "LOGIN_FAIL_INACTIVE", { ip: sourceIp });
+      return res.status(403).json({ message: "Your account has been disabled." });
+    }
+
     // --- PRESERVED FEATURE: Failed Login & Brute-Force Trigger ---
     if (!user || !(await bcrypt.compare(password, user.password))) {
       await alertsService.generateFailedLoginAlert(sourceIp, username);
@@ -221,6 +234,10 @@ app.post("/api/login", async (req, res) => {
 
     if (isFirstLogin || contextMatch) {
       // If context is fine, proceed with normal login
+      
+      // --- CHANGE #2: Update the last login timestamp ---
+      await userService.updateUserLastLogin(user.id);
+
       await userService.updateUserLoginContext(user.id, sourceIp, userAgent);
       await alertsService.generateSuccessfulLoginAlert(req, user.username);
       await logService.addLog(user.id, "LOGIN_SUCCESS", { ip: sourceIp });
@@ -243,6 +260,57 @@ app.post("/api/login", async (req, res) => {
   }
 });
 // --- END: REPLACEMENT FOR /api/login ---
+// In backend/server.js
+
+app.put("/api/users/:id/status", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const userIdToToggle = parseInt(req.params.id, 10);
+    
+    // Safety Check: Prevent an admin from deactivating their own account
+    if (req.user.id === userIdToToggle) {
+      return res.status(400).json({ message: "Admin cannot change their own status." });
+    }
+
+    const updatedUser = await userService.toggleUserStatus(userIdToToggle);
+    await logService.addLog(req.user.id, "TOGGLE_USER_STATUS", { 
+      toggledUser: updatedUser.username, 
+      newStatus: updatedUser.status 
+    });
+    res.json(updatedUser);
+  } catch (error) {
+    if (error.message.includes("not found")) {
+      return res.status(404).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Error toggling user status", error: error.message });
+  }
+});
+
+// In backend/server.js
+
+app.get("/api/logs/all-user-logs", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    // 1. Get all logs from the system
+    // We use a very large limit to ensure we get everything
+    const { logs } = await logService.getLogs({ limit: Number.MAX_SAFE_INTEGER });
+    
+    // 2. Get all users to map IDs to usernames
+    const users = await userService.getUsers();
+    const userMap = new Map(users.map(user => [user.id, user.username]));
+
+    // 3. Filter for logs that belong to a user and enrich them with the username
+    const enrichedLogs = logs
+      .filter(log => log.userId) // Only include logs that have a userId
+      .map(log => ({
+        ...log,
+        username: userMap.get(log.userId) || 'Unknown User' // Add username to each log
+      }));
+
+    res.json(enrichedLogs);
+  } catch (error) {
+    console.error("Error fetching all user logs:", error);
+    res.status(500).json({ message: "Failed to fetch all user logs." });
+  }
+});
 
 // --- START: ADD THIS NEW ENDPOINT ---
 app.post("/api/login/step-up", async (req, res) => {
@@ -355,11 +423,16 @@ app.get("/api/users", authMiddleware, adminOnly, async (req, res) => {
 
 app.post("/api/users", authMiddleware, adminOnly, async (req, res) => {
   try {
-    const { username, password, role } = req.body;
+    // FIX 1: Add 'email' to the destructuring
+    const { username, password, role, email } = req.body; 
+
     if (!username || !password || !role) {
       return res.status(400).json({ message: "Username, password, and role are required." });
     }
-    const newUser = await userService.addUser({ username, password, role });
+    
+    // FIX 2: Pass 'email' to the addUser service
+    const newUser = await userService.addUser({ username, password, role, email }); 
+
     await logService.addLog(req.user.id, "ADD_USER", {
       createdUser: newUser.username,
       assignedRole: newUser.role,
@@ -464,6 +537,26 @@ app.post("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
   }
 });
 
+// --- START: NEW ENDPOINT TO CLEAR THE ENTIRE BLOCKLIST ---
+app.delete("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    // This function will be created in the next step
+    await blocklistService.clearBlocklist(); 
+    
+    // Log the action for auditing purposes
+    await logService.addLog(req.user.id, "BLOCKLIST_CLEARED", {
+      action: "All IPs unblocked",
+    });
+    
+    // Respond with a "204 No Content" success status
+    res.status(204).send();
+  } catch (error) {
+    console.error("Error clearing blocklist:", error);
+    res.status(500).json({ message: "Error clearing the blocklist", error: error.message });
+  }
+});
+// --- END: NEW ENDPOINT ---
+
 app.delete("/api/blocklist/:ip", authMiddleware, adminOnly, async (req, res) => {
   try {
     const ipToUnblock = decodeURIComponent(req.params.ip);
@@ -477,6 +570,35 @@ app.delete("/api/blocklist/:ip", authMiddleware, adminOnly, async (req, res) => 
     res.status(500).json({ message: "Error unblocking IP", error: error.message });
   }
 });
+
+
+// --- NEW: ENDPOINT TO SET IP BLOCK TIMEOUT ---
+app.put("/api/blocklist/:ip/timeout", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const ipToUpdate = decodeURIComponent(req.params.ip);
+    const { duration } = req.body;
+
+    if (!duration) {
+      return res.status(400).json({ message: "A duration is required." });
+    }
+
+    const updatedEntry = await blocklistService.setIpTimeout(ipToUpdate, duration);
+
+    if (!updatedEntry) {
+      return res.status(404).json({ message: "IP not found on the blocklist." });
+    }
+
+    await logService.addLog(req.user.id, "IP_TIMEOUT_SET", {
+      ip: ipToUpdate,
+      newDuration: duration,
+    });
+
+    res.json(updatedEntry);
+  } catch (error) {
+    res.status(500).json({ message: "Error setting IP timeout", error: error.message });
+  }
+});
+
 
 app.get("/api/ip-info/:ip", authMiddleware, adminOnly, async (req, res) => {
   try {
@@ -553,11 +675,25 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
         break;
 
       case "camera-tampering":
-        const cameras = await cameraService.getCameras();
-        if (cameras.length === 0) return res.status(404).json({ message: "No cameras available." });
-        const cameraToTamper = cameras[0];
-        await alertsService.generateCameraTamperAlert(cameraToTamper.name, ip);
-        await cameraHealthService.updateCameraStatus(cameraToTamper.id, "Anomalous");
+        // This simulation now triggers one of the honeypot endpoints.
+        const honeypotUrl = "/api/cameras/all/root-access";
+        // The 'ip' variable is the unique malicious IP already generated for this simulation.
+        const mockReq = {
+          ip: ip,
+          originalUrl: honeypotUrl,
+          method: 'GET',
+          headers: {
+            'user-agent': 'Simulated Attacker/5.0'
+          }
+        };
+        
+        // 1. Generate the same alert that a real honeypot would, using the mock request.
+        await alertsService.generateHoneypotAlert(mockReq);
+        // 2. Block the simulated attacker's IP with a clear, descriptive reason.
+        await blocklistService.blockIP({
+          ip: ip,
+          reason: `Honeypot triggered (${honeypotUrl}).`
+        });
         break;
 
       case "data-exfiltration":
@@ -580,8 +716,15 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
 
 app.get("/api/logs", authMiddleware, adminOnly, async (req, res) => {
   try {
-    const logs = await logService.getLogs();
-    res.json(logs);
+    const options = {
+      page: parseInt(req.query.page, 10) || 0,
+      limit: parseInt(req.query.limit, 10) || 10,
+      query: req.query.query || "",
+      level: req.query.level || "All",
+      type: req.query.type || "All",
+    };
+    const result = await logService.getLogs(options);
+    res.json(result);
   } catch (error) {
     res.status(500).json({ message: "Error fetching logs", error: error.message });
   }
@@ -725,6 +868,31 @@ app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
 // =================================================================
 // END: HTTPS-ENFORCED AND CONFIGURABLE STREAM DETAILS ENDPOINT
 // =================================================================
+app.get("/api/analytics/dashboard", authMiddleware, async (req, res) => {
+  // ADD THIS LOG to be 100% sure the request is hitting the server
+  console.log("--- Received request for /api/analytics/dashboard ---");
+
+  try {
+    const data = await analyticsService.getDashboardData();
+    res.json(data);
+  } catch (error) {
+    // THIS CATCH BLOCK WILL EXECUTE AND SHOW US THE ERROR
+    console.error("--- ANALYTICS ENDPOINT CRASHED ---", error); // Makes the error stand out
+    res.status(500).json({ message: "Failed to retrieve analytics data.", error: error.message });
+  }
+});
+// Add this near your other routes in backend/server.js
+
+app.get("/api/analytics/attack-chain/:ip", authMiddleware, async (req, res) => {
+  try {
+    const { ip } = req.params;
+    const data = await analyticsService.getAttackChainForIp(ip);
+    res.json(data);
+  } catch (error) {
+    console.error(`Error fetching attack chain for IP ${req.params.ip}:`, error);
+    res.status(500).json({ message: "Failed to retrieve attack chain data." });
+  }
+});
 
 app.get("/api/alerts", authMiddleware, async (req, res) => {
   const allAlerts = await alertsService.getAlerts();
@@ -835,6 +1003,42 @@ app.get("/api/cameras/status", authMiddleware, async (req, res) => {
   }
 });
 
+// backend/index.js
+
+// ... other code ...
+
+// REVISED ENDPOINT: Get recordings for a specific camera by its ID
+app.get("/api/cameras/:id/recordings", authMiddleware, async (req, res) => {
+  try {
+    const cameraId = parseInt(req.params.id, 10);
+    const camera = await cameraService.getCameraById(cameraId);
+
+    if (!camera) {
+      return res.status(404).json({ message: "Camera not found" });
+    }
+
+    // --- THIS IS THE NEW, SMARTER LOGIC ---
+    // 1. Parse the full RTSP URL from the database.
+    const url = new URL(camera.rtspUrl);
+
+    // 2. Extract the pathname (e.g., "/cam1") and remove the leading slash.
+    const actualPath = url.pathname.substring(1);
+
+    // 3. Use this *correct* path to find the recordings.
+    const recordings = await cameraService.getRecordingsForCamera(actualPath);
+    // --- END OF NEW LOGIC ---
+
+    // Send the list of filenames back to the frontend
+    res.json(recordings);
+    
+  } catch (error) {
+    console.error(`Error fetching recordings for camera ID ${req.params.id}:`, error);
+    res.status(500).json({ message: "Failed to fetch recordings" });
+  }
+});
+
+// ... rest of the file
+
 // =================================================================
 // START: HONEYPOT ENDPOINTS (ACTIVE DEFENSE UPGRADE)
 // =================================================================
@@ -862,6 +1066,36 @@ honeypotEndpoints.forEach(path => {
 // END: HONEYPOT ENDPOINTS
 // =================================================================
 
+
+
+// GET /api/dashboard-stats - Provides key statistics for the HUD
+app.get('/api/dashboard-stats', async (req, res) => {
+  try {
+    // --- THIS IS THE FIX ---
+    // We call getLogs with a very high limit to get all logs, then destructure the 'logs' property.
+    const { logs: logsArray } = await logService.getLogs({ limit: Number.MAX_SAFE_INTEGER });
+
+    if (!Array.isArray(logsArray)) {
+        console.error("logService.getLogs() did not resolve to an array:", logsArray);
+        return res.json({ failedLogins24h: 0 });
+    }
+
+    const now = new Date();
+    const twentyFourHoursAgo = now.getTime() - (24 * 60 * 60 * 1000);
+
+    const failedLogins24h = logsArray.filter(log => {
+      const logTimestamp = new Date(log.timestamp).getTime();
+      return log.action === 'LOGIN_FAIL' && logTimestamp > twentyFourHoursAgo;
+    }).length;
+
+    res.json({
+      failedLogins24h: failedLogins24h,
+    });
+  } catch (error) {
+    console.error("Error fetching dashboard stats:", error);
+    res.status(500).json({ error: "Could not retrieve dashboard statistics" });
+  }
+});
 
 // =================================================================
 // START: HTTPS SERVER SETUP
@@ -901,7 +1135,7 @@ const httpServer = http.createServer((req, res) => {
 });
 
 httpServer.listen(HTTP_PORT, () => {
-  console.log(`ℹ️ HTTP server is running on port ${HTTP_PORT} and will redirect to HTTPS.`);
+  console.log(` HTTP server is running on port ${HTTP_PORT} and will redirect to HTTPS.`);
 });
 // =================================================================
 // END: HTTPS SERVER SETUP

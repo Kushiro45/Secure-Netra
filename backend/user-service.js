@@ -10,7 +10,8 @@ const readUsers = async () => {
   try {
     const data = await fs.readFile(usersFilePath, "utf8");
     return JSON.parse(data);
-  } catch (error) {
+  } catch (error)
+  {
     if (error.code === "ENOENT") {
       console.log("users.json not found. Creating a new one with a default admin...");
       const defaultAdminPassword = "admin";
@@ -19,10 +20,12 @@ const readUsers = async () => {
         {
           id: 1,
           username: "admin",
+          email: "admin@securenet.com",
           password: hashedPassword,
           role: "Admin",
+          status: "active", // <-- ADDED
           createdAt: new Date().toISOString(),
-          // --- NEW: Add context fields for the default admin ---
+          lastLogin: null, // <-- ADDED
           lastLoginIp: null,
           lastLoginUserAgent: null,
         },
@@ -54,7 +57,7 @@ const userService = {
   },
 
   async addUser(userData) {
-    const { username, password, role } = userData;
+    const { username, password, role, email } = userData;
     const users = await readUsers();
     const existingUser = users.find((u) => u.username.toLowerCase() === username.toLowerCase());
     if (existingUser) {
@@ -65,10 +68,12 @@ const userService = {
     const newUser = {
       id: maxId + 1,
       username,
+      email,
       password: hashedPassword,
       role,
+      status: "active", // <-- ADDED: New users are active by default.
       createdAt: new Date().toISOString(),
-      // --- NEW: Add context fields for new users ---
+      lastLogin: null, // <-- ADDED: New users have never logged in.
       lastLoginIp: null,
       lastLoginUserAgent: null,
     };
@@ -77,7 +82,6 @@ const userService = {
     return newUser;
   },
 
-  // --- NEW: This function will update the user's context upon a successful login ---
   async updateUserLoginContext(userId, ip, userAgent) {
     const users = await readUsers();
     const userIndex = users.findIndex((u) => u.id === userId);
@@ -88,8 +92,30 @@ const userService = {
     }
   },
 
+  // --- NEW FUNCTION TO UPDATE LAST LOGIN TIMESTAMP ---
+  async updateUserLastLogin(userId) {
+    const users = await readUsers();
+    const userIndex = users.findIndex((u) => u.id === userId);
+    if (userIndex !== -1) {
+      users[userIndex].lastLogin = new Date().toISOString();
+      await writeUsers(users);
+    }
+  },
+
+  // --- NEW FUNCTION TO TOGGLE USER STATUS ---
+  async toggleUserStatus(userId) {
+    const users = await readUsers();
+    const userIndex = users.findIndex((u) => u.id === userId);
+    if (userIndex === -1) {
+      throw new Error("User not found.");
+    }
+    // Flip the status between "active" and "inactive"
+    users[userIndex].status = users[userIndex].status === "active" ? "inactive" : "active";
+    await writeUsers(users);
+    return users[userIndex]; // Return the updated user
+  },
+
   async removeUser(id) {
-    // ... (This function remains unchanged)
     let users = await readUsers();
     const userIndex = users.findIndex((u) => u.id === id);
     if (userIndex === -1) {
@@ -102,7 +128,6 @@ const userService = {
   },
 
   async resetPassword(userId, newPassword) {
-    // ... (This function remains unchanged)
     const users = await readUsers();
     const userIndex = users.findIndex((u) => u.id === userId);
     if (userIndex === -1) {
@@ -115,7 +140,6 @@ const userService = {
   },
 
   async changeUserRole(userId, newRole) {
-    // ... (This function remains unchanged)
     const users = await readUsers();
     const userIndex = users.findIndex((u) => u.id === userId);
     if (userIndex === -1) {

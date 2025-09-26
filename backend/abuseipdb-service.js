@@ -1,20 +1,70 @@
 // backend/abuseipdb-service.js
 
 const axios = require("axios");
+const fs = require("fs").promises;
+const path = require("path");
 require("dotenv").config();
 
 const ABUSEIPDB_API_KEY = process.env.ABUSEIPDB_API_KEY;
+const CACHE_FILE_PATH = path.join(__dirname, "abuseipdb-cache.json");
+const FALLBACK_IPS = ["198.55.98.125", "103.176.79.139", "158.51.124.56"];
+
 let maliciousIpCache = [];
 
-// This function fetches a list of malicious IPs from the AbuseIPDB blacklist.
-async function fetchMaliciousIps() {
+/**
+ * Loads the malicious IP list from the local JSON cache file.
+ * @returns {boolean} - True if cache was loaded successfully, false otherwise.
+ */
+async function loadCacheFromFile() {
+  try {
+    const cachedData = await fs.readFile(CACHE_FILE_PATH, "utf8");
+    const parsedData = JSON.parse(cachedData);
+    if (Array.isArray(parsedData) && parsedData.length > 0) {
+      maliciousIpCache = parsedData;
+      console.log(`✅ Loaded ${maliciousIpCache.length} IPs from local cache file.`);
+      return true;
+    }
+  } catch (error) {
+    // A "file not found" error is normal on the first run, so we don't log it as an error.
+    if (error.code !== "ENOENT") {
+      console.error("❌ Error reading IP cache file:", error.message);
+    }
+  }
+  return false;
+}
+
+/**
+ * Saves the given list of IPs to the local JSON cache file.
+ * @param {string[]} ips - The array of IP addresses to save.
+ */
+async function saveCacheToFile(ips) {
+  try {
+    await fs.writeFile(CACHE_FILE_PATH, JSON.stringify(ips, null, 2), "utf8");
+  } catch (error) {
+    console.error("❌ Error saving IP cache to file:", error.message);
+  }
+}
+
+/**
+ * Initializes the malicious IP cache. It first tries to load from a local file,
+ * then attempts to fetch a fresh list from the AbuseIPDB API.
+ */
+async function initializeIpCache() {
+  // 1. Attempt to load from the local file cache first for immediate availability.
+  await loadCacheFromFile();
+
+  // 2. Check for the API key. If it's missing, we can't proceed with an API call.
   if (!ABUSEIPDB_API_KEY) {
-    console.warn("ABUSEIPDB_API_KEY not found in .env. Simulations will use fallback IPs.");
-    maliciousIpCache = ["198.55.98.125", "103.176.79.139", "158.51.124.56"]; // Fallback list
+    console.warn("ABUSEIPDB_API_KEY not found. Service will rely on local cache or fallback IPs.");
+    if (maliciousIpCache.length === 0) {
+      maliciousIpCache = FALLBACK_IPS;
+      console.log("Using hardcoded fallback IP list for simulations.");
+    }
     return;
   }
 
-  console.log("Fetching malicious IP list from AbuseIPDB...");
+  // 3. Try to fetch a fresh list from the API.
+  console.log("Attempting to fetch fresh malicious IP list from AbuseIPDB...");
   try {
     const response = await axios.get("https://api.abuseipdb.com/api/v2/blacklist", {
       headers: {
@@ -22,26 +72,36 @@ async function fetchMaliciousIps() {
         Key: ABUSEIPDB_API_KEY,
       },
       params: {
-        limit: 1000, // Fetch up to 1000 IPs
+        limit: 1000,
       },
     });
-    // We only need the IP address from each object in the response
-    maliciousIpCache = response.data.data.map((item) => item.ipAddress);
-    console.log(`✅ Successfully cached ${maliciousIpCache.length} malicious IPs from AbuseIPDB.`);
+
+    const freshIps = response.data.data.map((item) => item.ipAddress);
+    maliciousIpCache = freshIps; // Update the in-memory cache
+    await saveCacheToFile(freshIps); // Overwrite the local file cache with fresh data
+    console.log(`Successfully updated cache with ${maliciousIpCache.length} malicious IPs from AbuseIPDB.`);
+
   } catch (error) {
-    console.error("❌ Failed to fetch malicious IPs from AbuseIPDB:", error.response?.data?.errors[0]?.detail || error.message);
-    maliciousIpCache = ["198.55.98.125", "103.176.79.139", "158.51.124.56"]; // Fallback on error
+    const errorMessage = error.response?.data?.errors[0]?.detail || error.message;
+    console.error("Failed to fetch from AbuseIPDB:", errorMessage);
+
+    // 4. If the API fails, decide what to do.
+    if (maliciousIpCache.length > 0) {
+      console.warn("API fetch failed. Continuing to use the potentially stale local cache.");
+    } else {
+      console.error("API fetch failed and no local cache available. Using hardcoded fallback IPs.");
+      maliciousIpCache = FALLBACK_IPS;
+    }
   }
 }
 
 const abuseIpDbService = {
-  // This function returns the entire cached list.
   getMaliciousIpCache() {
     return maliciousIpCache;
   },
 };
 
-// Fetch the list once when the server starts.
-fetchMaliciousIps();
+// Initialize the cache when the server starts.
+initializeIpCache();
 
 module.exports = abuseIpDbService;

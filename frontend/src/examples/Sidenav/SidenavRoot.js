@@ -1,19 +1,3 @@
-/**
-=========================================================
-* Material Dashboard 2 React - v2.2.0
-=========================================================
-
-* Product Page: https://www.creative-tim.com/product/material-dashboard-react
-* Copyright 2023 Creative Tim (https://www.creative-tim.com)
-
-Coded by www.creative-tim.com
-
- =========================================================
-
-* The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-*/
-
-// @mui material components
 import Drawer from "@mui/material/Drawer";
 import { styled } from "@mui/material/styles";
 
@@ -22,13 +6,21 @@ export default styled(Drawer)(({ theme, ownerState }) => {
   const { transparentSidenav, whiteSidenav, miniSidenav, darkMode } = ownerState;
 
   const sidebarWidth = 250;
-  const { transparent, gradients, white, background } = palette;
+  const { transparent, gradients, white } = palette;
   const { xxl } = boxShadows;
   const { pxToRem, linearGradient } = functions;
 
+  // --- THIS IS THE CUSTOMIZATION SECTION ---
+  // Change these three hex codes to create your custom 3-color gradient.
+  const lightModeGradientStart = "#02022cff"; // Top color
+  const lightModeGradientMiddle = "#063574ff"; // Middle color
+  const lightModeGradientEnd = "#dfdadaff"; // Bottom color
+  // --- END OF CUSTOMIZATION SECTION ---
+
+  // This logic now correctly uses the upgraded helper function
   let backgroundValue = darkMode
-    ? background.sidenav
-    : linearGradient(gradients.dark.main, gradients.dark.state);
+    ? linearGradient(gradients.dark.main, gradients.dark.state) // Original dark mode
+    : linearGradient(lightModeGradientStart, lightModeGradientMiddle, lightModeGradientEnd); // Your custom 3-color gradient
 
   if (transparentSidenav) {
     backgroundValue = transparent.main;
@@ -85,7 +77,6 @@ export default styled(Drawer)(({ theme, ownerState }) => {
     "& .MuiDrawer-paper": {
       boxShadow: xxl,
       border: "none",
-
       ...(miniSidenav ? drawerCloseStyles() : drawerOpenStyles()),
     },
   };
