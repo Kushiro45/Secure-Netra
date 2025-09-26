@@ -1,16 +1,21 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
-import { Card, Grid, Tooltip } from "@mui/material";
+import {
+  Card,
+  Grid,
+  Tabs,
+  Tab,
+  Icon,
+  CircularProgress,
+  Fade,
+  Box,
+} from "@mui/material";
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDButton from "components/MDButton";
-import MDSnackbar from "components/MDSnackbar";
+import apiClient from "apiClient.js";
 
-// --- START: IMPORT THE CENTRALIZED API CLIENT ---
-// This ensures all API calls are consistent, secure, and use the HTTPS endpoint from your .env file.
-import apiClient from "apiClient.js"; // Note: Adjust this path if your apiClient.js is located elsewhere
-// --- END: IMPORT THE CENTRALIZED API CLIENT ---
-
+// Data structure is unchanged
 const attackScenarios = [
   {
     category: "Credential & Access Attacks",
@@ -18,22 +23,26 @@ const attackScenarios = [
       {
         key: "brute-force",
         name: "Brute Force",
-        tooltip: "Simulates many failed logins from one IP.",
+        description: "Simulates rapid, repeated login failures from a single IP address.",
+        icon: "lock",
       },
       {
         key: "credential-stuffing",
         name: "Credential Stuffing",
-        tooltip: "Simulates failed logins from multiple IPs.",
+        description: "Simulates login failures from multiple IPs using common credentials.",
+        icon: "people",
       },
       {
         key: "sql-injection",
         name: "SQL Injection",
-        tooltip: "Attempts a login with a malicious SQL payload.",
+        description: "Attempts a login with a known malicious SQL injection payload.",
+        icon: "code",
       },
       {
         key: "insider-threat",
         name: "Insider Threat",
-        tooltip: "A normal user tries to access admin resources.",
+        description: "A non-admin user attempts to access restricted admin resources.",
+        icon: "security",
       },
     ],
   },
@@ -43,17 +52,20 @@ const attackScenarios = [
       {
         key: "geofence-violation",
         name: "Geofence Violation",
-        tooltip: "A login attempt from a blocked country.",
+        description: "Simulates a login attempt from a country on the blocklist.",
+        icon: "public",
       },
       {
         key: "port-scan",
         name: "Port Scan",
-        tooltip: "Simulates rapid connection attempts to multiple ports.",
+        description: "Simulates connection attempts to multiple common service ports.",
+        icon: "radar",
       },
       {
         key: "known-c2",
         name: "Known C2 Contact",
-        tooltip: "A known malicious IP from threat intel is blocked.",
+        description: "A known malicious IP from threat intel attempts to access the system.",
+        icon: "cloud_queue",
       },
     ],
   },
@@ -63,100 +75,179 @@ const attackScenarios = [
       {
         key: "log-tampering",
         name: "Log Tampering",
-        tooltip: "An attempt to access a fake log-clearing API.",
+        description: "Triggers a honeypot by attempting to access a fake log-clearing API.",
+        icon: "delete_sweep",
       },
       {
         key: "camera-tampering",
         name: "Camera Tampering",
-        tooltip: "Flags a camera's health as anomalous.",
+        description: "Triggers a honeypot by trying to access a restricted camera endpoint.",
+        icon: "videocam_off",
       },
       {
         key: "data-exfiltration",
         name: "Data Exfiltration",
-        tooltip: "Generates an alert for unusual data transfer.",
+        description: "Generates an anomaly alert for an unusually large data transfer.",
+        icon: "upload_file",
       },
     ],
   },
 ];
 
-function AttackControls({ onAttackSimulated }) {
-  const [loadingAttack, setLoadingAttack] = useState(null);
-  const [snackbar, setSnackbar] = useState({ open: false, color: "info", message: "" });
-  const openSnackbar = (color, message) => setSnackbar({ open: true, color, message });
-  const closeSnackbar = () => setSnackbar({ ...snackbar, open: false });
+// --- START: CORRECTED ATTACK CARD COMPONENT ---
+function AttackCard({ attack, onSimulate, isSimulatingGlobal }) {
+  const [cardState, setCardState] = useState("idle");
 
-  // --- REFACTORED to use apiClient for a secure, clean HTTPS request ---
+  const handleSimulate = async () => {
+    setCardState("loading");
+    const success = await onSimulate(attack.key);
+    setCardState(success ? "success" : "error");
+    setTimeout(() => setCardState("idle"), 2500);
+  };
+
+  return (
+    <Grid item xs={12} sm={6} md={4} lg={3}>
+      <Card sx={{ height: "100%" }}>
+        <MDBox p={2} sx={{ height: "100%", position: "relative" }}>
+          {/* 
+            =======================================================
+            === THE FIX IS HERE in the 'sx' prop of this Box    ===
+            =======================================================
+            - 'pointerEvents' makes the layer non-clickable when idle.
+            - 'backgroundColor' and 'backdropFilter' add a nice visual effect when active.
+          */}
+          <Box
+            sx={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              alignItems: "center",
+              textAlign: "center",
+              p: 2,
+              zIndex: 2,
+              borderRadius: "inherit", // Match card's border radius
+              pointerEvents: cardState === "idle" ? "none" : "auto",
+              backgroundColor: cardState !== "idle" ? "rgba(255, 255, 255, 0.85)" : "transparent",
+              backdropFilter: cardState !== "idle" ? "blur(2px)" : "none",
+              transition: "background-color 0.3s ease, backdrop-filter 0.3s ease",
+            }}
+          >
+            <Fade in={cardState !== "idle"} timeout={300}>
+              <MDBox>
+                {cardState === "loading" && <CircularProgress color="info" />}
+                {cardState === "success" && <Icon color="success" sx={{ fontSize: "3rem !important" }}>check_circle</Icon>}
+                {cardState === "error" && <Icon color="error" sx={{ fontSize: "3rem !important" }}>error</Icon>}
+                <MDTypography variant="h6" mt={2} textTransform="capitalize">{cardState}...</MDTypography>
+              </MDBox>
+            </Fade>
+          </Box>
+          
+          <Box
+            sx={{
+              visibility: cardState === "idle" ? "visible" : "hidden",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              height: "100%",
+            }}
+          >
+            <Box>
+              <MDBox>
+                <Icon fontSize="large" color="info">{attack.icon}</Icon>
+              </MDBox>
+              <MDTypography variant="h6" fontWeight="medium" mt={2}>
+                {attack.name}
+              </MDTypography>
+              <MDTypography variant="body2" color="text" mb={2}>
+                {attack.description}
+              </MDTypography>
+            </Box>
+            <Box>
+              <MDButton
+                variant="gradient"
+                color="info"
+                fullWidth
+                onClick={handleSimulate}
+                disabled={isSimulatingGlobal}
+              >
+                Launch Simulation
+              </MDButton>
+            </Box>
+          </Box>
+        </MDBox>
+      </Card>
+    </Grid>
+  );
+}
+
+AttackCard.propTypes = {
+  attack: PropTypes.object.isRequired,
+  onSimulate: PropTypes.func.isRequired,
+  isSimulatingGlobal: PropTypes.bool.isRequired,
+};
+
+// Main component is unchanged
+function AttackControls({ onAttackSimulated }) {
+  const [activeTab, setActiveTab] = useState(0);
+  const [isSimulating, setIsSimulating] = useState(false);
+
+  const handleTabChange = (event, newValue) => {
+    setActiveTab(newValue);
+  };
+
   const handleSimulateAttack = async (attackKey) => {
-    setLoadingAttack(attackKey);
+    setIsSimulating(true);
     try {
-      // Replaced the manual 'fetch' with our smart apiClient.
-      // It automatically handles the HTTPS URL, authentication token, headers, and error checking.
-      const data = await apiClient("/api/simulate/attack", {
+      await apiClient("/api/simulate/attack", {
         method: "POST",
         body: JSON.stringify({ type: attackKey }),
       });
-
-      // All existing success logic is preserved.
-      openSnackbar("success", data.message);
       onAttackSimulated();
+      return true;
     } catch (error) {
-      // All existing error handling is preserved.
       console.error(`Error simulating ${attackKey}:`, error);
-      openSnackbar("error", `Error: ${error.message}`);
+      return false;
     } finally {
-      // All existing state cleanup is preserved.
-      setLoadingAttack(null);
+      setIsSimulating(false);
     }
   };
 
   return (
-    // The component's JSX (visual structure) is completely unchanged.
-    <>
-      <Card>
-        <MDBox p={2}>
-          <MDTypography variant="h5">Attack Simulation Controls</MDTypography>
-          {attackScenarios.map((scenario) => (
-            <MDBox key={scenario.category} mt={2}>
-              <MDTypography variant="subtitle2" color="text" fontWeight="medium">
-                {scenario.category}
-              </MDTypography>
-              <Grid container spacing={1} mt={0.5}>
-                {scenario.attacks.map((attack) => (
-                  <Grid item xs={12} sm={6} md={4} lg={3} key={attack.key}>
-                    <Tooltip title={attack.tooltip} placement="top">
-                      <MDBox>
-                        <MDButton
-                          variant="gradient"
-                          color="error"
-                          fullWidth
-                          onClick={() => handleSimulateAttack(attack.key)}
-                          disabled={!!loadingAttack}
-                        >
-                          {loadingAttack === attack.key ? "Simulating..." : attack.name}
-                        </MDButton>
-                      </MDBox>
-                    </Tooltip>
-                  </Grid>
-                ))}
-              </Grid>
-            </MDBox>
+    <Card>
+      <MDBox borderBottom="1px solid rgba(0, 0, 0, 0.125)">
+        <Tabs value={activeTab} onChange={handleTabChange} textColor="inherit" variant="fullWidth">
+          {attackScenarios.map((scenario, index) => (
+            <Tab
+              key={index}
+              label={scenario.category}
+              sx={{ textTransform: "none", fontSize: "0.875rem" }}
+            />
           ))}
-        </MDBox>
-      </Card>
-      <MDSnackbar
-        color={snackbar.color}
-        icon={snackbar.color === "success" ? "check" : "warning"}
-        title="Attack Simulation"
-        content={snackbar.message}
-        dateTime=""
-        open={snackbar.open}
-        onClose={closeSnackbar}
-        close={closeSnackbar}
-        bgWhite
-      />
-    </>
+        </Tabs>
+      </MDBox>
+      <MDBox p={3}>
+        <Grid container spacing={3} sx={{ justifyContent: "center" }}>
+          {attackScenarios[activeTab].attacks.map((attack) => (
+            <AttackCard
+              key={attack.key}
+              attack={attack}
+              onSimulate={handleSimulateAttack}
+              isSimulatingGlobal={isSimulating}
+            />
+          ))}
+        </Grid>
+      </MDBox>
+    </Card>
   );
 }
 
-AttackControls.propTypes = { onAttackSimulated: PropTypes.func.isRequired };
+AttackControls.propTypes = {
+  onAttackSimulated: PropTypes.func.isRequired,
+};
+
 export default AttackControls;

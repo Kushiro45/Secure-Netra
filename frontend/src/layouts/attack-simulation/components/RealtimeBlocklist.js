@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
+import { Link as RouterLink } from "react-router-dom"; // Import Link for navigation
 import {
   Card,
   Table,
@@ -16,17 +17,15 @@ import {
   DialogActions,
   Grid,
   Link,
+  Icon, // Import Icon
+  IconButton, // Import IconButton
+  Tooltip, // Import Tooltip
 } from "@mui/material";
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDButton from "components/MDButton";
+import apiClient from "apiClient.js";
 
-// --- START: IMPORT THE CENTRALIZED API CLIENT ---
-// This ensures all API calls are consistent, secure, and use the HTTPS endpoint.
-import apiClient from "apiClient.js"; // Note: Adjust path if your apiClient.js is located elsewhere
-// --- END: IMPORT THE CENTRALIZED API CLIENT ---
-
-// A small, reusable component to display a single piece of IP info (Unchanged)
 function InfoPair({ label, value }) {
   return (
     <Grid item xs={12} sm={6}>
@@ -46,29 +45,21 @@ InfoPair.propTypes = {
 function RealtimeBlocklist({ refreshTrigger }) {
   const [blockedIps, setBlockedIps] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  // State for the IP info modal (Unchanged)
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedIp, setSelectedIp] = useState(null);
   const [ipInfo, setIpInfo] = useState(null);
   const [isModalLoading, setIsModalLoading] = useState(false);
 
-  // --- REFACTORED to use apiClient for a secure, clean HTTPS request ---
   const handleIpClick = async (ip) => {
     setSelectedIp(ip);
     setModalOpen(true);
     setIsModalLoading(true);
     try {
-      // Replaced the manual 'fetch' with our smart apiClient.
-      // It handles the HTTPS URL, auth token, and error checking automatically.
-      // The dynamic part of the URL with encodeURIComponent is preserved.
       const data = await apiClient(`/api/ip-info/${encodeURIComponent(ip)}`);
       setIpInfo(data);
     } catch (error) {
-      // The existing error handling logic is preserved.
       setIpInfo({ error: error.message || "Server connection error." });
     } finally {
-      // The existing loading state logic is preserved.
       setIsModalLoading(false);
     }
   };
@@ -80,13 +71,10 @@ function RealtimeBlocklist({ refreshTrigger }) {
   };
 
   useEffect(() => {
-    // --- REFACTORED to use apiClient for a secure, clean HTTPS request ---
     const fetchBlocklist = async () => {
       setIsLoading(true);
       try {
-        // Replaced the manual 'fetch' with our smart apiClient.
         const data = await apiClient("/api/blocklist");
-        // The component's specific logic (slicing) is fully preserved.
         setBlockedIps(data.slice(0, 15));
       } catch (error) {
         console.error("Failed to fetch blocklist for dashboard:", error);
@@ -95,17 +83,27 @@ function RealtimeBlocklist({ refreshTrigger }) {
       }
     };
     fetchBlocklist();
-  }, [refreshTrigger]); // The dependency on refreshTrigger is preserved.
+  }, [refreshTrigger]);
 
-  // The component's JSX (visual structure) is completely unchanged.
   return (
     <>
-      <Card>
-        <MDBox pt={2} px={2}>
+      <Card sx={{ height: "100%" }}>
+        {/*
+          =======================================================
+          === THE CHANGE IS HERE: Header is now a flexbox     ===
+          =======================================================
+          - justifyContent: "space-between" pushes the title and button to opposite ends.
+        */}
+        <MDBox pt={2} px={2} display="flex" justifyContent="space-between" alignItems="center">
           <MDTypography variant="h6">Real-time Blocklist (Most Recent)</MDTypography>
+          <Tooltip title="Go to Full Blocklist Panel" placement="top">
+            <IconButton component={RouterLink} to="/blocklist" color="secondary" size="small">
+              <Icon>open_in_new</Icon>
+            </IconButton>
+          </Tooltip>
         </MDBox>
         <MDBox p={2}>
-          <TableContainer component={Paper} sx={{ boxShadow: "none" }}>
+          <TableContainer component={Paper} sx={{ boxShadow: "none", maxHeight: 400, overflowY: "auto" }}>
             {isLoading ? (
               <MDBox display="flex" justifyContent="center" py={5}>
                 <CircularProgress />

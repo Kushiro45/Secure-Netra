@@ -26,6 +26,7 @@ const apiClient = async (endpoint, options = {}, responseType = "json") => {
     headers.Authorization = `Bearer ${token}`;
   }
 
+  console.log("Attempting to fetch:", `${API_URL}${endpoint}`);
   // Make the fetch request
   const response = await fetch(`${API_URL}${endpoint}`, {
     ...options, // Spread any custom options like method, body, etc.

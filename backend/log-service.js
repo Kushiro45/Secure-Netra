@@ -148,6 +148,22 @@ const logService = {
 
     logs.push(newLog);
     await writeLogs(logs);
+    try {
+      // We only want to create security alerts for a subset of system events.
+      if (action === "IP_TIMEOUT_EXPIRED") {
+        // Use a late require() here to prevent a circular dependency with alerts-service
+        const alertsService = require("./alerts-service");
+        
+        await alertsService.generateSystemEventAlert(
+          "IP Block Expired",
+          `IP address ${details.ip} was automatically unblocked after timeout.`,
+          "Low" // This is an informational event, so its threat is low.
+        );
+      }
+    } catch (alertError) {
+      // If the alert fails, we don't want to crash the logging process.
+      console.error("Error generating security alert from log entry:", alertError);
+    }
     return newLog;
   },
 };

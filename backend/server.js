@@ -537,6 +537,26 @@ app.post("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
   }
 });
 
+// --- START: NEW ENDPOINT TO CLEAR THE ENTIRE BLOCKLIST ---
+app.delete("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    // This function will be created in the next step
+    await blocklistService.clearBlocklist(); 
+    
+    // Log the action for auditing purposes
+    await logService.addLog(req.user.id, "BLOCKLIST_CLEARED", {
+      action: "All IPs unblocked",
+    });
+    
+    // Respond with a "204 No Content" success status
+    res.status(204).send();
+  } catch (error) {
+    console.error("Error clearing blocklist:", error);
+    res.status(500).json({ message: "Error clearing the blocklist", error: error.message });
+  }
+});
+// --- END: NEW ENDPOINT ---
+
 app.delete("/api/blocklist/:ip", authMiddleware, adminOnly, async (req, res) => {
   try {
     const ipToUnblock = decodeURIComponent(req.params.ip);
@@ -550,6 +570,35 @@ app.delete("/api/blocklist/:ip", authMiddleware, adminOnly, async (req, res) => 
     res.status(500).json({ message: "Error unblocking IP", error: error.message });
   }
 });
+
+
+// --- NEW: ENDPOINT TO SET IP BLOCK TIMEOUT ---
+app.put("/api/blocklist/:ip/timeout", authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const ipToUpdate = decodeURIComponent(req.params.ip);
+    const { duration } = req.body;
+
+    if (!duration) {
+      return res.status(400).json({ message: "A duration is required." });
+    }
+
+    const updatedEntry = await blocklistService.setIpTimeout(ipToUpdate, duration);
+
+    if (!updatedEntry) {
+      return res.status(404).json({ message: "IP not found on the blocklist." });
+    }
+
+    await logService.addLog(req.user.id, "IP_TIMEOUT_SET", {
+      ip: ipToUpdate,
+      newDuration: duration,
+    });
+
+    res.json(updatedEntry);
+  } catch (error) {
+    res.status(500).json({ message: "Error setting IP timeout", error: error.message });
+  }
+});
+
 
 app.get("/api/ip-info/:ip", authMiddleware, adminOnly, async (req, res) => {
   try {
@@ -626,11 +675,25 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
         break;
 
       case "camera-tampering":
-        const cameras = await cameraService.getCameras();
-        if (cameras.length === 0) return res.status(404).json({ message: "No cameras available." });
-        const cameraToTamper = cameras[0];
-        await alertsService.generateCameraTamperAlert(cameraToTamper.name, ip);
-        await cameraHealthService.updateCameraStatus(cameraToTamper.id, "Anomalous");
+        // This simulation now triggers one of the honeypot endpoints.
+        const honeypotUrl = "/api/cameras/all/root-access";
+        // The 'ip' variable is the unique malicious IP already generated for this simulation.
+        const mockReq = {
+          ip: ip,
+          originalUrl: honeypotUrl,
+          method: 'GET',
+          headers: {
+            'user-agent': 'Simulated Attacker/5.0'
+          }
+        };
+        
+        // 1. Generate the same alert that a real honeypot would, using the mock request.
+        await alertsService.generateHoneypotAlert(mockReq);
+        // 2. Block the simulated attacker's IP with a clear, descriptive reason.
+        await blocklistService.blockIP({
+          ip: ip,
+          reason: `Honeypot triggered (${honeypotUrl}).`
+        });
         break;
 
       case "data-exfiltration":

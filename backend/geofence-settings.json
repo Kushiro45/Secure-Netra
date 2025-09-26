@@ -1,8 +1,8 @@
 {
-  "enabled": true,
+  "enabled": false,
   "countries": [
-    "Andorra",
-    "Private Network"
+    "Private Network",
+    "Andorra"
   ],
-  "mode": "deny"
+  "mode": "allow"
 }
