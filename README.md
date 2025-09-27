@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Secure नेत्र Logo" width="150" />
+  <img src="assets/logo.png" alt="Secure नेत्र Logo" width="500" />
 </p>
 
 
@@ -139,5 +139,6 @@ This project is released under the MIT License. See [LICENSE.md](frontend/LICENS
 * **Team Cyber Warriors**
 * **Technical Leader:** Kayaan Billimoria
 * **Technical Members:** Kushagra Tiwari, Shamlaan Sayyed
+
 
 
