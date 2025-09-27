@@ -25,6 +25,8 @@ const threatIntelSettingsService = require("./threat-intel-settings-service");
 const abuseIpDbService = require("./abuseipdb-service");
 const axios = require("axios");
 const analyticsService = require("./analytics-service");
+const evidenceService = require("./evidence-service"); // --- NEW: Import evidence service ---
+const reportService = require("./report-service");
 
 const app = express();
 
@@ -55,6 +57,9 @@ app.use(express.json());
 // This tells Express to serve the video files from the directory you specified in mediamtx.yml
 const recordingsPath = path.join(__dirname, "..", "mediamtx", "mediamtx", "recordings");
 app.use("/recordings", authMiddleware, express.static(recordingsPath));
+// --- MODIFIED: Add a new static path for the evidence folder ---
+const evidencePath = path.join(__dirname, "..", "evidence");
+app.use("/evidence", authMiddleware, express.static(evidencePath));
 
 // --- START: ADD OTP IN-MEMORY STORE AND HELPER ---
 const otpStore = new Map();
@@ -83,8 +88,13 @@ const gatekeeper = (req, res, next) => {
   if (blocklistService.isIpBlocked(sourceIp)) {
     // If the IP is blocked:
     // 1. Log the attempt for forensic analysis.
-    console.warn(`[GATEKEEPER] Denied blocked IP: ${sourceIp} for resource: ${req.method} ${req.originalUrl}`);
-    logService.addLog(null, "BLOCKED_IP_DENIED", { ip: sourceIp, resource: `${req.method} ${req.originalUrl}` });
+    console.warn(
+      `[GATEKEEPER] Denied blocked IP: ${sourceIp} for resource: ${req.method} ${req.originalUrl}`
+    );
+    logService.addLog(null, "BLOCKED_IP_DENIED", {
+      ip: sourceIp,
+      resource: `${req.method} ${req.originalUrl}`,
+    });
 
     // 2. Immediately terminate the request with a generic 403 Forbidden status.
     return res.status(403).json({ message: "Forbidden" });
@@ -100,7 +110,6 @@ app.use(gatekeeper);
 // END: "ZERO TRUST" POLICY ENFORCEMENT POINT (PEP)
 // =================================================================
 
-
 // =================================================================
 // START: UPGRADED ATTACKER IP GENERATION (USING ABUSEIPDB)
 // =================================================================
@@ -111,7 +120,8 @@ function getNewAttackerIp() {
   }
 
   let attempts = 0;
-  while (attempts < 100) { // Safety break
+  while (attempts < 100) {
+    // Safety break
     const randomIndex = Math.floor(Math.random() * maliciousIps.length);
     const ip = maliciousIps[randomIndex];
     if (!blocklistService.isIpBlocked(ip)) {
@@ -120,7 +130,9 @@ function getNewAttackerIp() {
     attempts++;
   }
   // If all cached IPs are already blocked, generate a random one as a last resort.
-  return `${Math.floor(Math.random() * 255) + 1}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+  return `${Math.floor(Math.random() * 255) + 1}.${Math.floor(
+    Math.random() * 255
+  )}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
 }
 // =================================================================
 // END: UPGRADED ATTACKER IP GENERATION
@@ -148,7 +160,7 @@ function scheduleThreatIntelUpdates(hours) {
   }
 
   // Basic validation to prevent errors.
-  if (typeof hours !== 'number' || hours <= 0) {
+  if (typeof hours !== "number" || hours <= 0) {
     console.error(`Invalid update interval: ${hours}. Threat intel updates are disabled.`);
     return;
   }
@@ -165,16 +177,130 @@ function scheduleThreatIntelUpdates(hours) {
 // =================================================================
 // END: DYNAMIC SCHEDULING LOGIC
 // =================================================================
+// --- NEW ENDPOINT: Create an incident report ---
+app.post("/api/incidents/report", authMiddleware, async (req, res) => {
+  try {
+    // Extract camera and evidence data from the request body
+    const { camera, evidence } = req.body;
+    // Get the reporter's info from the auth token middleware
+    const reporter = { id: req.user.id, username: req.user.username };
 
+    // Basic validation to ensure required data is present
+    if (!camera || !camera.id || !evidence) {
+      return res.status(400).json({ message: "Camera and evidence data are required." });
+    }
+
+    // The frontend sends an array of evidence objects; we only need the filenames.
+    const evidenceFilenames = evidence.map((item) => item.filename);
+
+    // Call the service to create the report in reports.json
+    const newReport = await reportService.createReport({
+      camera,
+      reporter,
+      evidenceFilenames,
+    });
+
+    // Log this important action for security auditing
+    await logService.addLog(reporter.id, "CREATE_INCIDENT_REPORT", {
+      reportId: newReport.id,
+      cameraName: camera.name,
+    });
+
+    // Send the newly created report back to the frontend with a "Created" status
+    res.status(201).json(newReport);
+  } catch (error) {
+    console.error("Error creating incident report:", error);
+    res.status(500).json({ message: "Failed to create incident report.", error: error.message });
+  }
+});
+
+// --- NEW ENDPOINT: Get all incident reports for a specific camera ---
+app.get("/api/incidents/camera/:cameraId", authMiddleware, async (req, res) => {
+  try {
+    const { cameraId } = req.params;
+    const reports = await reportService.getReportsForCamera(cameraId);
+    res.json(reports);
+  } catch (error) {
+    console.error(`Error fetching reports for camera ${req.params.cameraId}:`, error);
+    res.status(500).json({ message: "Failed to fetch incident reports." });
+  }
+});
+// --- NEW ENDPOINT: Delete a resolved incident report ---
+app.delete("/api/incidents/:reportId", authMiddleware, async (req, res) => {
+  try {
+    const { reportId } = req.params;
+    const { id: userId, username } = req.user;
+
+    const wasDeleted = await reportService.deleteReport(reportId);
+
+    if (wasDeleted) {
+      await logService.addLog(userId, "DELETE_INCIDENT_REPORT", {
+        reportId,
+        deletedBy: username,
+      });
+      // Use 204 No Content for successful deletions
+      res.status(204).send();
+    } else {
+      res.status(404).json({ message: "Report not found." });
+    }
+  } catch (error) {
+    console.error(`Error deleting report ${req.params.reportId}:`, error);
+    res.status(500).json({ message: "Failed to delete incident report." });
+  }
+});
+// --- NEW ENDPOINT: Update the status of an incident report ---
+app.put("/api/incidents/:reportId/status", authMiddleware, async (req, res) => {
+  try {
+    const { reportId } = req.params;
+    const { newStatus } = req.body;
+    const { id: userId, username } = req.user;
+
+    if (!newStatus) {
+      return res.status(400).json({ message: "New status is required." });
+    }
+
+    const updatedReport = await reportService.updateReportStatus(reportId, newStatus);
+
+    await logService.addLog(userId, "UPDATE_INCIDENT_STATUS", {
+      reportId,
+      oldStatus: updatedReport.status, // Note: This will be the same as newStatus
+      newStatus,
+      updatedBy: username,
+    });
+
+    res.json(updatedReport);
+  } catch (error) {
+    console.error(`Error updating status for report ${req.params.reportId}:`, error);
+    res.status(500).json({ message: "Failed to update incident status." });
+  }
+});
 
 function startStream(rtspUrl, wsPort, username) {
   const WebSocket = require("ws");
   const wss = new WebSocket.Server({ port: wsPort });
   console.log(`Stream WebSocket server started on port ${wsPort}`);
   const ffmpegArgs = [
-    "-rtsp_transport", "udp", "-i", rtspUrl, "-f", "mpegts", "-codec:v", "mpeg1video",
-    "-s", "640x360", "-b:v", "500k", "-r", "20", "-preset", "ultrafast",
-    "-tune", "zerolatency", "-bf", "0", "pipe:1",
+    "-rtsp_transport",
+    "udp",
+    "-i",
+    rtspUrl,
+    "-f",
+    "mpegts",
+    "-codec:v",
+    "mpeg1video",
+    "-s",
+    "640x360",
+    "-b:v",
+    "500k",
+    "-r",
+    "20",
+    "-preset",
+    "ultrafast",
+    "-tune",
+    "zerolatency",
+    "-bf",
+    "0",
+    "pipe:1",
   ];
   const ffmpegProcess = spawn(ffmpegPath, ffmpegArgs);
   activeStreams[rtspUrl] = { process: ffmpegProcess, wss: wss };
@@ -209,8 +335,14 @@ app.post("/api/login", async (req, res) => {
     // --- PRESERVED FEATURE: Geofencing ---
     if (!geofenceService.isCountryAllowed(country)) {
       await alertsService.generateGeofenceAlert(sourceIp, username, country);
-      await logService.addLog(null, "LOGIN_FAIL_GEOFENCE", { ip: sourceIp, country, attemptedUser: username });
-      return res.status(403).json({ message: `Access denied. Logins from ${country} are not permitted.` });
+      await logService.addLog(null, "LOGIN_FAIL_GEOFENCE", {
+        ip: sourceIp,
+        country,
+        attemptedUser: username,
+      });
+      return res
+        .status(403)
+        .json({ message: `Access denied. Logins from ${country} are not permitted.` });
     }
 
     const user = await userService.findUserByUsername(username);
@@ -234,21 +366,31 @@ app.post("/api/login", async (req, res) => {
 
     if (isFirstLogin || contextMatch) {
       // If context is fine, proceed with normal login
-      
+
       // --- CHANGE #2: Update the last login timestamp ---
       await userService.updateUserLastLogin(user.id);
 
       await userService.updateUserLoginContext(user.id, sourceIp, userAgent);
       await alertsService.generateSuccessfulLoginAlert(req, user.username);
       await logService.addLog(user.id, "LOGIN_SUCCESS", { ip: sourceIp });
-      const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, { expiresIn: "8h" });
-      res.json({ message: "Login successful", token, user: { id: user.id, username: user.username, role: user.role } });
+      const token = jwt.sign(
+        { id: user.id, username: user.username, role: user.role },
+        JWT_SECRET,
+        { expiresIn: "8h" }
+      );
+      res.json({
+        message: "Login successful",
+        token,
+        user: { id: user.id, username: user.username, role: user.role },
+      });
     } else {
       // If context mismatch, trigger OTP step-up
       const otp = generateOTP(user.id);
       console.log(`\n\n--- OTP FOR ${user.username}: ${otp} ---\n\n`); // For demo
       await logService.addLog(user.id, "LOGIN_STEP_UP_REQUIRED", { ip: sourceIp, userAgent });
-      const stepUpToken = jwt.sign({ id: user.id, type: 'step-up' }, JWT_SECRET, { expiresIn: "5m" });
+      const stepUpToken = jwt.sign({ id: user.id, type: "step-up" }, JWT_SECRET, {
+        expiresIn: "5m",
+      });
       res.status(200).json({
         stepUpRequired: true,
         message: "Verification required. An OTP has been sent.",
@@ -265,16 +407,16 @@ app.post("/api/login", async (req, res) => {
 app.put("/api/users/:id/status", authMiddleware, adminOnly, async (req, res) => {
   try {
     const userIdToToggle = parseInt(req.params.id, 10);
-    
+
     // Safety Check: Prevent an admin from deactivating their own account
     if (req.user.id === userIdToToggle) {
       return res.status(400).json({ message: "Admin cannot change their own status." });
     }
 
     const updatedUser = await userService.toggleUserStatus(userIdToToggle);
-    await logService.addLog(req.user.id, "TOGGLE_USER_STATUS", { 
-      toggledUser: updatedUser.username, 
-      newStatus: updatedUser.status 
+    await logService.addLog(req.user.id, "TOGGLE_USER_STATUS", {
+      toggledUser: updatedUser.username,
+      newStatus: updatedUser.status,
     });
     res.json(updatedUser);
   } catch (error) {
@@ -292,17 +434,17 @@ app.get("/api/logs/all-user-logs", authMiddleware, adminOnly, async (req, res) =
     // 1. Get all logs from the system
     // We use a very large limit to ensure we get everything
     const { logs } = await logService.getLogs({ limit: Number.MAX_SAFE_INTEGER });
-    
+
     // 2. Get all users to map IDs to usernames
     const users = await userService.getUsers();
-    const userMap = new Map(users.map(user => [user.id, user.username]));
+    const userMap = new Map(users.map((user) => [user.id, user.username]));
 
     // 3. Filter for logs that belong to a user and enrich them with the username
     const enrichedLogs = logs
-      .filter(log => log.userId) // Only include logs that have a userId
-      .map(log => ({
+      .filter((log) => log.userId) // Only include logs that have a userId
+      .map((log) => ({
         ...log,
-        username: userMap.get(log.userId) || 'Unknown User' // Add username to each log
+        username: userMap.get(log.userId) || "Unknown User", // Add username to each log
       }));
 
     res.json(enrichedLogs);
@@ -326,7 +468,7 @@ app.post("/api/login/step-up", async (req, res) => {
     let decoded;
     try {
       decoded = jwt.verify(stepUpToken, JWT_SECRET);
-      if (decoded.type !== 'step-up') throw new Error("Invalid token type");
+      if (decoded.type !== "step-up") throw new Error("Invalid token type");
     } catch (err) {
       return res.status(401).json({ message: "Invalid or expired verification session." });
     }
@@ -344,9 +486,16 @@ app.post("/api/login/step-up", async (req, res) => {
     const user = await userService.findUserById(decoded.id);
     await alertsService.generateSuccessfulLoginAlert(req, user.username);
     await logService.addLog(user.id, "LOGIN_STEP_UP_SUCCESS", { ip: sourceIp });
-    const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, { expiresIn: "8h" });
-    res.json({ message: "Verification successful", token, user: { id: user.id, username: user.username, role: user.role } });
-
+    const token = jwt.sign(
+      { id: user.id, username: user.username, role: user.role },
+      JWT_SECRET,
+      { expiresIn: "8h" }
+    );
+    res.json({
+      message: "Verification successful",
+      token,
+      user: { id: user.id, username: user.username, role: user.role },
+    });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
@@ -365,7 +514,7 @@ app.post("/api/login/resend-otp", async (req, res) => {
     let decoded;
     try {
       decoded = jwt.verify(stepUpToken, JWT_SECRET);
-      if (decoded.type !== 'step-up') throw new Error("Invalid token type");
+      if (decoded.type !== "step-up") throw new Error("Invalid token type");
     } catch (err) {
       return res.status(401).json({ message: "Invalid or expired verification session." });
     }
@@ -381,7 +530,6 @@ app.post("/api/login/resend-otp", async (req, res) => {
     await logService.addLog(user.id, "OTP_RESENT", { ip: req.ip });
 
     res.status(200).json({ message: "A new OTP has been sent." });
-
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
@@ -400,7 +548,11 @@ app.get("/api/geofence", authMiddleware, adminOnly, async (req, res) => {
 app.put("/api/geofence", authMiddleware, adminOnly, async (req, res) => {
   try {
     const { enabled, countries, mode } = req.body;
-    if (typeof enabled !== 'boolean' || !['allow', 'deny'].includes(mode) || !Array.isArray(countries)) {
+    if (
+      typeof enabled !== "boolean" ||
+      !["allow", "deny"].includes(mode) ||
+      !Array.isArray(countries)
+    ) {
       return res.status(400).json({ message: "Invalid settings format." });
     }
     const updatedSettings = await geofenceService.updateSettings({ enabled, countries, mode });
@@ -424,14 +576,14 @@ app.get("/api/users", authMiddleware, adminOnly, async (req, res) => {
 app.post("/api/users", authMiddleware, adminOnly, async (req, res) => {
   try {
     // FIX 1: Add 'email' to the destructuring
-    const { username, password, role, email } = req.body; 
+    const { username, password, role, email } = req.body;
 
     if (!username || !password || !role) {
       return res.status(400).json({ message: "Username, password, and role are required." });
     }
-    
+
     // FIX 2: Pass 'email' to the addUser service
-    const newUser = await userService.addUser({ username, password, role, email }); 
+    const newUser = await userService.addUser({ username, password, role, email });
 
     await logService.addLog(req.user.id, "ADD_USER", {
       createdUser: newUser.username,
@@ -541,13 +693,13 @@ app.post("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
 app.delete("/api/blocklist", authMiddleware, adminOnly, async (req, res) => {
   try {
     // This function will be created in the next step
-    await blocklistService.clearBlocklist(); 
-    
+    await blocklistService.clearBlocklist();
+
     // Log the action for auditing purposes
     await logService.addLog(req.user.id, "BLOCKLIST_CLEARED", {
       action: "All IPs unblocked",
     });
-    
+
     // Respond with a "204 No Content" success status
     res.status(204).send();
   } catch (error) {
@@ -570,7 +722,6 @@ app.delete("/api/blocklist/:ip", authMiddleware, adminOnly, async (req, res) => 
     res.status(500).json({ message: "Error unblocking IP", error: error.message });
   }
 });
-
 
 // --- NEW: ENDPOINT TO SET IP BLOCK TIMEOUT ---
 app.put("/api/blocklist/:ip/timeout", authMiddleware, adminOnly, async (req, res) => {
@@ -598,7 +749,6 @@ app.put("/api/blocklist/:ip/timeout", authMiddleware, adminOnly, async (req, res
     res.status(500).json({ message: "Error setting IP timeout", error: error.message });
   }
 });
-
 
 app.get("/api/ip-info/:ip", authMiddleware, adminOnly, async (req, res) => {
   try {
@@ -632,10 +782,13 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
         const ips = [getNewAttackerIp(), getNewAttackerIp(), getNewAttackerIp()];
         const users = ["root", "guest", "user1"];
         for (const attackIp of ips) {
-          await alertsService.generateFailedLoginAlert(attackIp, users[Math.floor(Math.random() * users.length)]);
+          await alertsService.generateFailedLoginAlert(
+            attackIp,
+            users[Math.floor(Math.random() * users.length)]
+          );
           await blocklistService.blockIP({
-              ip: attackIp,
-              reason: "Automatic block: Credential stuffing.",
+            ip: attackIp,
+            reason: "Automatic block: Credential stuffing.",
           });
         }
         break;
@@ -681,18 +834,18 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
         const mockReq = {
           ip: ip,
           originalUrl: honeypotUrl,
-          method: 'GET',
+          method: "GET",
           headers: {
-            'user-agent': 'Simulated Attacker/5.0'
-          }
+            "user-agent": "Simulated Attacker/5.0",
+          },
         };
-        
+
         // 1. Generate the same alert that a real honeypot would, using the mock request.
         await alertsService.generateHoneypotAlert(mockReq);
         // 2. Block the simulated attacker's IP with a clear, descriptive reason.
         await blocklistService.blockIP({
           ip: ip,
-          reason: `Honeypot triggered (${honeypotUrl}).`
+          reason: `Honeypot triggered (${honeypotUrl}).`,
         });
         break;
 
@@ -705,7 +858,7 @@ app.post("/api/simulate/attack", authMiddleware, adminOnly, async (req, res) => 
         return res.status(400).json({ message: "Invalid simulation type." });
     }
 
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
 
     res.json({ message: `Simulation '${type}' completed successfully.` });
   } catch (error) {
@@ -781,55 +934,56 @@ app.get("/api/threat-intel/technique/:techniqueId", authMiddleware, (req, res) =
   }
 });
 
-
 app.get("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res) => {
-    try {
-        const settings = await threatIntelSettingsService.getSettings();
-        res.json(settings);
-    } catch (error) {
-        res.status(500).json({ message: "Error fetching threat intelligence settings." });
-    }
+  try {
+    const settings = await threatIntelSettingsService.getSettings();
+    res.json(settings);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching threat intelligence settings." });
+  }
 });
 
 app.put("/api/threat-intel/settings", authMiddleware, adminOnly, async (req, res) => {
-    try {
-        const { updateIntervalHours } = req.body;
-        if (typeof updateIntervalHours !== 'number' || updateIntervalHours <= 0) {
-            return res.status(400).json({ message: "Invalid update interval provided." });
-        }
-        const updatedSettings = await threatIntelSettingsService.updateSettings({ updateIntervalHours });
-        
-        scheduleThreatIntelUpdates(updatedSettings.updateIntervalHours);
-
-        await logService.addLog(req.user.id, "THREAT_INTEL_INTERVAL_UPDATED", { newIntervalHours: updatedSettings.updateIntervalHours });
-        res.json(updatedSettings);
-    } catch (error) {
-        res.status(500).json({ message: "Error updating threat intelligence settings." });
+  try {
+    const { updateIntervalHours } = req.body;
+    if (typeof updateIntervalHours !== "number" || updateIntervalHours <= 0) {
+      return res.status(400).json({ message: "Invalid update interval provided." });
     }
+    const updatedSettings = await threatIntelSettingsService.updateSettings({
+      updateIntervalHours,
+    });
+
+    scheduleThreatIntelUpdates(updatedSettings.updateIntervalHours);
+
+    await logService.addLog(req.user.id, "THREAT_INTEL_INTERVAL_UPDATED", {
+      newIntervalHours: updatedSettings.updateIntervalHours,
+    });
+    res.json(updatedSettings);
+  } catch (error) {
+    res.status(500).json({ message: "Error updating threat intelligence settings." });
+  }
 });
 
 // =================================================================
 // START: HTTPS-ENFORCED AND CONFIGURABLE STREAM DETAILS ENDPOINT
 // =================================================================
-const mediamtxCert = fs.readFileSync(
-  path.join(__dirname, "..", "mediamtx", "server.crt")
-);
+const mediamtxCert = fs.readFileSync(path.join(__dirname, "..", "mediamtx", "server.crt"));
 
 // This httpsAgent is now guaranteed to be used by Axios
 const httpsAgent = new https.Agent({
-    ca: mediamtxCert,
+  ca: mediamtxCert,
 });
 
 app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
   const { cameraPath } = req.params;
-  const mediamtxApiUrl = process.env.MEDIAMTX_API_URL || 'https://localhost:9997';
+  const mediamtxApiUrl = process.env.MEDIAMTX_API_URL || "https://localhost:9997";
 
   try {
     // Using axios.get() which correctly uses the httpsAgent
     const apiResponse = await axios.get(`${mediamtxApiUrl}/v3/paths/get/${cameraPath}`, {
       httpsAgent: httpsAgent, // Note: the property is 'httpsAgent' for axios
     });
-    
+
     // The actual data is in the .data property of the response
     const streamData = apiResponse.data;
 
@@ -848,7 +1002,6 @@ app.get("/api/stream-details/:cameraPath", authMiddleware, async (req, res) => {
       encryptionType,
       isSecure,
     });
-
   } catch (error) {
     // Axios provides detailed error objects
     if (error.response && error.response.status === 404) {
@@ -1030,10 +1183,39 @@ app.get("/api/cameras/:id/recordings", authMiddleware, async (req, res) => {
 
     // Send the list of filenames back to the frontend
     res.json(recordings);
-    
   } catch (error) {
     console.error(`Error fetching recordings for camera ID ${req.params.id}:`, error);
     res.status(500).json({ message: "Failed to fetch recordings" });
+  }
+});
+
+// --- FIXED ENDPOINT: Trigger a snapshot capture ---
+app.post("/api/cameras/:id/snapshot", authMiddleware, async (req, res) => {
+  try {
+    const camera = await cameraService.getCameraById(parseInt(req.params.id, 10));
+    if (!camera) return res.status(404).json({ message: "Camera not found" });
+
+    // The 'captureSnapshot' service returns the full evidence object.
+    const newEvidence = await cameraService.captureSnapshot(camera);
+    // Send the flat object directly in the response.
+    res.status(201).json(newEvidence);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to capture snapshot.", error: error.message });
+  }
+});
+
+// --- FIXED ENDPOINT: Trigger a video clip capture ---
+app.post("/api/cameras/:id/clip", authMiddleware, async (req, res) => {
+  try {
+    const camera = await cameraService.getCameraById(parseInt(req.params.id, 10));
+    if (!camera) return res.status(404).json({ message: "Camera not found" });
+
+    // The 'captureClip' service returns the full evidence object.
+    const newEvidence = await cameraService.captureClip(camera);
+    // Send the flat object directly in the response.
+    res.status(201).json(newEvidence);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to capture clip.", error: error.message });
   }
 });
 
@@ -1045,10 +1227,10 @@ app.get("/api/cameras/:id/recordings", authMiddleware, async (req, res) => {
 const honeypotEndpoints = [
   "/api/system/export-config-full",
   "/api/cameras/all/root-access",
-  "/api/users/all/credentials"
+  "/api/users/all/credentials",
 ];
 
-honeypotEndpoints.forEach(path => {
+honeypotEndpoints.forEach((path) => {
   app.all(path, async (req, res) => {
     const attackerIp = req.ip;
     await alertsService.generateHoneypotAlert(req);
@@ -1058,7 +1240,7 @@ honeypotEndpoints.forEach(path => {
     });
     res.status(403).json({
       error: "Forbidden",
-      message: "You do not have the required administrative privileges to access this resource."
+      message: "You do not have the required administrative privileges to access this resource.",
     });
   });
 });
@@ -1066,26 +1248,24 @@ honeypotEndpoints.forEach(path => {
 // END: HONEYPOT ENDPOINTS
 // =================================================================
 
-
-
 // GET /api/dashboard-stats - Provides key statistics for the HUD
-app.get('/api/dashboard-stats', async (req, res) => {
+app.get("/api/dashboard-stats", async (req, res) => {
   try {
     // --- THIS IS THE FIX ---
     // We call getLogs with a very high limit to get all logs, then destructure the 'logs' property.
     const { logs: logsArray } = await logService.getLogs({ limit: Number.MAX_SAFE_INTEGER });
 
     if (!Array.isArray(logsArray)) {
-        console.error("logService.getLogs() did not resolve to an array:", logsArray);
-        return res.json({ failedLogins24h: 0 });
+      console.error("logService.getLogs() did not resolve to an array:", logsArray);
+      return res.json({ failedLogins24h: 0 });
     }
 
     const now = new Date();
-    const twentyFourHoursAgo = now.getTime() - (24 * 60 * 60 * 1000);
+    const twentyFourHoursAgo = now.getTime() - 24 * 60 * 60 * 1000;
 
-    const failedLogins24h = logsArray.filter(log => {
+    const failedLogins24h = logsArray.filter((log) => {
       const logTimestamp = new Date(log.timestamp).getTime();
-      return log.action === 'LOGIN_FAIL' && logTimestamp > twentyFourHoursAgo;
+      return log.action === "LOGIN_FAIL" && logTimestamp > twentyFourHoursAgo;
     }).length;
 
     res.json({
@@ -1096,6 +1276,51 @@ app.get('/api/dashboard-stats', async (req, res) => {
     res.status(500).json({ error: "Could not retrieve dashboard statistics" });
   }
 });
+
+
+// --- START: EVIDENCE MANAGEMENT API ROUTES ---
+
+// Route to handle the deletion of a specific evidence file.
+app.delete("/api/evidence/:filename", authMiddleware, async (req, res) => {
+  try {
+    const { filename } = req.params;
+    const { id: userId, username } = req.user;
+
+    // Optional: Keep this log for debugging purposes if you want.
+    console.log(`[server.js] DELETE request received for filename: "${filename}"`);
+
+    const wasDeleted = await evidenceService.deleteEvidence(filename);
+
+    if (wasDeleted) {
+      // Log the action for security auditing purposes.
+      await logService.addLog(userId, "DELETE_EVIDENCE", {
+        deletedFile: filename,
+        deletedBy: username,
+      });
+      // Respond with 204 No Content, which is the standard for a successful DELETE operation.
+      res.status(204).send();
+    } else {
+      // If the service returns false, it means the file/record wasn't found in the database.
+      res.status(404).json({ message: "Evidence not found." });
+    }
+  } catch (error) {
+    console.error(`Error deleting evidence ${req.params.filename}:`, error);
+    res.status(500).json({ message: "Server error during evidence deletion." });
+  }
+});
+
+// Route to get all evidence records for a specific camera.
+app.get("/api/cameras/:id/evidence", authMiddleware, async (req, res) => {
+  try {
+    const cameraId = parseInt(req.params.id, 10);
+    const evidence = await evidenceService.getEvidenceForCamera(cameraId);
+    res.json(evidence);
+  } catch (error) {
+    console.error(`Error fetching evidence for camera ${req.params.id}:`, error);
+    res.status(500).json({ message: "Failed to fetch evidence." });
+  }
+});
+
 
 // =================================================================
 // START: HTTPS SERVER SETUP
@@ -1116,7 +1341,7 @@ const httpsServer = https.createServer(options, app);
 
 httpsServer.listen(HTTPS_PORT, async () => {
   console.log(`✅ HTTPS Server is running on port ${HTTPS_PORT}`);
-  
+
   // Initialize dynamic background tasks
   try {
     const settings = await threatIntelSettingsService.getSettings();
@@ -1124,7 +1349,7 @@ httpsServer.listen(HTTPS_PORT, async () => {
   } catch (error) {
     console.error("Failed to initialize threat intelligence scheduler, using default:", error);
     // Fallback to a default interval if settings can't be loaded
-    scheduleThreatIntelUpdates(4); 
+    scheduleThreatIntelUpdates(4);
   }
 });
 
