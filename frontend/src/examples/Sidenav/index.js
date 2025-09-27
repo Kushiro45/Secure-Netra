@@ -53,17 +53,31 @@ function Sidenav({ color, logo, routes, ...rest }) {
         console.error("Could not parse user data from localStorage", e);
       }
     }
-    const isAdmin = user && user.role === "Admin";
-    const adminOnlyRoutes = ["user-management", "blocklist-panel", "threat-library"];
+    const userRole = user ? user.role : null;
 
     const processRoutes = (routeList) =>
-      routeList.map(({ type, name, icon, title, noCollapse, key, href, route, children }) => {
+      routeList.map((route) => {
+        const {
+          type,
+          name,
+          icon,
+          title,
+          noCollapse,
+          key,
+          href,
+          route: path,
+          children,
+          roles,
+        } = route;
+
         if (type === "protected" && children) {
           return processRoutes(children);
         }
-        if (adminOnlyRoutes.includes(key) && !isAdmin) {
+
+        if (roles && !roles.includes(userRole)) {
           return null;
         }
+
         if (type === "collapse") {
           return href ? (
             <Link
@@ -81,7 +95,7 @@ function Sidenav({ color, logo, routes, ...rest }) {
               />
             </Link>
           ) : (
-            <NavLink key={key} to={route}>
+            <NavLink key={key} to={path}>
               <SidenavCollapse name={name} icon={icon} active={key === collapseName} />
             </NavLink>
           );

@@ -1,99 +1,62 @@
-// frontend/src/layouts/cameradetail/index.js
-
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useParams } from "react-router-dom";
-import PropTypes from "prop-types";
-import JSMpeg from "@cycjimmy/jsmpeg-player";
-
-// @mui material components
 import Grid from "@mui/material/Grid";
-import Card from "@mui/material/Card";
-import List from "@mui/material/List";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemText from "@mui/material/ListItemText";
-import ListItemIcon from "@mui/material/ListItemIcon";
-import Icon from "@mui/material/Icon";
 import CircularProgress from "@mui/material/CircularProgress";
-
-// Material Dashboard 2 React components
 import MDBox from "components/MDBox";
-import MDTypography from "components/MDTypography";
-
-// Material Dashboard 2 React example components
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 import Footer from "examples/Footer";
-
-// API Client
 import apiClient from "apiClient";
+import { useNotification } from "context/NotificationContext";
 
-// ---------------- JSMpegPlayer (dedicated live canvas) ----------------
-const JSMpegPlayer = ({ wsUrl }) => {
-  const canvasRef = useRef(null);
+// Import all the components for the page
+import CameraPlayer from "./components/CameraPlayer";
+import CameraDetailsPanel from "./components/CameraDetailsPanel";
+import RecordingsPanel from "./components/RecordingsPanel";
+import FirmwarePanel from "./components/FirmwarePanel";
+import IncidentResponsePanel from "./components/IncidentResponsePanel";
+import IncidentHistoryPanel from "./components/IncidentHistoryPanel";
 
-  useEffect(() => {
-    if (!wsUrl || !canvasRef.current) return undefined;
-
-    const player = new JSMpeg.Player(wsUrl, {
-      canvas: canvasRef.current,
-      autoplay: true,
-    });
-
-    return () => {
-      if (player) {
-        player.destroy();
-      }
-    };
-  }, [wsUrl]);
-
-  return <canvas ref={canvasRef} style={{ width: "100%", height: "auto" }} />;
-};
-
-JSMpegPlayer.propTypes = {
-  wsUrl: PropTypes.string,
-};
-
-JSMpegPlayer.defaultProps = {
-  wsUrl: null,
-};
-
-// ---------------- Main Camera Detail Page ----------------
 function CameraDetail() {
   const { id } = useParams();
+  const { showNotification } = useNotification();
   const [camera, setCamera] = useState(null);
   const [recordings, setRecordings] = useState([]);
-  const [liveStreamUrl, setLiveStreamUrl] = useState(null);
+  const [evidence, setEvidence] = useState([]);
+  const [incidents, setIncidents] = useState([]);
   const [selectedVideoUrl, setSelectedVideoUrl] = useState(null);
   const [isLive, setIsLive] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isPlaybackLoading, setIsPlaybackLoading] = useState(false);
-  const currentObjectUrl = useRef(null); // Use a ref to hold the current blob URL
+  const currentObjectUrl = useRef(null);
 
-  // Fetch camera info + live + recordings
+  const fetchIncidents = useCallback(async () => {
+    try {
+      const incidentsResponse = await apiClient(`/api/incidents/camera/${id}`, { method: "GET" });
+      setIncidents(incidentsResponse);
+    } catch (error) {
+      console.error("Failed to fetch incidents:", error);
+    }
+  }, [id]);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
         setIsLoading(true);
-        const allCameras = await apiClient("/api/cameras");
-        const currentCamera = allCameras.find((cam) => cam.id === parseInt(id, 10));
+        const [camerasResponse, recordingsResponse, evidenceResponse] = await Promise.all([
+          apiClient("/api/cameras", { method: "GET" }),
+          apiClient(`/api/cameras/${id}/recordings`, { method: "GET" }),
+          apiClient(`/api/cameras/${id}/evidence`, { method: "GET" }),
+        ]);
 
+        const currentCamera = camerasResponse.find((cam) => String(cam.id) === String(id));
         if (!currentCamera) throw new Error("Camera not found");
+
         setCamera(currentCamera);
+        setRecordings(recordingsResponse);
+        setEvidence(evidenceResponse);
 
-        // Start live stream
-        const streamData = await apiClient("/api/start-stream", {
-          method: "POST",
-          body: JSON.stringify({ rtspUrl: currentCamera.rtspUrl }),
-        });
-
-        const wsUrl = `ws://localhost:${streamData.wsPort}`;
-        setLiveStreamUrl(wsUrl);
-        setSelectedVideoUrl(wsUrl); // Initially, show the live stream
-        setIsLive(true);
-
-        // Fetch recordings list
-        const recordingsData = await apiClient(`/api/cameras/${id}/recordings`);
-        setRecordings(recordingsData);
+        fetchIncidents();
       } catch (error) {
         console.error("Failed to fetch camera data:", error);
       } finally {
@@ -103,162 +66,173 @@ function CameraDetail() {
 
     fetchData();
 
-    // Cleanup function to revoke the URL when the component unmounts
     return () => {
       if (currentObjectUrl.current) {
         URL.revokeObjectURL(currentObjectUrl.current);
       }
     };
-  }, [id]);
+  }, [id, fetchIncidents]);
 
-  // Handle clicking a recording
-  const handleRecordingClick = async (recordingFile) => {
-    setIsPlaybackLoading(true);
-    setSelectedVideoUrl(null); // Clear the previous video
-    setIsLive(false);
+  const handleRecordingClick = useCallback(
+    async (recordingFile) => {
+      if (!camera) return;
+      setIsPlaybackLoading(true);
+      setSelectedVideoUrl(null);
+      setIsLive(false);
+      if (currentObjectUrl.current) {
+        URL.revokeObjectURL(currentObjectUrl.current);
+      }
+      try {
+        const url = new URL(camera.rtspUrl);
+        const actualPath = url.pathname.substring(1);
+        const requestUrl = `/recordings/${actualPath}/${recordingFile}`;
+        const blob = await apiClient(requestUrl, { method: "GET" }, "blob");
+        const objectURL = URL.createObjectURL(blob);
+        currentObjectUrl.current = objectURL;
+        setSelectedVideoUrl(objectURL);
+      } catch (error) {
+        console.error("Error fetching recording:", error);
+      } finally {
+        setIsPlaybackLoading(false);
+      }
+    },
+    [camera]
+  );
 
-    // Clean up the previous blob URL before creating a new one
-    if (currentObjectUrl.current) {
-      URL.revokeObjectURL(currentObjectUrl.current);
-    }
-
-    try {
-      const url = new URL(camera.rtspUrl);
-      const actualPath = url.pathname.substring(1);
-      const requestUrl = `/recordings/${actualPath}/${recordingFile}`;
-
-      // Fetch as a 'blob' using our updated apiClient
-      const videoBlob = await apiClient(requestUrl, {}, "blob");
-
-      const objectURL = URL.createObjectURL(videoBlob);
-      currentObjectUrl.current = objectURL; // Store the new URL in the ref
-      setSelectedVideoUrl(objectURL);
-    } catch (error) {
-      console.error("Error fetching recording:", error);
-    } finally {
-      setIsPlaybackLoading(false);
-    }
-  };
-
-  // Switch back to live
-  const handleLiveClick = () => {
+  const handleLiveClick = useCallback(() => {
     setIsLive(true);
-    setSelectedVideoUrl(liveStreamUrl);
-    // Clean up the blob URL when switching back to live
+    setSelectedVideoUrl(null);
     if (currentObjectUrl.current) {
       URL.revokeObjectURL(currentObjectUrl.current);
       currentObjectUrl.current = null;
     }
+  }, []);
+
+  const handleEvidenceAdded = (newEvidenceItem) => {
+    setEvidence((prevEvidence) => [newEvidenceItem, ...prevEvidence]);
   };
 
-  if (isLoading) {
-    return (
-      <DashboardLayout>
-        <DashboardNavbar />
-        <MDBox mt={8} display="flex" justifyContent="center">
-          <CircularProgress color="info" />
-        </MDBox>
-      </DashboardLayout>
+  const handleEvidenceDeleted = (filenameToDelete) => {
+    setEvidence((prevEvidence) =>
+      prevEvidence.filter((item) => item.filename !== filenameToDelete)
     );
-  }
+  };
+
+  const handleReportCreated = () => {
+    fetchIncidents();
+  };
+
+  const handleStatusChange = async (reportId, newStatus) => {
+    try {
+      const updatedReport = await apiClient(`/api/incidents/${reportId}/status`, {
+        method: "PUT",
+        body: JSON.stringify({ newStatus }),
+      });
+
+      setIncidents((prevIncidents) =>
+        prevIncidents.map((inc) => (inc.id === reportId ? updatedReport : inc))
+      );
+
+      showNotification({
+        color: "success",
+        icon: "check_circle",
+        title: "Status Updated",
+        content: `Report ${reportId} is now ${newStatus}.`,
+      });
+    } catch (error) {
+      showNotification({
+        color: "error",
+        icon: "error",
+        title: "Update Failed",
+        content: String(error.message),
+      });
+    }
+  };
+
+  // --- NEW FUNCTION to handle the deletion ---
+  const handleIncidentDeleted = async (reportId) => {
+    try {
+      // Call the new DELETE endpoint
+      await apiClient(`/api/incidents/${reportId}`, { method: "DELETE" });
+
+      // Update the UI instantly by filtering out the deleted report
+      setIncidents((prevIncidents) => prevIncidents.filter((inc) => inc.id !== reportId));
+
+      showNotification({
+        color: "success",
+        icon: "delete_forever",
+        title: "Report Deleted",
+        content: `Incident report ${reportId} was successfully deleted.`,
+      });
+    } catch (error) {
+      showNotification({
+        color: "error",
+        icon: "error",
+        title: "Deletion Failed",
+        content: String(error.message),
+      });
+    }
+  };
 
   return (
     <DashboardLayout>
-      {/* --- THIS IS THE KEY CHANGE --- */}
-      {/* We are now passing the camera name as a prop to the DashboardNavbar */}
-      <DashboardNavbar cameraName={camera ? camera.name : "Loading..."} />
-      <MDBox pt={6} pb={3}>
-        <Grid container spacing={3}>
-          {/* Video Player Section */}
-          <Grid item xs={12}>
-            <Card>
-              <MDBox p={3}>
-                <MDTypography variant="h4" gutterBottom>
-                  {camera ? camera.name : "Camera"}
-                </MDTypography>
-                <MDBox
-                  sx={{
-                    position: "relative",
-                    width: "100%",
-                    paddingTop: "56.25%",
-                    backgroundColor: "black",
-                  }}
-                >
-                  <MDBox
-                    sx={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      bottom: 0,
-                      right: 0,
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                    }}
-                  >
-                    {isPlaybackLoading ? (
-                      <CircularProgress color="info" />
-                    ) : (
-                      <>
-                        {isLive ? (
-                          <JSMpegPlayer wsUrl={liveStreamUrl} />
-                        ) : (
-                          selectedVideoUrl && (
-                            <video
-                              key={selectedVideoUrl}
-                              src={selectedVideoUrl}
-                              controls
-                              autoPlay
-                              style={{ width: "100%", height: "100%" }}
-                            >
-                              Your browser does not support the video tag.
-                            </video>
-                          )
-                        )}
-                      </>
-                    )}
-                  </MDBox>
-                </MDBox>
-              </MDBox>
-            </Card>
+      <DashboardNavbar />
+      <MDBox pt={3} pb={3}>
+        {isLoading ? (
+          <MDBox mt={8} display="flex" justifyContent="center">
+            <CircularProgress color="info" />
+          </MDBox>
+        ) : (
+          <Grid container spacing={3}>
+            <Grid item xs={12} md={8}>
+              <Grid container spacing={3}>
+                <Grid item xs={12}>
+                  <CameraPlayer
+                    camera={camera}
+                    isLive={isLive}
+                    selectedVideoUrl={selectedVideoUrl}
+                    isPlaybackLoading={isPlaybackLoading}
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <IncidentResponsePanel
+                    camera={camera}
+                    evidence={evidence}
+                    onEvidenceAdded={handleEvidenceAdded}
+                    onEvidenceDeleted={handleEvidenceDeleted}
+                    onReportCreated={handleReportCreated}
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  {/* --- Pass the new delete handler to the component --- */}
+                  <IncidentHistoryPanel
+                    incidents={incidents}
+                    onStatusChange={handleStatusChange}
+                    onIncidentDeleted={handleIncidentDeleted}
+                  />
+                </Grid>
+              </Grid>
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <Grid container spacing={3}>
+                <Grid item xs={12}>
+                  <CameraDetailsPanel camera={camera} />
+                </Grid>
+                <Grid item xs={12}>
+                  <FirmwarePanel />
+                </Grid>
+                <Grid item xs={12}>
+                  <RecordingsPanel
+                    recordings={recordings}
+                    isLive={isLive}
+                    onLiveClick={handleLiveClick}
+                    onRecordingClick={handleRecordingClick}
+                  />
+                </Grid>
+              </Grid>
+            </Grid>
           </Grid>
-
-          {/* Playback List Section */}
-          <Grid item xs={12}>
-            <Card>
-              <MDBox pt={3} px={3}>
-                <MDTypography variant="h5">Playback</MDTypography>
-              </MDBox>
-              <MDBox p={2}>
-                <List sx={{ maxHeight: 400, overflow: "auto" }}>
-                  <ListItemButton onClick={handleLiveClick} selected={isLive}>
-                    <ListItemIcon>
-                      <Icon color={isLive ? "success" : "inherit"}>sensors</Icon>
-                    </ListItemIcon>
-                    <ListItemText primary="View Live Stream" secondary="Real-time camera feed" />
-                  </ListItemButton>
-                  {recordings.map((rec) => (
-                    <ListItemButton
-                      key={rec}
-                      onClick={() => handleRecordingClick(rec)}
-                      selected={
-                        !isLive && selectedVideoUrl?.endsWith(URL.createObjectURL(new Blob()))
-                      } // Basic selection logic
-                    >
-                      <ListItemIcon>
-                        <Icon>movie</Icon>
-                      </ListItemIcon>
-                      <ListItemText
-                        primary="View Recording"
-                        secondary={rec.replace(".mp4", "").replace(/-/g, "/")}
-                      />
-                    </ListItemButton>
-                  ))}
-                </List>
-              </MDBox>
-            </Card>
-          </Grid>
-        </Grid>
+        )}
       </MDBox>
       <Footer />
     </DashboardLayout>

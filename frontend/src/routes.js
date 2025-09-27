@@ -54,6 +54,7 @@ const routes = [
         icon: <Icon fontSize="small">security</Icon>,
         route: "/security",
         component: <Security />,
+        roles: ["Operator", "Admin"],
       },
       {
         type: "collapse",
@@ -62,6 +63,7 @@ const routes = [
         icon: <Icon fontSize="small">flare</Icon>,
         route: "/attack-simulation",
         component: <AttackSimulation />,
+        roles: ["Operator", "Admin"],
       },
       {
         type: "collapse",
@@ -70,6 +72,7 @@ const routes = [
         icon: <Icon fontSize="small">people</Icon>,
         route: "/user-management",
         component: <UserManagement />,
+        roles: ["Admin"],
       },
       {
         type: "collapse",
@@ -78,6 +81,7 @@ const routes = [
         icon: <Icon fontSize="small">gpp_bad</Icon>,
         route: "/blocklist",
         component: <Blocklist />,
+        roles: ["Admin"],
       },
       {
         type: "collapse",
@@ -86,6 +90,7 @@ const routes = [
         icon: <Icon fontSize="small">school</Icon>,
         route: "/threat-library",
         component: <ThreatLibrary />,
+        roles: ["Operator", "Admin"],
       },
       // --- ADDED THE NEW ROUTE FOR THE CAMERA DETAIL PAGE ---
       // This route does not appear in the sidebar navigation.

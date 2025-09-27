@@ -610,6 +610,7 @@ function UserManagement() {
               <InputLabel id="role-select-label">New Role</InputLabel>
               <Select
                 labelId="role-select-label"
+                label="New Role"
                 name="newRole"
                 value={newRole}
                 onChange={(e) => setNewRole(e.target.value)}

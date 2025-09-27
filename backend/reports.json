@@ -1,0 +1,35 @@
+[
+  {
+    "id": "IR-1758970419",
+    "timestamp": "2025-09-27T10:53:39.964Z",
+    "status": "Escalated",
+    "camera": {
+      "id": 1756572349073,
+      "name": "cam2"
+    },
+    "reporter": {
+      "id": 1,
+      "username": "admin"
+    },
+    "associatedEvidence": [
+      "CLIP-cam2-20250927T104741.mp4",
+      "SNAP-cam2-20250927T104220.jpg",
+      "SNAP-cam2-20250927T104008.jpg",
+      "SNAP-cam2-20250927T103950.jpg",
+      "SNAP-cam2-20250927T103403.jpg",
+      "SNAP-cam2-20250927T102951.jpg",
+      "SNAP-cam2-20250927T102236.jpg",
+      "SNAP-cam2-20250927T102221.jpg",
+      "SNAP-cam2-20250927T101701.jpg",
+      "SNAP-cam2-20250927T100539.jpg",
+      "SNAP-cam2-20250927T100316.jpg",
+      "SNAP-cam2-20250927T100233.jpg",
+      "SNAP-cam2-20250927T095802.jpg",
+      "SNAP-cam2-20250927T095749.jpg",
+      "SNAP-cam2-20250927T095535.jpg",
+      "SNAP-cam2-20250927T095528.jpg",
+      "SNAP-cam2-20250927T094825.jpg"
+    ],
+    "notes": ""
+  }
+]
