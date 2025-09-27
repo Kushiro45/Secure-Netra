@@ -36,14 +36,14 @@ import apiClient from "apiClient";
 
 // Helper component to render the content of a single tab.
 function TabPanel(props) {
-  const { children, value, index, ...other } = props;
+  const { children, value, index } = props;
   return (
     <div
       role="tabpanel"
       hidden={value !== index}
       id={`technique-tabpanel-${index}`}
       aria-labelledby={`technique-tab-${index}`}
-      {...other}
+      // 2. Removed the `{...other}` prop spread.
     >
       {value === index && <MDBox sx={{ p: 3 }}>{children}</MDBox>}
     </div>

@@ -76,5 +76,185 @@
     "reason": "Auto-block: Data Exfiltration Anomaly.",
     "timestamp": "2025-09-27T05:58:23.637Z",
     "expiresAt": null
+  },
+  {
+    "ip": "165.51.252.96",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-27T17:02:32.253Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "116.68.162.118",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-27T17:02:36.645Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "179.6.2.10",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-27T17:02:42.899Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "195.211.188.3",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-27T17:02:49.576Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "138.0.23.49",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-27T17:05:11.070Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "177.67.37.224",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-27T17:05:15.737Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "103.136.3.173",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-27T17:05:18.897Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "186.204.58.221",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-27T17:05:26.101Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "51.195.68.11",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-27T17:05:26.111Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "52.183.128.237",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-27T17:05:26.121Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "188.237.123.195",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-27T17:05:34.046Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "179.96.20.194",
+    "reason": "Automatic block: Port scan detected.",
+    "timestamp": "2025-09-27T17:05:41.560Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "171.246.119.139",
+    "reason": "Threat Intel: Known C2 Server",
+    "timestamp": "2025-09-27T17:05:42.639Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "14.161.182.86",
+    "reason": "Auto-block: Log tampering attempt.",
+    "timestamp": "2025-09-27T17:05:44.715Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "185.40.36.245",
+    "reason": "Honeypot triggered (/api/cameras/all/root-access).",
+    "timestamp": "2025-09-27T17:05:45.726Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "77.53.237.77",
+    "reason": "Auto-block: Data Exfiltration Anomaly.",
+    "timestamp": "2025-09-27T17:05:46.802Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "193.46.255.20",
+    "reason": "Auto-block: Data Exfiltration Anomaly.",
+    "timestamp": "2025-09-27T17:05:53.315Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "177.52.82.76",
+    "reason": "Honeypot triggered (/api/cameras/all/root-access).",
+    "timestamp": "2025-09-27T17:05:53.907Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "198.98.53.110",
+    "reason": "Auto-block: Log tampering attempt.",
+    "timestamp": "2025-09-27T17:05:54.370Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "213.162.73.17",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-27T17:06:31.021Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "220.95.14.102",
+    "reason": "Automatic block: Brute-force attempt detected.",
+    "timestamp": "2025-09-27T17:08:48.935Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "186.136.25.70",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-27T17:08:50.010Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "80.82.77.202",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-27T17:08:50.019Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "2a06:4880:8000::b1",
+    "reason": "Automatic block: Credential stuffing.",
+    "timestamp": "2025-09-27T17:08:50.026Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "61.80.179.118",
+    "reason": "Automatic block: SQL Injection attempt.",
+    "timestamp": "2025-09-27T17:08:50.967Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "189.62.47.6",
+    "reason": "Automatic block: Port scan detected.",
+    "timestamp": "2025-09-27T17:08:54.490Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "81.30.107.185",
+    "reason": "Threat Intel: Known C2 Server",
+    "timestamp": "2025-09-27T17:08:55.177Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "115.77.160.81",
+    "reason": "Auto-block: Log tampering attempt.",
+    "timestamp": "2025-09-27T17:08:58.079Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "105.209.176.49",
+    "reason": "Honeypot triggered (/api/cameras/all/root-access).",
+    "timestamp": "2025-09-27T17:08:58.599Z",
+    "expiresAt": null
+  },
+  {
+    "ip": "188.68.94.243",
+    "reason": "Auto-block: Data Exfiltration Anomaly.",
+    "timestamp": "2025-09-27T17:08:59.177Z",
+    "expiresAt": null
   }
 ]

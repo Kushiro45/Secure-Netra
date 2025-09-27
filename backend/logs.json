@@ -1267,5 +1267,17 @@
     "threatLevel": "Low",
     "timestamp": "2025-09-27T15:27:02.442Z",
     "sourceIp": null
+  },
+  {
+    "id": 110,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "type": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T17:02:30.540Z",
+    "sourceIp": "::1"
   }
 ]
