@@ -1,34 +1,50 @@
-import React, { useState, useCallback } from "react";
+// src/layouts/attack-simulation/index.js
+
+import React, { useState } from "react";
 import { Grid } from "@mui/material";
+
+// Material Dashboard 2 React components
 import MDBox from "components/MDBox";
-import MDTypography from "components/MDTypography"; // Import MDTypography for the header text
+
+// Layout components
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 import Footer from "examples/Footer";
+
+// Attack Simulation components
 import AttackControls from "layouts/attack-simulation/components/AttackControls";
 import LiveSecurityLog from "layouts/attack-simulation/components/LiveSecurityLog";
 import RealtimeBlocklist from "layouts/attack-simulation/components/RealtimeBlocklist";
+
+// --- START: KEY CHANGE ---
+// 1. Import the detailed modal component you want to use.
 import TechniqueDetailModal from "layouts/attack-simulation/components/TechniqueDetailModal";
+// --- END: KEY CHANGE ---
 
 function AttackSimulation() {
-  // All existing state and functionality is preserved.
-  const [modalData, setModalData] = useState({ open: false, techniqueId: null });
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-  const handleAttackSimulation = useCallback(() => {
-    setTimeout(() => {
-      setRefreshKey((prevKey) => prevKey + 1);
-    }, 500);
-  }, []);
+  // --- START: KEY CHANGE ---
+  // 2. Add state to manage the new detailed modal's visibility and selected technique.
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedTechniqueId, setSelectedTechniqueId] = useState(null);
 
-  const handleAlertClick = useCallback((techniqueId) => {
-    if (techniqueId) {
-      setModalData({ open: true, techniqueId });
-    }
-  }, []);
+  // 3. Create a handler that receives the ID from the LiveSecurityLog,
+  //    sets the state, and opens the modal.
+  const handleAlertClick = (techniqueId) => {
+    setSelectedTechniqueId(techniqueId);
+    setIsModalOpen(true);
+  };
 
+  // 4. Create a handler to close the modal.
   const handleCloseModal = () => {
-    setModalData({ open: false, techniqueId: null });
+    setIsModalOpen(false);
+    setSelectedTechniqueId(null); // Clear the ID when closing
+  };
+  // --- END: KEY CHANGE ---
+
+  const triggerRefresh = () => {
+    setRefreshTrigger((prev) => prev + 1); // Increment to trigger useEffect in children
   };
 
   return (
@@ -37,43 +53,30 @@ function AttackSimulation() {
       <MDBox py={3}>
         <Grid container spacing={3}>
           <Grid item xs={12}>
-            <MDBox
-              variant="gradient"
-              bgColor="info"
-              borderRadius="lg"
-              coloredShadow="info"
-              py={3}
-              px={2}
-            >
-              <MDTypography variant="h6" color="white">
-                Live Attack Simulation
-              </MDTypography>
-            </MDBox>
+            {/* The AttackControls component can now trigger a refresh */}
+            <AttackControls onAttackRun={triggerRefresh} />
           </Grid>
-          {/* The AttackControls Card is now placed below the new header */}
-          <Grid item xs={12}>
-            <AttackControls onAttackSimulated={handleAttackSimulation} />
+          <Grid item xs={12} lg={8}>
+            {/* --- START: KEY CHANGE --- */}
+            {/* 5. Pass the new handler function to the onAlertClick prop. */}
+            <LiveSecurityLog onAlertClick={handleAlertClick} refreshTrigger={refreshTrigger} />
+            {/* --- END: KEY CHANGE --- */}
           </Grid>
-
-          {/* Bottom Row: Two Columns */}
-          <Grid item xs={12} md={6}>
-            <LiveSecurityLog
-              key={`log-${refreshKey}`}
-              refreshTrigger={refreshKey}
-              onAlertClick={handleAlertClick}
-            />
-          </Grid>
-          <Grid item xs={12} md={6}>
-            <RealtimeBlocklist key={`blocklist-${refreshKey}`} refreshTrigger={refreshKey} />
+          <Grid item xs={12} lg={4}>
+            <RealtimeBlocklist refreshTrigger={refreshTrigger} />
           </Grid>
         </Grid>
       </MDBox>
       <Footer />
+
+      {/* --- START: KEY CHANGE --- */}
+      {/* 6. Render the detailed modal, controlled by the state you created. */}
       <TechniqueDetailModal
-        open={modalData.open}
-        techniqueId={modalData.techniqueId}
+        open={isModalOpen}
+        techniqueId={selectedTechniqueId}
         onClose={handleCloseModal}
       />
+      {/* --- END: KEY CHANGE --- */}
     </DashboardLayout>
   );
 }

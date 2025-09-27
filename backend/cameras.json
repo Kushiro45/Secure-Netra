@@ -8,10 +8,5 @@
     "id": 1756572349073,
     "name": "cam2",
     "rtspUrl": "rtsps://localhost:8322/cam2"
-  },
-  {
-    "id": 1756572349074,
-    "name": "adsa",
-    "rtspUrl": "asdas"
   }
 ]

@@ -919,5 +919,353 @@
     "threatLevel": "Low",
     "timestamp": "2025-09-27T11:36:15.684Z",
     "sourceIp": null
+  },
+  {
+    "id": 83,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "type": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T14:20:23.899Z",
+    "sourceIp": "::1"
+  },
+  {
+    "id": 84,
+    "userId": null,
+    "action": "LOGIN_FAIL",
+    "type": "LOGIN_FAIL",
+    "details": {
+      "ip": "::1",
+      "attemptedUser": "h"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T14:20:49.051Z",
+    "sourceIp": "::1"
+  },
+  {
+    "id": 85,
+    "userId": null,
+    "action": "LOGIN_FAIL",
+    "type": "LOGIN_FAIL",
+    "details": {
+      "ip": "::1",
+      "attemptedUser": "h"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T14:20:50.103Z",
+    "sourceIp": "::1"
+  },
+  {
+    "id": 86,
+    "userId": null,
+    "action": "LOGIN_FAIL",
+    "type": "LOGIN_FAIL",
+    "details": {
+      "ip": "::1",
+      "attemptedUser": "h"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T14:20:50.265Z",
+    "sourceIp": "::1"
+  },
+  {
+    "id": 87,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "type": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T14:20:53.808Z",
+    "sourceIp": "::1"
+  },
+  {
+    "id": 88,
+    "userId": 1,
+    "action": "DELETE_CAMERA",
+    "type": "DELETE_CAMERA",
+    "details": {
+      "cameraName": "adsa"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:19:56.758Z",
+    "sourceIp": null
+  },
+  {
+    "id": 89,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "CLIP-cam2-20250927T113247.mp4",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:11.249Z",
+    "sourceIp": null
+  },
+  {
+    "id": 90,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T113240.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:12.564Z",
+    "sourceIp": null
+  },
+  {
+    "id": 91,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "CLIP-cam2-20250927T104741.mp4",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:13.605Z",
+    "sourceIp": null
+  },
+  {
+    "id": 92,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T104220.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:15.192Z",
+    "sourceIp": null
+  },
+  {
+    "id": 93,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T104008.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:16.407Z",
+    "sourceIp": null
+  },
+  {
+    "id": 94,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T103950.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:17.431Z",
+    "sourceIp": null
+  },
+  {
+    "id": 95,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T103403.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:18.381Z",
+    "sourceIp": null
+  },
+  {
+    "id": 96,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T102951.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:19.390Z",
+    "sourceIp": null
+  },
+  {
+    "id": 97,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T102236.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:20.267Z",
+    "sourceIp": null
+  },
+  {
+    "id": 98,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T102221.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:21.333Z",
+    "sourceIp": null
+  },
+  {
+    "id": 99,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T101701.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:22.271Z",
+    "sourceIp": null
+  },
+  {
+    "id": 100,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T100539.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:24:23.352Z",
+    "sourceIp": null
+  },
+  {
+    "id": 101,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T152607.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:26:23.263Z",
+    "sourceIp": null
+  },
+  {
+    "id": 102,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T100316.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:26:25.395Z",
+    "sourceIp": null
+  },
+  {
+    "id": 103,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T100233.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:26:26.535Z",
+    "sourceIp": null
+  },
+  {
+    "id": 104,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T095802.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:26:28.112Z",
+    "sourceIp": null
+  },
+  {
+    "id": 105,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T095749.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:26:29.443Z",
+    "sourceIp": null
+  },
+  {
+    "id": 106,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T095535.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:26:30.677Z",
+    "sourceIp": null
+  },
+  {
+    "id": 107,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T095528.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:26:31.900Z",
+    "sourceIp": null
+  },
+  {
+    "id": 108,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T094825.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:26:32.967Z",
+    "sourceIp": null
+  },
+  {
+    "id": 109,
+    "userId": 1,
+    "action": "DELETE_EVIDENCE",
+    "type": "DELETE_EVIDENCE",
+    "details": {
+      "deletedFile": "SNAP-cam2-20250927T152649.jpg",
+      "deletedBy": "admin"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T15:27:02.442Z",
+    "sourceIp": null
   }
 ]
