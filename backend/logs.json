@@ -1279,5 +1279,109 @@
     "threatLevel": "Low",
     "timestamp": "2025-09-27T17:02:30.540Z",
     "sourceIp": "::1"
+  },
+  {
+    "id": 111,
+    "userId": 1,
+    "action": "GEOFENCE_UPDATED",
+    "type": "GEOFENCE_UPDATED",
+    "details": {
+      "enabled": false,
+      "countries": [
+        "Private Network",
+        "Andorra"
+      ],
+      "mode": "allow"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-27T17:19:18.834Z",
+    "sourceIp": null
+  },
+  {
+    "id": 112,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_REQUIRED",
+    "type": "LOGIN_STEP_UP_REQUIRED",
+    "details": {
+      "ip": "::ffff:100.114.93.54",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-28T21:58:16.826Z",
+    "sourceIp": "::ffff:100.114.93.54"
+  },
+  {
+    "id": 113,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_SUCCESS",
+    "type": "LOGIN_STEP_UP_SUCCESS",
+    "details": {
+      "ip": "::ffff:100.114.93.54"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-28T21:58:29.114Z",
+    "sourceIp": "::ffff:100.114.93.54"
+  },
+  {
+    "id": 114,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_REQUIRED",
+    "type": "LOGIN_STEP_UP_REQUIRED",
+    "details": {
+      "ip": "::1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-28T22:04:50.786Z",
+    "sourceIp": "::1"
+  },
+  {
+    "id": 115,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_SUCCESS",
+    "type": "LOGIN_STEP_UP_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-28T22:05:19.546Z",
+    "sourceIp": "::1"
+  },
+  {
+    "id": 116,
+    "userId": 1,
+    "action": "LOGIN_SUCCESS",
+    "type": "LOGIN_SUCCESS",
+    "details": {
+      "ip": "::1"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-28T22:17:27.301Z",
+    "sourceIp": "::1"
+  },
+  {
+    "id": 117,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_REQUIRED",
+    "type": "LOGIN_STEP_UP_REQUIRED",
+    "details": {
+      "ip": "::ffff:100.114.93.54",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-28T22:26:21.026Z",
+    "sourceIp": "::ffff:100.114.93.54"
+  },
+  {
+    "id": 118,
+    "userId": 1,
+    "action": "LOGIN_STEP_UP_SUCCESS",
+    "type": "LOGIN_STEP_UP_SUCCESS",
+    "details": {
+      "ip": "::ffff:100.114.93.54"
+    },
+    "threatLevel": "Low",
+    "timestamp": "2025-09-28T22:26:37.365Z",
+    "sourceIp": "::ffff:100.114.93.54"
   }
 ]

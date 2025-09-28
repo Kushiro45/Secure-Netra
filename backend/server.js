@@ -35,6 +35,8 @@ const app = express();
 const allowedOrigins = [
   "https://localhost:3000",
   "http://localhost:3000", // Good to keep this for flexibility
+  "https://thesecondcoming:3000",
+  "https://laptop-f9knt3c7:3000"
 ];
 
 const corsOptions = {
